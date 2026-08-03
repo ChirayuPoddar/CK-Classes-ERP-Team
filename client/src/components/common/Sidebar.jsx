@@ -77,7 +77,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
   return (
     <motion.aside 
       animate={{ width: collapsed ? 88 : 300 }}
-      transition={springConfig}
+      transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
       style={{
         backgroundColor: 'rgba(255, 255, 255, 0.82)',
         backdropFilter: 'blur(40px)',

@@ -92,9 +92,9 @@ export const DashboardLayout = () => {
         {/* Dashboard content canvas layout with precise margin-left padding, right-spacing, and top-spacing */}
         <motion.main 
           animate={{ paddingLeft: collapsed ? 128 : 344 }}
-          transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+          transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
           className={cn(
-            "pr-10 max-md:px-4 max-md:pl-4 transition-all duration-300 flex flex-col min-h-0",
+            "pr-10 max-md:px-4 max-md:pl-4 flex flex-col min-h-0",
             isNoNavbarPage ? "pt-8 pb-8 h-full overflow-hidden" : "pt-28 pb-12 flex-grow"
           )}
         >

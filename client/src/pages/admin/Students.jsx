@@ -1,5 +1,5 @@
 import { useAuth } from '../../contexts/AuthContext';
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { 
   GraduationCap, 
@@ -83,6 +83,7 @@ const spring = { type: 'spring', stiffness: 350, damping: 28 }
 
 export default function Students() {
   const { user } = useAuth();
+  const headerCheckboxRef = useRef(null)
   // State variables
   const [students, setStudents] = useState([])
   const [total, setTotal] = useState(0)
@@ -146,7 +147,6 @@ export default function Students() {
   const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
   const [isFiltersPopoverOpen, setIsFiltersPopoverOpen] = useState(false)
   const [openRowMenuId, setOpenRowMenuId] = useState(null)
-  const [activeProfileTab, setActiveProfileTab] = useState('info')
   const [isBulkStatusModalOpen, setIsBulkStatusModalOpen] = useState(false)
   const [bulkTargetStatus, setBulkTargetStatus] = useState('Active')
   const [bulkStatusUpdating, setBulkStatusUpdating] = useState(false)
@@ -161,6 +161,12 @@ export default function Students() {
       document.body.style.overflow = ''
     }
   }, [isAddEditModalOpen, isViewModalOpen, isDeleteConfirmOpen, isBulkDeleteConfirmOpen, isPromoteModalOpen])
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = selectedStudents.length > 0 && selectedStudents.length < total
+    }
+  }, [selectedStudents, total])
 
   // Local state for files inside Add Student modal
   const [formPhotoFile, setFormPhotoFile] = useState(null)
@@ -185,6 +191,7 @@ export default function Students() {
     bloodGroup: '',
     category: 'General',
     religion: '',
+    aadhaarNumber: '',
     admissionDate: '',
     class: '',
     status: 'Active',
@@ -354,6 +361,7 @@ export default function Students() {
       bloodGroup: '',
       category: 'General',
       religion: '',
+      aadhaarNumber: '',
       admissionDate: formatDateToDDMMYYYY(new Date()),
       class: '',
       status: 'Active',
@@ -395,6 +403,7 @@ export default function Students() {
       bloodGroup: student.bloodGroup || '',
       category: student.category || 'General',
       religion: student.religion || '',
+      aadhaarNumber: student.aadhaarNumber || '',
       admissionDate: formatDateToDDMMYYYY(student.admissionDate),
       class: student.class || '',
       status: student.status || 'Active',
@@ -932,7 +941,6 @@ export default function Students() {
       const res = await api.get(`/students/${student._id}`)
       if (res && res.success) {
         setCurrentStudent(res.data)
-        setActiveProfileTab('info')
         setIsViewModalOpen(true)
       } else {
         showToast('error', 'Failed to retrieve profile details')
@@ -1623,10 +1631,10 @@ export default function Students() {
     reader.readAsBinaryString(file)
   }
 
-  // Clear selection on page/filter/search changes
+  // Clear selection on filter/search changes
   useEffect(() => {
     setSelectedStudents([])
-  }, [page, classFilter, statusFilter, search])
+  }, [classFilter, statusFilter, search])
 
   const handleSelectStudent = (student) => {
     setSelectedStudents(prev => {
@@ -1653,6 +1661,14 @@ export default function Students() {
         })
         return newSelection
       })
+    }
+  }
+
+  const handleHeaderCheckboxClick = async () => {
+    if (selectedStudents.length > 0) {
+      setSelectedStudents([])
+    } else {
+      await handleSelectAllMatching()
     }
   }
 
@@ -1756,6 +1772,30 @@ export default function Students() {
 
         {/* RIGHT SIDE ACTIONS */}
         <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {selectedStudents.length > 0 && (
+            <>
+              <button
+                onClick={() => setIsPromoteModalOpen(true)}
+                className="h-10 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Layers className="h-4 w-4 text-white" />
+                <span>Promote ({selectedStudents.length})</span>
+              </button>
+              <button
+                onClick={() => setIsBulkStatusModalOpen(true)}
+                className="h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <span>Change Status</span>
+              </button>
+              <button
+                onClick={() => setIsBulkDeleteConfirmOpen(true)}
+                className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Trash2 className="h-4 w-4 text-white" />
+                <span>Delete Selected</span>
+              </button>
+            </>
+          )}
           <button
             onClick={handleOpenCreate}
             id="add-student-btn"
@@ -1899,173 +1939,6 @@ export default function Students() {
         </div>
       </div>
 
-      {/* Modern Compact Filter Bar & Advanced Filter Panel */}
-      <div className="shrink-0 select-none space-y-2">
-        <div 
-          style={{ borderRadius: '18px', border: '1px solid #ECECEC' }}
-          className="py-2.5 px-4 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.01)] flex flex-wrap items-center justify-between gap-3"
-        >
-          {/* Primary Quick Filters */}
-          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-            {/* Class Dropdown */}
-            <select
-              value={classFilter}
-              onChange={(e) => { setClassFilter(e.target.value); setPage(1); }}
-              className="h-9 px-3.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-colors hover:bg-slate-100/70"
-            >
-              <option value="">All Classes ({classes.length})</option>
-              {classes.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-
-            {/* Status Dropdown */}
-            <select
-              value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="h-9 px-3.5 bg-slate-50 border border-slate-200 rounded-full text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs transition-colors hover:bg-slate-100/70"
-            >
-              <option value="">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-
-            {/* Advanced Filters Button */}
-            <div className="relative">
-              <button
-                onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
-                className={cn(
-                  "h-9 px-4 rounded-full border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-2xs active:scale-95",
-                  isAdvancedFiltersOpen || advancedFilterCount > 0
-                    ? "bg-blue-50 border-blue-300 text-blue-700 font-extrabold"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                )}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600" />
-                <span>Filters</span>
-                {advancedFilterCount > 0 && (
-                  <span className="h-4.5 px-1.5 rounded-full bg-blue-600 text-white text-[9px] font-black flex items-center justify-center ml-0.5 shadow-2xs">
-                    {advancedFilterCount}
-                  </span>
-                )}
-              </button>
-
-              {/* Advanced Filter Slide-Down Dropdown Panel */}
-              <AnimatePresence>
-                {isAdvancedFiltersOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setIsAdvancedFiltersOpen(false)}
-                    />
-                    <motion.div
-                      initial={{ opacity: 0, scale: 0.95, y: 6 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95, y: 6 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute left-0 top-11 z-50 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-4 select-none text-left space-y-3.5"
-                    >
-                      <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
-                          Advanced Filters
-                        </span>
-                        <button
-                          onClick={() => setIsAdvancedFiltersOpen(false)}
-                          className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-
-                      {/* Gender Filter */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Gender</label>
-                        <select
-                          value={genderFilter}
-                          onChange={(e) => { setGenderFilter(e.target.value); setPage(1); }}
-                          className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
-                        >
-                          <option value="">All Genders</option>
-                          <option value="Male">Male</option>
-                          <option value="Female">Female</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-
-                      {/* Category Filter */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Category / Quota</label>
-                        <select
-                          value={categoryFilter}
-                          onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
-                          className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
-                        >
-                          <option value="">All Categories</option>
-                          <option value="General">General</option>
-                          <option value="OBC">OBC</option>
-                          <option value="SC/ST">SC/ST</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-
-                      {/* Sort Order */}
-                      <div className="space-y-1">
-                        <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Sort By</label>
-                        <select
-                          value={`${sortField}_${sortOrder}`}
-                          onChange={(e) => {
-                            const [f, o] = e.target.value.split('_')
-                            setSortField(f)
-                            setSortOrder(o)
-                            setPage(1)
-                          }}
-                          className="w-full h-9 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
-                        >
-                          <option value="createdAt_desc">Newest First</option>
-                          <option value="createdAt_asc">Oldest First</option>
-                          <option value="firstName_asc">Name (A to Z)</option>
-                          <option value="firstName_desc">Name (Z to A)</option>
-                          <option value="studentId_asc">Student ID (Ascending)</option>
-                        </select>
-                      </div>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* Smart Clear All Button */}
-          {hasActiveFilters && (
-            <button
-              onClick={clearFilters}
-              className="h-8 px-3.5 text-xs font-extrabold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-full border border-rose-200 flex items-center justify-center gap-1.5 cursor-pointer transition-colors active:scale-95 shadow-2xs"
-            >
-              <X className="h-3.5 w-3.5" />
-              <span>Clear All Filters</span>
-            </button>
-          )}
-        </div>
-
-        {/* Active Filter Chips Bar */}
-        {activeChips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 px-1 pt-0.5">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mr-1">Active Filters:</span>
-            {activeChips.map(chip => (
-              <span
-                key={chip.id}
-                className="h-7 px-3 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold flex items-center gap-2 shadow-2xs transition-colors hover:bg-slate-200/80"
-              >
-                <span>{chip.label}</span>
-                <button
-                  onClick={chip.onRemove}
-                  className="h-4 w-4 rounded-full hover:bg-slate-300/80 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
 
       {/* 3. Main Data Card / Listing Section */}
       <div 
@@ -2075,67 +1948,13 @@ export default function Students() {
         <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
           <table className="w-full text-left min-w-[900px]">
             <thead className="sticky top-0 bg-slate-50 z-30 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none shadow-sm">
-              {selectedStudents.length > 0 ? (
-                <tr className="h-14 bg-slate-900 text-white">
-                  <th colSpan="9" className="p-0 bg-slate-900 text-white normal-case font-semibold">
-                    <div className="h-14 px-8 flex items-center justify-between w-full">
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-black tracking-wider uppercase text-slate-400">Selected:</span>
-                        <span className="text-sm font-black bg-slate-800 px-3 py-1 rounded-full text-white">{selectedStudents.length}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => setSelectedStudents([])}
-                          className="h-9 px-4 rounded-full border border-slate-700 hover:bg-slate-850 text-xs font-extrabold text-slate-300 cursor-pointer transition-colors"
-                        >
-                          Cancel Selection
-                        </button>
-                        {selectedStudents.length === total ? (
-                          <button
-                            disabled
-                            className="h-9 px-4 rounded-full border border-slate-700 bg-slate-800 text-xs font-extrabold text-slate-400 cursor-not-allowed flex items-center justify-center gap-1.5"
-                          >
-                            All Students Selected
-                          </button>
-                        ) : (
-                          <button
-                            onClick={handleSelectAllMatching}
-                            className="h-9 px-4 rounded-full bg-slate-800 hover:bg-slate-700 active:scale-95 text-xs font-extrabold text-white border border-slate-700 cursor-pointer shadow-md transition-all flex items-center justify-center"
-                          >
-                            Select All Students
-                          </button>
-                        )}
-                        <button
-                          onClick={() => setIsPromoteModalOpen(true)}
-                          className="h-9 px-4 rounded-full bg-indigo-650 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all"
-                        >
-                          <Layers className="h-4 w-4 text-white" />
-                          <span>Promote ({selectedStudents.length})</span>
-                        </button>
-                        <button
-                          onClick={() => setIsBulkStatusModalOpen(true)}
-                          className="h-9 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                        >
-                          <span>Change Status</span>
-                        </button>
-                        <button
-                          onClick={() => setIsBulkDeleteConfirmOpen(true)}
-                          className="h-9 px-5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span>Delete Selected</span>
-                        </button>
-                      </div>
-                    </div>
-                  </th>
-                </tr>
-              ) : (
-                <tr className="h-14">
+              <tr className="h-14">
                 <th className="pl-6 w-[50px] bg-slate-50">
                   <input
+                    ref={headerCheckboxRef}
                     type="checkbox"
-                    checked={students.length > 0 && students.every(s => selectedStudents.some(sel => sel._id === s._id))}
-                    onChange={handleSelectAllPage}
+                    checked={total > 0 && selectedStudents.length === total}
+                    onChange={handleHeaderCheckboxClick}
                     className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </th>
@@ -2218,7 +2037,6 @@ export default function Students() {
                 </th>
                 <th className="pr-6 text-right w-[80px] bg-slate-50">Actions</th>
               </tr>
-            )}
             </thead>
 
             <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
@@ -2644,27 +2462,31 @@ export default function Students() {
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.religion}</p>
                       )}
                     </div>
+
+                    {/* Aadhaar Number */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Aadhaar Number</label>
+                      <input
+                        type="text"
+                        placeholder="12-digit Aadhaar number"
+                        value={formFields.aadhaarNumber || ''}
+                        onChange={(e) => setFormFields({ ...formFields, aadhaarNumber: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.aadhaarNumber && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.aadhaarNumber}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 {/* SECTION 2: ACADEMIC DETAILS */}
-                <div className="space-y-4">
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
                   <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <BookOpen className="h-4.5 w-4.5" />
                     <span>Academic Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {/* Student ID */}
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Student ID</label>
-                      <input
-                        type="text"
-                        disabled
-                        value={currentStudent ? formFields.studentId || currentStudent.studentId : 'CK2026xxxx (Auto-generated)'}
-                        className="w-full h-10 px-4 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-400"
-                      />
-                    </div>
-
                     {/* Admission Date */}
                     <div className="space-y-1.5">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Admission Date</label>
@@ -2719,7 +2541,7 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 3: CONTACT DETAILS */}
-                <div className="space-y-4">
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
                   <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <Info className="h-4.5 w-4.5" />
                     <span>Contact Details</span>
@@ -2813,7 +2635,7 @@ export default function Students() {
                     </div>
 
                     {/* Address */}
-                    <div className="md:col-span-2 space-y-1.5">
+                    <div className="space-y-1.5">
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Full Address</label>
                       <input
                         type="text"
@@ -2857,7 +2679,7 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 4: PARENT DETAILS */}
-                <div className="space-y-4">
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
                   <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <Briefcase className="h-4.5 w-4.5" />
                     <span>Parent Details</span>
@@ -2899,7 +2721,7 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 5: EMERGENCY CONTACT DETAILS */}
-                <div className="space-y-4">
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
                   <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <Phone className="h-4.5 w-4.5" />
                     <span>Emergency Contact Details</span>
@@ -2953,7 +2775,7 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 6: PHOTO UPLOAD */}
-                <div className="space-y-4">
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
                   <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
                     <Camera className="h-4.5 w-4.5" />
                     <span>Profile Photo</span>
@@ -3038,16 +2860,7 @@ export default function Students() {
               style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
               className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
-              <div className="absolute right-14 top-5 flex items-center gap-2">
-                <button
-                  onClick={() => handlePrintProfile(currentStudent)}
-                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer shadow-sm transition-colors text-xs font-bold gap-1.5"
-                  title="Print Profile"
-                >
-                  <Printer className="h-4 w-4" />
-                  <span>Print</span>
-                </button>
-              </div>
+
 
               <button 
                 onClick={() => setIsViewModalOpen(false)}
@@ -3097,98 +2910,360 @@ export default function Students() {
                     </div>
                   </div>
                 </div>
-              </div>
+              </div>              {/* Profile Details Container */}
+              <div className="space-y-8 mt-6">
+                
+                {/* Academic & Personal Details Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                  {/* Academic Details */}
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Academic Details</h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Class/Grade:</span><span className="font-extrabold text-slate-700">{currentStudent.class}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Admission Date:</span><span className="font-extrabold text-slate-700">{currentStudent.admissionDate ? formatDateToDDMMYYYY(currentStudent.admissionDate) : 'N/A'}</span></div>
+                    </div>
+                  </div>
 
-              {/* Tab Navigation */}
-              <div className="flex border-b border-slate-100 mt-4 overflow-x-auto select-none shrink-0 scrollbar-none gap-2">
-                {[
-                  { id: 'info', label: 'Details' },
-                  { id: 'portal', label: 'Portal Account' },
-                  { id: 'docs', label: 'Documents' },
-                  { id: 'notes', label: 'Notes' },
-                  { id: 'history', label: 'Activity Logs' }
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveProfileTab(tab.id)}
-                    className={cn(
-                      "pb-2.5 px-3 text-xs font-bold transition-all border-b-2 cursor-pointer whitespace-nowrap",
-                      activeProfileTab === tab.id 
-                        ? "border-blue-600 text-blue-600 font-extrabold" 
-                        : "border-transparent text-slate-400 hover:text-slate-600"
+                  {/* Personal Details */}
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentStudent.gender}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentStudent.dateOfBirth ? formatDateToDDMMYYYY(currentStudent.dateOfBirth) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentStudent.bloodGroup || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Category:</span><span className="font-extrabold text-slate-700">{currentStudent.category || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Religion:</span><span className="font-extrabold text-slate-700">{currentStudent.religion || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Aadhaar Number:</span><span className="font-extrabold text-slate-700">{currentStudent.aadhaarNumber || 'N/A'}</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contact Details */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Contact Details</h4>
+                  <div className="space-y-2.5 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Student Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.phone}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Email:</span><span className="font-extrabold text-slate-700">{currentStudent.email}</span></div>
+                    </div>
+                    {currentStudent.address && (
+                      <div className="space-y-2 mt-2">
+                        <span className="text-slate-400 font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
+                        <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
+                          <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
+                          <span>{currentStudent.address}, {currentStudent.city}, {currentStudent.state}, {currentStudent.country} - {currentStudent.pincode}</span>
+                        </div>
+                      </div>
                     )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* TAB 1: DETAILS */}
-              {activeProfileTab === 'info' && (
-                <div className="space-y-6 py-5 max-h-[50vh] overflow-y-auto pr-1">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-4">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Academic Record</h4>
-                      <div className="space-y-2 text-xs">
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Class/Grade:</span><span className="font-extrabold text-slate-700">{currentStudent.class}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Admission Date:</span><span className="font-extrabold text-slate-700">{currentStudent.admissionDate ? formatDateToDDMMYYYY(currentStudent.admissionDate) : 'N/A'}</span></div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
-                      <div className="space-y-2 text-xs">
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentStudent.gender}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentStudent.dateOfBirth ? formatDateToDDMMYYYY(currentStudent.dateOfBirth) : 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentStudent.bloodGroup || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Category:</span><span className="font-extrabold text-slate-700">{currentStudent.category || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Religion:</span><span className="font-extrabold text-slate-700">{currentStudent.religion || 'N/A'}</span></div>
-                      </div>
-                    </div>
                   </div>
+                </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                    <div className="space-y-4">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Parent details</h4>
-                      <div className="space-y-2 text-xs">
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Father's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.fatherName || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Mother's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.motherName || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Occupation:</span><span className="font-extrabold text-slate-700">{currentStudent.occupation || 'N/A'}</span></div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact & Phone</h4>
-                      <div className="space-y-2 text-xs">
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Parent Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.parentPhone || 'N/A'}</span></div>
-                        {currentStudent.additionalParentPhones && currentStudent.additionalParentPhones.map((ph, index) => (
-                          <div key={index} className="flex justify-between border-b border-slate-100 pb-1.5">
-                            <span className="text-slate-400 font-semibold">Parent Phone {index + 2}:</span>
-                            <span className="font-extrabold text-slate-700">{ph}</span>
-                          </div>
-                        ))}
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Emergency Name:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.name || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Emergency Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.phone || 'N/A'}</span></div>
-                        <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Relation:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.relation || 'N/A'}</span></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {currentStudent.address && (
+                {/* Parent Details */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Parent Details</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Address Info</h4>
-                      <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
-                        <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
-                        <span>{currentStudent.address}, {currentStudent.city}, {currentStudent.state}, {currentStudent.country} - {currentStudent.pincode}</span>
-                      </div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Father's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.fatherName || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Mother's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.motherName || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Occupation:</span><span className="font-extrabold text-slate-700">{currentStudent.occupation || 'N/A'}</span></div>
                     </div>
-                  )}
+                    <div className="space-y-2">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Primary Parent Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.parentPhone || 'N/A'}</span></div>
+                      {currentStudent.additionalParentPhones && currentStudent.additionalParentPhones.map((ph, index) => (
+                        <div key={index} className="flex justify-between border-b border-slate-100 pb-1.5">
+                          <span className="text-slate-400 font-semibold">Parent Phone {index + 2}:</span>
+                          <span className="font-extrabold text-slate-700">{ph}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
 
-                  {/* Student Leaving / Transfer Info */}
-                  <div className="pt-4 border-t border-slate-100 space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Leaving / Transfer Information</h4>
+                {/* Emergency Contact */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Name:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.name || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.phone || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Relation:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.relation || 'N/A'}</span></div>
+                  </div>
+                </div>
+
+                {/* Portal Account Details */}
+                <div className="space-y-4 pt-8 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Portal Account Details</h4>
+                  
+                  <div className="bg-slate-50/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6">
+                    {/* Two-Column Card Layout */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      
+                      {/* Column 1: Registered Email */}
+                      <div className="space-y-1.5 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Registered Email</span>
+                        <span className="text-xs font-extrabold text-slate-700 block bg-white px-4 py-2.5 rounded-xl border border-slate-200/60 shadow-sm">
+                          {currentStudent.portalAccount?.email || currentStudent.email}
+                        </span>
+                      </div>
+
+                      {/* Column 2: Activation Status */}
+                      <div className="space-y-1.5 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Activation Status</span>
+                        <div className="flex items-center h-10 bg-white px-4 py-2 rounded-xl border border-slate-200/60 shadow-sm">
+                          <span className={cn(
+                            "font-black px-2.5 py-0.5 rounded-full border text-[10px] flex items-center gap-1.5",
+                            currentStudent.portalAccount 
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-100" 
+                              : "bg-amber-50 text-amber-700 border-amber-100"
+                          )}>
+                            <span className={cn("h-1.5 w-1.5 rounded-full", currentStudent.portalAccount ? "bg-emerald-500 animate-pulse" : "bg-amber-500")} />
+                            {currentStudent.portalAccount ? 'Activated' : 'Not Activated'}
+                          </span>
+                        </div>
+                      </div>
+
+                    </div>
+
+                    {/* Portal Access Controls */}
+                    <div className="pt-5 border-t border-slate-200/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Portal Access</span>
+                        <p className="text-xs font-semibold text-slate-500 leading-normal">
+                          {currentStudent.portalAccount 
+                            ? "Enable or disable this student's access to the client portal."
+                            : "This account has not yet activated their portal access."
+                          }
+                        </p>
+                      </div>
+
+                      {currentStudent.portalAccount ? (
+                        <div className="flex justify-end shrink-0">
+                          <button
+                            onClick={handleTogglePortalAccess}
+                            className={cn(
+                              "h-11 px-6 rounded-xl text-xs font-semibold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center",
+                              currentStudent.portalAccount.isActive 
+                                ? "bg-red-600 hover:bg-red-700" 
+                                : "bg-emerald-600 hover:bg-emerald-700"
+                            )}
+                          >
+                            {currentStudent.portalAccount.isActive ? 'Disable Portal Access' : 'Enable Portal Access'}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="bg-amber-50/70 border border-amber-100/70 p-3.5 rounded-xl text-amber-800 flex items-start gap-2.5 md:max-w-md">
+                          <Info className="h-4.5 w-4.5 text-amber-500 shrink-0 mt-0.5" />
+                          <p className="text-[11px] font-semibold text-amber-750 leading-normal text-left">
+                            This student has not activated their portal account. They can activate it using their registered email and student ID.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+
+                  </div>
+                </div>
+
+                {/* Documents */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Documents</h4>
+                  <div className="space-y-4 text-xs">
+                    {/* Document upload form */}
+                    <form onSubmit={handleDocumentSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-4">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Upload Student Profile Document</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-[9px] font-black text-slate-400">Document Name</label>
+                          <input
+                            type="text"
+                            required
+                            value={docName}
+                            onChange={(e) => setDocName(e.target.value)}
+                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            placeholder="e.g. Identity Document"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[9px] font-black text-slate-400">Document Type</label>
+                          <select
+                            value={docType}
+                            onChange={(e) => setDocType(e.target.value)}
+                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
+                          >
+                            <option value="Identity Document">Identity Document</option>
+                            <option value="Previous Academic Record">Previous Academic Record</option>
+                            <option value="Admission Document">Admission Document</option>
+                            <option value="Certificate">Certificate</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 items-center">
+                        <input
+                          type="file"
+                          required
+                          onChange={(e) => setDocFile(e.target.files[0])}
+                          className="text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                        />
+                        <button
+                          type="submit"
+                          disabled={uploadingDoc}
+                          className="h-9 px-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                        >
+                          {uploadingDoc ? 'Uploading...' : 'Upload'}
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* Documents list */}
+                    <div className="space-y-3">
+                      {(!currentStudent.documents || currentStudent.documents.length === 0) ? (
+                        <p className="text-slate-400 italic">No documents uploaded for this student.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {currentStudent.documents.map((doc, idx) => (
+                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                              <div>
+                                <p className="font-extrabold text-slate-800 leading-tight">{doc.name}</p>
+                                <p className="text-[10px] font-semibold text-slate-400 mt-1">
+                                  {doc.type} &bull; Uploaded on {new Date(doc.uploadDate).toLocaleDateString()} &bull; {(doc.fileSize / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={doc.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="h-7 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                                >
+                                  View
+                                </a>
+                                <button
+                                  onClick={() => handleDeleteDocument(doc._id)}
+                                  className="h-7 w-7 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center cursor-pointer shadow-sm"
+                                  title="Delete Document"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Notes */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Notes</h4>
+                  <div className="space-y-4 text-xs">
+                    {/* Add internal note form */}
+                    <form onSubmit={handleNoteSubmit} className="space-y-3">
+                      <textarea
+                        required
+                        placeholder="Add an internal note visible only to staff..."
+                        value={noteText}
+                        onChange={(e) => setNoteText(e.target.value)}
+                        className="w-full p-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-20 resize-none bg-slate-50/50"
+                      />
+                      <button
+                        type="submit"
+                        disabled={addingNote}
+                        className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50"
+                      >
+                        {addingNote ? 'Adding...' : 'Add Internal Note'}
+                      </button>
+                    </form>
+
+                    {/* Notes list */}
+                    <div className="space-y-3">
+                      {(!currentStudent.internalNotes || currentStudent.internalNotes.length === 0) ? (
+                        <p className="text-slate-400 italic">No notes added yet.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {currentStudent.internalNotes.map((note, idx) => (
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm relative">
+                              <p className="text-slate-700 font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
+                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-slate-400 font-bold">
+                                <span>By: {note.createdBy} &bull; {new Date(note.createdAt).toLocaleString()}</span>
+                                <button
+                                  onClick={() => handleDeleteInternalNote(note._id)}
+                                  className="text-red-500 hover:text-red-600 cursor-pointer font-black"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Activity History */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Activity History</h4>
+                  <div className="space-y-6 text-xs">
+                    {/* Class / Promotion History */}
+                    <div className="space-y-3">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Class & Promotion History</span>
+                      {(!currentStudent.classHistory || currentStudent.classHistory.length === 0) ? (
+                        <p className="text-slate-400 italic">No class history available.</p>
+                      ) : (
+                        <div className="border border-slate-150 rounded-2xl bg-white overflow-hidden shadow-sm">
+                          <table className="w-full text-left border-collapse">
+                            <thead>
+                              <tr className="bg-slate-50 text-[9px] font-black text-slate-400 uppercase border-b border-slate-150 tracking-wider">
+                                <th className="px-4 py-2">Old Class</th>
+                                <th className="px-4 py-2">New Class</th>
+                                <th className="px-4 py-2">Date</th>
+                                <th className="px-4 py-2">Changed By</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {currentStudent.classHistory.map((hist, idx) => (
+                                <tr key={idx} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/50">
+                                  <td className="px-4 py-2 font-semibold text-slate-600">{hist.oldClass}</td>
+                                  <td className="px-4 py-2 font-extrabold text-blue-600">{hist.newClass}</td>
+                                  <td className="px-4 py-2 text-slate-400 font-bold">{new Date(hist.promotionDate).toLocaleDateString()}</td>
+                                  <td className="px-4 py-2 text-slate-500 font-bold">{hist.promotedBy}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Administrative Activity Logs */}
+                    <div className="space-y-3 pt-2">
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Administrative Activity Logs</span>
+                      {(!currentStudent.history || currentStudent.history.length === 0) ? (
+                        <p className="text-slate-400 italic">No log entries available.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {currentStudent.history.slice().reverse().map((log, idx) => (
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                              <div className="flex justify-between items-center">
+                                <span className="font-extrabold text-slate-800">{log.action}</span>
+                                <span className="text-[9px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleString()}</span>
+                              </div>
+                              <p className="text-slate-500 font-semibold mt-1 text-[11px]">{log.details}</p>
+                              <p className="text-[9px] text-slate-400 font-bold mt-1.5">Performed by: {log.performedBy}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Leaving/Transfer Status Details Form */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Leaving / Transfer Information</h4>
+                  <div className="text-xs text-left">
                     {currentStudent.leavingInfo && currentStudent.leavingInfo.date ? (
-                      <div className="bg-red-50/50 border border-red-100 p-3.5 rounded-2xl text-xs space-y-1.5 text-left">
+                      <div className="bg-red-50/50 border border-red-100 p-3.5 rounded-2xl space-y-1.5">
                         <p className="font-extrabold text-red-700">Student Has Left the Institute</p>
                         <p><span className="font-bold text-slate-500">Leaving Date:</span> <span className="font-extrabold text-slate-700">{formatDateToDDMMYYYY(currentStudent.leavingInfo.date)}</span></p>
                         <p><span className="font-bold text-slate-500">Reason:</span> <span className="font-semibold text-slate-700">{currentStudent.leavingInfo.reason || 'N/A'}</span></p>
@@ -3231,274 +3306,8 @@ export default function Students() {
                     )}
                   </div>
                 </div>
-              )}
 
-              {/* TAB 2: PORTAL ACCOUNT */}
-              {activeProfileTab === 'portal' && (
-                <div className="space-y-6 py-5 max-h-[50vh] overflow-y-auto pr-1 text-xs">
-                  <div className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Portal Access Information</h4>
-                    
-                    <div className="space-y-2.5">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                        <span className="text-slate-400 font-semibold">Registered Email:</span>
-                        <span className="font-extrabold text-slate-700">{currentStudent.portalAccount?.email || currentStudent.email}</span>
-                      </div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                        <span className="text-slate-400 font-semibold">Activation Status:</span>
-                        <span className={cn(
-                          "font-black px-2.5 py-0.5 rounded-full border text-[10px]",
-                          currentStudent.portalAccount 
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-100" 
-                            : "bg-amber-50 text-amber-700 border-amber-100"
-                        )}>
-                          {currentStudent.portalAccount ? 'Activated' : 'Not Activated'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                        <span className="text-slate-400 font-semibold">Account Status:</span>
-                        <span className={cn(
-                          "font-black px-2.5 py-0.5 rounded-full border text-[10px]",
-                          currentStudent.portalAccount?.isActive 
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-100" 
-                            : "bg-red-50 text-red-700 border-red-100"
-                        )}>
-                          {currentStudent.portalAccount ? (currentStudent.portalAccount.isActive ? 'Active' : 'Disabled') : 'N/A'}
-                        </span>
-                      </div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5">
-                        <span className="text-slate-400 font-semibold">Last Login:</span>
-                        <span className="font-extrabold text-slate-700">
-                          {currentStudent.portalAccount?.lastLogin 
-                            ? new Date(currentStudent.portalAccount.lastLogin).toLocaleString() 
-                            : 'Never'}
-                        </span>
-                      </div>
-                    </div>
-
-                    {currentStudent.portalAccount ? (
-                      <div className="pt-4 border-t border-slate-100">
-                        <button
-                          onClick={handleTogglePortalAccess}
-                          className={cn(
-                            "h-10 px-5 rounded-xl text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95",
-                            currentStudent.portalAccount.isActive 
-                              ? "bg-red-600 hover:bg-red-700" 
-                              : "bg-emerald-600 hover:bg-emerald-700"
-                          )}
-                        >
-                          {currentStudent.portalAccount.isActive ? 'Disable Portal Access' : 'Enable Portal Access'}
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="bg-amber-50/50 border border-amber-100 p-4 rounded-2xl text-amber-800 flex items-start gap-2.5 mt-2">
-                        <Info className="h-4.5 w-4.5 text-amber-500 shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-black text-amber-900 leading-tight">Activation Pending</p>
-                          <p className="text-[11px] mt-1 font-semibold">
-                            This student has not activated their portal account. They can activate it at `/auth/activate` using their registered email and student ID.
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 3: DOCUMENTS */}
-              {activeProfileTab === 'docs' && (
-                <div className="space-y-6 py-5 max-h-[50vh] overflow-y-auto pr-1 text-xs">
-                  {/* Document upload form */}
-                  <form onSubmit={handleDocumentSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-4">
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Upload Student Profile Document</p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <label className="text-[9px] font-black text-slate-400">Document Name</label>
-                        <input
-                          type="text"
-                          required
-                          value={docName}
-                          onChange={(e) => setDocName(e.target.value)}
-                          className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
-                          placeholder="e.g. Identity Document"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[9px] font-black text-slate-400">Document Type</label>
-                        <select
-                          value={docType}
-                          onChange={(e) => setDocType(e.target.value)}
-                          className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
-                        >
-                          <option value="Identity Document">Identity Document</option>
-                          <option value="Previous Academic Record">Previous Academic Record</option>
-                          <option value="Admission Document">Admission Document</option>
-                          <option value="Certificate">Certificate</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-                    </div>
-                    <div className="flex gap-3 items-center">
-                      <input
-                        type="file"
-                        required
-                        onChange={(e) => setDocFile(e.target.files[0])}
-                        className="text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
-                      />
-                      <button
-                        type="submit"
-                        disabled={uploadingDoc}
-                        className="h-9 px-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
-                      >
-                        {uploadingDoc ? 'Uploading...' : 'Upload'}
-                      </button>
-                    </div>
-                  </form>
-
-                  {/* Documents list */}
-                  <div className="space-y-3">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Uploaded Documents</h4>
-                    {(!currentStudent.documents || currentStudent.documents.length === 0) ? (
-                      <p className="text-slate-400 italic">No documents uploaded for this student.</p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {currentStudent.documents.map((doc, idx) => (
-                          <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
-                            <div>
-                              <p className="font-extrabold text-slate-800 leading-tight">{doc.name}</p>
-                              <p className="text-[10px] font-semibold text-slate-400 mt-1">
-                                {doc.type} &bull; Uploaded on {new Date(doc.uploadDate).toLocaleDateString()} &bull; {(doc.fileSize / 1024).toFixed(1)} KB
-                              </p>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <a
-                                href={doc.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="h-7 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
-                              >
-                                View
-                              </a>
-                              <button
-                                onClick={() => handleDeleteDocument(doc._id)}
-                                className="h-7 w-7 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center cursor-pointer shadow-sm"
-                                title="Delete Document"
-                              >
-                                <Trash2 className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 4: INTERNAL NOTES */}
-              {activeProfileTab === 'notes' && (
-                <div className="space-y-6 py-5 max-h-[50vh] overflow-y-auto pr-1 text-xs">
-                  {/* Add internal note form */}
-                  <form onSubmit={handleNoteSubmit} className="space-y-3">
-                    <textarea
-                      required
-                      placeholder="Add an internal note visible only to staff..."
-                      value={noteText}
-                      onChange={(e) => setNoteText(e.target.value)}
-                      className="w-full p-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-20 resize-none bg-slate-50/50"
-                    />
-                    <button
-                      type="submit"
-                      disabled={addingNote}
-                      className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50"
-                    >
-                      {addingNote ? 'Adding...' : 'Add Internal Note'}
-                    </button>
-                  </form>
-
-                  {/* Notes list */}
-                  <div className="space-y-3">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Internal Notes</h4>
-                    {(!currentStudent.internalNotes || currentStudent.internalNotes.length === 0) ? (
-                      <p className="text-slate-400 italic">No notes added yet.</p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {currentStudent.internalNotes.map((note, idx) => (
-                          <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm relative">
-                            <p className="text-slate-700 font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
-                            <div className="flex justify-between items-center mt-2.5 text-[9px] text-slate-400 font-bold">
-                              <span>By: {note.createdBy} &bull; {new Date(note.createdAt).toLocaleString()}</span>
-                              <button
-                                onClick={() => handleDeleteInternalNote(note._id)}
-                                className="text-red-500 hover:text-red-600 cursor-pointer font-black"
-                              >
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* TAB 5: HISTORY & LOGS */}
-              {activeProfileTab === 'history' && (
-                <div className="space-y-6 py-5 max-h-[50vh] overflow-y-auto pr-1 text-xs">
-                  {/* Class / Promotion History */}
-                  <div className="space-y-3">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Class & Promotion History</h4>
-                    {(!currentStudent.classHistory || currentStudent.classHistory.length === 0) ? (
-                      <p className="text-slate-400 italic">No class history available.</p>
-                    ) : (
-                      <div className="border border-slate-150 rounded-2xl bg-white overflow-hidden shadow-sm">
-                        <table className="w-full text-left border-collapse">
-                          <thead>
-                            <tr className="bg-slate-50 text-[9px] font-black text-slate-400 uppercase border-b border-slate-150 tracking-wider">
-                              <th className="px-4 py-2">Old Class</th>
-                              <th className="px-4 py-2">New Class</th>
-                              <th className="px-4 py-2">Date</th>
-                              <th className="px-4 py-2">Changed By</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {currentStudent.classHistory.map((hist, idx) => (
-                              <tr key={idx} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/50">
-                                <td className="px-4 py-2 font-semibold text-slate-600">{hist.oldClass}</td>
-                                <td className="px-4 py-2 font-extrabold text-blue-600">{hist.newClass}</td>
-                                <td className="px-4 py-2 text-slate-400 font-bold">{new Date(hist.promotionDate).toLocaleDateString()}</td>
-                                <td className="px-4 py-2 text-slate-500 font-bold">{hist.promotedBy}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Administrative Activity Logs */}
-                  <div className="space-y-3 pt-2">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Activity Logs</h4>
-                    {(!currentStudent.history || currentStudent.history.length === 0) ? (
-                      <p className="text-slate-400 italic">No log entries available.</p>
-                    ) : (
-                      <div className="space-y-2.5">
-                        {currentStudent.history.slice().reverse().map((log, idx) => (
-                          <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
-                            <div className="flex justify-between items-center">
-                              <span className="font-extrabold text-slate-800">{log.action}</span>
-                              <span className="text-[9px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleString()}</span>
-                            </div>
-                            <p className="text-slate-500 font-semibold mt-1 text-[11px]">{log.details}</p>
-                            <p className="text-[9px] text-slate-400 font-bold mt-1.5">Performed by: {log.performedBy}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
+              </div>
             </motion.div>
           </div>
         )}

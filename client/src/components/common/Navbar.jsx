@@ -41,7 +41,7 @@ export const Navbar = ({ collapsed }) => {
   return (
     <motion.header 
       animate={{ left: collapsed ? 128 : 344 }}
-      transition={springConfig}
+      transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
       style={{
         backgroundColor: 'rgba(255, 255, 255, 0.72)',
         backdropFilter: 'blur(36px)',

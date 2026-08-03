@@ -102,6 +102,10 @@ const studentSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  aadhaarNumber: {
+    type: String,
+    trim: true
+  },
   additionalParentPhones: {
     type: [String],
     default: []
