@@ -109,7 +109,6 @@ export default function useTimetableDrag({
   // Drag Start Handlers
   const handleDragStartSubject = useCallback((e, subject) => {
     const item = { type: 'subject', id: subject._id, data: subject }
-    console.log('[DnD Lifecycle] 1. Drag Start (Subject Pool)', subject._id, subject.name)
     dragStoreRef.current = item
     window.__TT_DRAG_STORE__ = item
     setDragItem(item)
@@ -121,9 +120,7 @@ export default function useTimetableDrag({
   }, [])
 
   const handleDragStartSlot = useCallback((e, slot) => {
-    console.log("HOOK dragStart")
     if (!slot) return
-    console.log('[DnD Lifecycle] 1. Drag Start (Scheduled Slot)', slot._id, slot.subject?.name, 'From:', slot.day)
     const item = { type: 'slot', id: getId(slot), data: slot }
     dragStoreRef.current = item
     window.__TT_DRAG_STORE__ = item
@@ -137,7 +134,6 @@ export default function useTimetableDrag({
 
   // Drag Over & Hover Cell Handlers
   const handleDragOverCell = useCallback((e, day, periodObj, targetSlot) => {
-    console.log("HOOK dragOver")
     e.preventDefault()
     e.stopPropagation()
 
@@ -165,7 +161,6 @@ export default function useTimetableDrag({
   }, [])
 
   const handleDragEnd = useCallback(() => {
-    console.log('[DnD Lifecycle] Drag End Cleanup (Delayed)')
     setTimeout(() => {
       dragStoreRef.current = null
       window.__TT_DRAG_STORE__ = null
@@ -176,26 +171,21 @@ export default function useTimetableDrag({
 
   // Execute Drop Action with Optimistic Local State & Persistence
   const executeDrop = useCallback(async (e, day, periodObj, targetSlot, isCopyMode = false) => {
-    console.log("HOOK executeDrop")
     e.preventDefault()
     e.stopPropagation()
 
     const item = dragStoreRef.current || window.__TT_DRAG_STORE__ || dragItem
 
     if (!item) {
-      console.warn('[DnD Lifecycle] Drop Cancelled: No drag payload found')
       setHoverCell(null)
       return
     }
-
-    console.log('[DnD Lifecycle] 3. Drop Event Triggered', { item, targetDay: day, targetPeriod: periodObj.name, targetSlot })
 
     // Immediately clear hover highlight
     setHoverCell(null)
 
     // 1. Validation
     const validation = validateDrop(item, day, periodObj, targetSlot)
-    console.log('[DnD Lifecycle] 4. Drop Validation Result:', validation)
 
     if (!validation.isValid) {
       showToast('error', `🚫 Cannot Schedule: ${validation.reason}`)
@@ -242,21 +232,16 @@ export default function useTimetableDrag({
         teacher: teachers.find(t => getId(t) === getId(teacherId)) || null
       }
 
-      console.log('[DnD Lifecycle] 5. Optimistic State Update (Pool Add)')
       const newSlots = [...slotsRef.current.filter(s => targetSlot ? getId(s) !== getId(targetSlot) : true), optimisticSlot]
       onSlotsChange(newSlots)
 
       try {
-        console.log('[DnD Lifecycle] 6. Backend Persistence Request (POST /timetable)')
         const res = await api.post('/timetable', slotPayload)
         
         if (res && res.data) {
           const createdSlot = res.data.data || res.data
-          console.log('[DnD Lifecycle] 7. Backend Response Success', createdSlot._id)
           const mergedSlots = slotsRef.current.map(s => s._id === tempId ? createdSlot : s)
           onSlotsChange(mergedSlots)
-
-
         }
 
         showToast('success', `Scheduled ${sub.name} on ${day}, ${periodObj.name}`)
@@ -279,11 +264,8 @@ export default function useTimetableDrag({
       const slotToMove = item.data
       if (!slotToMove) return
 
-      console.log('[DnD Lifecycle] Moving Slot:', getId(slotToMove), 'From:', slotToMove.day, 'To:', day, periodObj.name)
-
       // Same cell drop
       if (!isCopyMode && slotToMove.day === day && getId(slotToMove.period) === getId(periodObj)) {
-        console.log('[DnD Lifecycle] Dropped on same cell - No action')
         setIsProcessing(false)
         return
       }
@@ -291,7 +273,6 @@ export default function useTimetableDrag({
       // Swap handling
       if (targetSlot && targetSlot._id && getId(targetSlot) !== getId(slotToMove)) {
         try {
-          console.log('[DnD Lifecycle] 5. Optimistic State Update (Swap)', getId(slotToMove), 'with', getId(targetSlot))
           const swappedSlots = slotsRef.current.map(s => {
             if (getId(s) === getId(slotToMove)) return { ...s, day, period: periodObj }
             if (getId(s) === getId(targetSlot)) return { ...s, day: slotToMove.day, period: slotToMove.period }
@@ -299,12 +280,10 @@ export default function useTimetableDrag({
           })
           onSlotsChange(swappedSlots)
 
-          console.log('[DnD Lifecycle] 6. Backend Persistence Request (POST /timetable/swap)')
           await api.post('/timetable/swap', {
             slot1Id: getId(slotToMove),
             slot2Id: getId(targetSlot)
           })
-
 
           showToast('success', `Swapped lectures on ${day}`)
           onSubjectsRefresh()
@@ -323,7 +302,6 @@ export default function useTimetableDrag({
 
       // Move handling
       try {
-        console.log('[DnD Lifecycle] 5. Optimistic State Update (Move Slot)', getId(slotToMove), 'to Day:', day, 'Period:', periodObj.name)
         const targetPeriodId = getId(periodObj)
         
         // Create completely NEW array with updated slot
@@ -341,7 +319,6 @@ export default function useTimetableDrag({
         // Immediate React State Update
         onSlotsChange(movedSlots)
 
-        console.log('[DnD Lifecycle] 6. Backend Persistence Request (PUT /timetable/' + getId(slotToMove) + ')')
         const res = await api.put(`/timetable/${getId(slotToMove)}`, {
           day,
           period: targetPeriodId
@@ -349,13 +326,10 @@ export default function useTimetableDrag({
 
         if (res && res.data) {
           const updatedSlot = res.data.data || res.data
-          console.log('[DnD Lifecycle] Update Success:', updatedSlot)
           const mergedSlots = slotsRef.current.map(s => getId(s) === getId(updatedSlot) ? updatedSlot : s)
           onSlotsChange(mergedSlots)
         }
 
-
-        console.log('[DnD Lifecycle] 7. Move Persisted Successfully')
         showToast('success', `Moved lecture to ${day}, ${periodObj.name}`)
         onSubjectsRefresh()
       } catch (err) {

@@ -1,21 +1,6 @@
-const { body, validationResult } = require('express-validator')
-
-const handleValidationErrors = (req, res, next) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    const errorMap = {}
-    errors.array().forEach(err => {
-      const fieldName = err.path || err.param
-      errorMap[fieldName] = err.msg
-    })
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed.',
-      errors: errorMap
-    })
-  }
-  next()
-}
+const { body } = require('express-validator')
+const { handleValidationErrorsMap } = require('../middlewares/validationMiddleware')
+const handleValidationErrors = handleValidationErrorsMap
 
 // Convert helper to safely strip leading zeros and cast to positive integer
 const cleanPositiveInteger = (value) => {

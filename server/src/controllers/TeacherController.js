@@ -137,6 +137,89 @@ class TeacherController {
       next(error)
     }
   }
+
+  /**
+   * Toggle teacher user portal access
+   */
+  async togglePortalAccess(req, res, next) {
+    try {
+      const { active } = req.body
+      const result = await TeacherService.togglePortalAccess(req.params.id, active, req.user, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: `Portal access ${active ? 'enabled' : 'disabled'} successfully`,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Upload teacher document
+   */
+  async uploadDocument(req, res, next) {
+    try {
+      const { name, type } = req.body
+      const teacher = await TeacherService.uploadDocument(req.params.id, req.file, name, type, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: 'Document uploaded successfully',
+        data: teacher
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Delete teacher document
+   */
+  async deleteDocument(req, res, next) {
+    try {
+      const teacher = await TeacherService.deleteDocument(req.params.id, req.params.docId, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: 'Document deleted successfully',
+        data: teacher
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Add internal staff note to teacher profile
+   */
+  async addInternalNote(req, res, next) {
+    try {
+      const { text } = req.body
+      const teacher = await TeacherService.addInternalNote(req.params.id, text, req.user, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: 'Internal note added successfully',
+        data: teacher
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Delete internal staff note from teacher profile
+   */
+  async deleteInternalNote(req, res, next) {
+    try {
+      const teacher = await TeacherService.deleteInternalNote(req.params.id, req.params.noteId, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: 'Internal note deleted successfully',
+        data: teacher
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 module.exports = new TeacherController()

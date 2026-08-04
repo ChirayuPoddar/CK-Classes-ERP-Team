@@ -265,6 +265,18 @@ class StudentService {
     // Apply updates
     Object.assign(student, updateData)
     await student.save()
+
+    // Sync to linked User if exists
+    const User = require('../models/User')
+    const linkedUser = await User.findOne({ linkedStudent: student._id, tenantId })
+    if (linkedUser) {
+      if (updateData.email) linkedUser.email = updateData.email
+      if (updateData.firstName) linkedUser.firstName = updateData.firstName
+      if (updateData.lastName) linkedUser.lastName = updateData.lastName
+      if (updateData.phone) linkedUser.phone = updateData.phone
+      await linkedUser.save()
+    }
+
     return student.toObject()
   }
 

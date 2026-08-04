@@ -53,10 +53,6 @@ const teacherSchema = new mongoose.Schema({
     required: true,
     default: 0
   },
-  subjects: {
-    type: [String],
-    default: []
-  },
   salary: {
     type: Number,
     required: true,
@@ -83,10 +79,6 @@ const teacherSchema = new mongoose.Schema({
     enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'],
     trim: true
   },
-  emergencyPhone: {
-    type: String,
-    trim: true
-  },
   status: {
     type: String,
     enum: ['Active', 'Inactive'],
@@ -102,6 +94,105 @@ const teacherSchema = new mongoose.Schema({
       default: ''
     }
   },
+  middleName: {
+    type: String,
+    trim: true
+  },
+  religion: {
+    type: String,
+    trim: true
+  },
+  category: {
+    type: String,
+    trim: true
+  },
+  aadhaarNumber: {
+    type: String,
+    trim: true
+  },
+  designation: {
+    type: String,
+    trim: true
+  },
+  employmentType: {
+    type: String,
+    trim: true
+  },
+  alternatePhone: {
+    type: String,
+    trim: true
+  },
+  additionalAlternatePhones: {
+    type: [String],
+    default: []
+  },
+  emergencyContact: {
+    name: {
+      type: String,
+      trim: true
+    },
+    phone: {
+      type: String,
+      trim: true
+    },
+    relation: {
+      type: String,
+      trim: true
+    }
+  },
+  documents: [{
+    name: {
+      type: String,
+      required: true
+    },
+    type: {
+      type: String,
+      required: true
+    },
+    url: {
+      type: String,
+      required: true
+    },
+    fileId: {
+      type: String
+    },
+    fileSize: {
+      type: Number
+    },
+    uploadDate: {
+      type: Date,
+      default: Date.now
+    }
+  }],
+  history: [{
+    action: {
+      type: String,
+      required: true
+    },
+    timestamp: {
+      type: Date,
+      default: Date.now
+    },
+    performedBy: {
+      type: String
+    },
+    details: {
+      type: String
+    }
+  }],
+  internalNotes: [{
+    text: {
+      type: String,
+      required: true
+    },
+    createdAt: {
+      type: Date,
+      default: Date.now
+    },
+    createdBy: {
+      type: String
+    }
+  }],
   createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User'
@@ -111,8 +202,21 @@ const teacherSchema = new mongoose.Schema({
     ref: 'User'
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  toJSON: { virtuals: true },
+  toObject: { virtuals: true }
 })
+
+// virtual for emergencyPhone to maintain backwards compatibility
+teacherSchema.virtual('emergencyPhone')
+  .get(function() {
+    return this.emergencyContact?.phone || ''
+  })
+  .set(function(val) {
+    if (!this.emergencyContact) this.emergencyContact = {}
+    this.emergencyContact.phone = val
+  })
+
 
 // Auto-generate teacherId on pre-save hook in format TCH20260001 if not explicitly provided
 teacherSchema.pre('save', async function(next) {

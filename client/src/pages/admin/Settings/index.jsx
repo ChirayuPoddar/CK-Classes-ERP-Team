@@ -123,7 +123,6 @@ const Settings = () => {
 
   const handleSave = () => {
     // In a real app, this would trigger an API call based on the active category
-    console.log(`Saving ${activeCategoryId} settings...`);
     setHasUnsavedChanges(false);
     // Add a toast notification here in future
   };

@@ -1,20 +1,5 @@
-const { body, validationResult } = require('express-validator')
-
-// Helper middleware to handle validation results
-const handleValidationErrors = (req, res, next) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed',
-      errors: errors.array().map(err => ({
-        field: err.path || err.param,
-        message: err.msg
-      }))
-    })
-  }
-  next()
-}
+const { body } = require('express-validator')
+const { handleValidationErrors } = require('../middlewares/validationMiddleware')
 
 // Rules for creating a teacher
 const validateCreateTeacher = [
@@ -41,8 +26,21 @@ const validateCreateTeacher = [
   body('dateOfBirth')
     .notEmpty()
     .withMessage('Date of birth is required')
-    .isISO8601()
-    .withMessage('Date of birth must be a valid ISO8601 date (YYYY-MM-DD)'),
+    .customSanitizer(value => {
+      if (!value) return value
+      const match = String(value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (match) {
+        return new Date(parseInt(match[3], 10), parseInt(match[2], 10) - 1, parseInt(match[1], 10))
+      }
+      return value
+    })
+    .custom(value => {
+      const d = new Date(value)
+      if (isNaN(d.getTime())) {
+        throw new Error('Date of birth must be a valid date (DD/MM/YYYY)')
+      }
+      return true
+    }),
 
   body('email')
     .trim()
@@ -73,16 +71,9 @@ const validateCreateTeacher = [
     .withMessage('Experience must be a valid number of years'),
 
   body('subjects')
-    .notEmpty()
-    .withMessage('Subjects is required')
+    .optional()
     .isArray()
-    .withMessage('Subjects must be an array of strings')
-    .custom((value) => {
-      if (!Array.isArray(value) || value.length === 0 || value.every(s => !s.trim())) {
-        throw new Error('At least one subject is required')
-      }
-      return true
-    }),
+    .withMessage('Subjects must be an array of strings'),
 
   body('salary')
     .notEmpty()
@@ -92,8 +83,21 @@ const validateCreateTeacher = [
 
   body('joiningDate')
     .optional({ checkFalsy: true })
-    .isISO8601()
-    .withMessage('Joining date must be a valid ISO8601 date (YYYY-MM-DD)'),
+    .customSanitizer(value => {
+      if (!value) return value
+      const match = String(value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (match) {
+        return new Date(parseInt(match[3], 10), parseInt(match[2], 10) - 1, parseInt(match[1], 10))
+      }
+      return value
+    })
+    .custom(value => {
+      const d = new Date(value)
+      if (isNaN(d.getTime())) {
+        throw new Error('Joining date must be a valid date (DD/MM/YYYY)')
+      }
+      return true
+    }),
 
   body('address')
     .optional({ checkFalsy: true })
@@ -131,6 +135,51 @@ const validateCreateTeacher = [
     .isIn(['Active', 'Inactive'])
     .withMessage('Status must be Active or Inactive'),
 
+  body('middleName')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('religion')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('category')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('aadhaarNumber')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^[0-9]{12}$/)
+    .withMessage('Aadhaar number must be exactly 12 digits'),
+
+  body('designation')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('classesTeaching')
+    .optional()
+    .isArray()
+    .withMessage('Classes teaching must be an array of strings'),
+
+  body('employmentType')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('alternatePhone')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^[0-9]{10}$/)
+    .withMessage('Alternate phone number must be exactly 10 digits'),
+
+  body('emergencyContact')
+    .optional(),
+
   handleValidationErrors
 ]
 
@@ -160,10 +209,21 @@ const validateUpdateTeacher = [
 
   body('dateOfBirth')
     .optional()
-    .notEmpty()
-    .withMessage('Date of birth cannot be empty')
-    .isISO8601()
-    .withMessage('Date of birth must be a valid ISO8601 date (YYYY-MM-DD)'),
+    .customSanitizer(value => {
+      if (!value) return value
+      const match = String(value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (match) {
+        return new Date(parseInt(match[3], 10), parseInt(match[2], 10) - 1, parseInt(match[1], 10))
+      }
+      return value
+    })
+    .custom(value => {
+      const d = new Date(value)
+      if (isNaN(d.getTime())) {
+        throw new Error('Date of birth must be a valid date (DD/MM/YYYY)')
+      }
+      return true
+    }),
 
   body('email')
     .optional()
@@ -205,8 +265,21 @@ const validateUpdateTeacher = [
 
   body('joiningDate')
     .optional({ checkFalsy: true })
-    .isISO8601()
-    .withMessage('Joining date must be a valid ISO8601 date (YYYY-MM-DD)'),
+    .customSanitizer(value => {
+      if (!value) return value
+      const match = String(value).match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (match) {
+        return new Date(parseInt(match[3], 10), parseInt(match[2], 10) - 1, parseInt(match[1], 10))
+      }
+      return value
+    })
+    .custom(value => {
+      const d = new Date(value)
+      if (isNaN(d.getTime())) {
+        throw new Error('Joining date must be a valid date (DD/MM/YYYY)')
+      }
+      return true
+    }),
 
   body('address')
     .optional({ checkFalsy: true })
@@ -239,6 +312,51 @@ const validateUpdateTeacher = [
     .trim()
     .isIn(['Active', 'Inactive'])
     .withMessage('Status must be Active or Inactive'),
+
+  body('middleName')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('religion')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('category')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('aadhaarNumber')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^[0-9]{12}$/)
+    .withMessage('Aadhaar number must be exactly 12 digits'),
+
+  body('designation')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('classesTeaching')
+    .optional()
+    .isArray()
+    .withMessage('Classes teaching must be an array of strings'),
+
+  body('employmentType')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isString(),
+
+  body('alternatePhone')
+    .optional({ checkFalsy: true })
+    .trim()
+    .matches(/^[0-9]{10}$/)
+    .withMessage('Alternate phone number must be exactly 10 digits'),
+
+  body('emergencyContact')
+    .optional(),
 
   handleValidationErrors
 ]

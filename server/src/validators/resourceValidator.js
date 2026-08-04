@@ -1,20 +1,6 @@
-const { body, validationResult } = require('express-validator')
-
-const handleValidationErrors = (req, res, next) => {
-  const errors = validationResult(req)
-  if (!errors.isEmpty()) {
-    const errorMap = {}
-    errors.array().forEach(err => {
-      errorMap[err.path || err.param] = err.msg
-    })
-    return res.status(400).json({
-      success: false,
-      message: 'Validation failed',
-      errors: errorMap
-    })
-  }
-  next()
-}
+const { body } = require('express-validator')
+const { handleValidationErrorsMap } = require('../middlewares/validationMiddleware')
+const handleValidationErrors = handleValidationErrorsMap
 
 const categories = [
   'Notes', 'Assignments', 'Question Papers', 'Sample Papers', 'Books',

@@ -45,9 +45,19 @@ class TeacherService {
       }
     }
 
+    const subjectsToAssign = teacherData.subjects
     const teacher = new Teacher(teacherData)
     await teacher.save()
-    return teacher.toObject()
+
+    if (Array.isArray(subjectsToAssign) && subjectsToAssign.length > 0) {
+      const Subject = require('../models/Subject')
+      await Subject.updateMany(
+        { tenantId: teacher.tenantId, name: { $in: subjectsToAssign } },
+        { assignedTeacher: teacher._id }
+      )
+    }
+
+    return this.getTeacherById(teacher._id, teacher.tenantId)
   }
 
   /**
@@ -61,7 +71,18 @@ class TeacherService {
     if (!teacher) {
       throw new Error('Teacher not found')
     }
-    return teacher.toObject()
+    const teacherObj = teacher.toObject()
+
+    const Subject = require('../models/Subject')
+    const assignedSubjects = await Subject.find({ tenantId, assignedTeacher: teacher._id }).lean()
+    teacherObj.subjects = assignedSubjects.map(s => s.name)
+    teacherObj.classesTeaching = [...new Set(assignedSubjects.map(s => s.class))]
+
+    const User = require('../models/User')
+    const user = await User.findOne({ linkedTeacher: teacher._id, tenantId }).select('email isActive lastLogin createdAt').lean()
+    teacherObj.portalAccount = user || null
+
+    return teacherObj
   }
 
   /**
@@ -107,6 +128,26 @@ class TeacherService {
       filter.experience = { $gte: Number(queryParams.minExperience) }
     }
 
+    // Experience filter (exact)
+    if (queryParams.experience !== undefined && queryParams.experience !== '') {
+      filter.experience = Number(queryParams.experience)
+    }
+
+    // Qualification filter
+    if (queryParams.qualification) {
+      filter.qualification = { $regex: new RegExp(queryParams.qualification, 'i') }
+    }
+
+    // Employment Type filter
+    if (queryParams.employmentType) {
+      filter.employmentType = queryParams.employmentType
+    }
+
+    // Classes Teaching / Class filter
+    if (queryParams.class) {
+      filter.classesTeaching = queryParams.class
+    }
+
     // Sort setup
     let sortOptions = { createdAt: -1 }
     if (queryParams.sort) {
@@ -133,6 +174,26 @@ class TeacherService {
 
     const total = await Teacher.countDocuments(filter)
 
+    const teacherIds = teachers.map(t => t._id)
+    const Subject = require('../models/Subject')
+    const allAssignedSubjects = await Subject.find({ tenantId: queryParams.tenantId, assignedTeacher: { $in: teacherIds } }).lean()
+    const subjectsByTeacher = {}
+    allAssignedSubjects.forEach(sub => {
+      const tId = sub.assignedTeacher.toString()
+      if (!subjectsByTeacher[tId]) {
+        subjectsByTeacher[tId] = []
+      }
+      subjectsByTeacher[tId].push(sub)
+    })
+
+    const teachersList = teachers.map(t => {
+      const tObj = t.toObject()
+      const subs = subjectsByTeacher[t._id.toString()] || []
+      tObj.subjects = subs.map(s => s.name)
+      tObj.classesTeaching = [...new Set(subs.map(s => s.class))]
+      return tObj
+    })
+
     const allTeachers = await Teacher.find({ tenantId: queryParams.tenantId });
     const totalT = allTeachers.length;
     const activeT = allTeachers.filter(t => t.status === 'Active').length;
@@ -141,7 +202,7 @@ class TeacherService {
     const avgExperience = totalT > 0 ? parseFloat((totalExp / totalT).toFixed(1)) : 0;
 
     return {
-      teachers: teachers.map(t => t.toObject()),
+      teachers: teachersList,
       pagination: {
         total,
         page,
@@ -185,6 +246,8 @@ class TeacherService {
       }
     }
 
+    const subjectsToAssign = updateData.subjects
+
     Object.keys(updateData).forEach(key => {
       if (updateData[key] !== undefined) {
         teacher[key] = updateData[key]
@@ -192,7 +255,32 @@ class TeacherService {
     })
 
     await teacher.save()
-    return teacher.toObject()
+
+    // Update subject assignments in Subject collection
+    if (Array.isArray(subjectsToAssign)) {
+      const Subject = require('../models/Subject')
+      // Unassign from all subjects first
+      await Subject.updateMany({ tenantId, assignedTeacher: teacher._id }, { $unset: { assignedTeacher: "" } })
+      if (subjectsToAssign.length > 0) {
+        await Subject.updateMany(
+          { tenantId, name: { $in: subjectsToAssign } },
+          { assignedTeacher: teacher._id }
+        )
+      }
+    }
+
+    // Sync to linked User if exists
+    const User = require('../models/User')
+    const linkedUser = await User.findOne({ linkedTeacher: teacher._id, tenantId })
+    if (linkedUser) {
+      if (updateData.email) linkedUser.email = updateData.email
+      if (updateData.firstName) linkedUser.firstName = updateData.firstName
+      if (updateData.lastName) linkedUser.lastName = updateData.lastName
+      if (updateData.phone) linkedUser.phone = updateData.phone
+      await linkedUser.save()
+    }
+
+    return this.getTeacherById(teacher._id, tenantId)
   }
 
   /**
@@ -278,6 +366,159 @@ class TeacherService {
       public_id: '',
       secure_url: ''
     }
+
+    await teacher.save()
+    return teacher.toObject()
+  }
+
+  /**
+   * Toggle teacher user portal access
+   */
+  async togglePortalAccess(teacherId, active, adminUser, tenantId) {
+    const teacher = await Teacher.findOne({ _id: teacherId, tenantId })
+    if (!teacher) {
+      throw new Error('Teacher not found')
+    }
+    const User = require('../models/User')
+    const user = await User.findOne({ linkedTeacher: teacher._id, tenantId })
+    if (!user) {
+      throw new Error('Teacher does not have an active portal account yet.')
+    }
+    user.isActive = active
+    if (!active) {
+      user.sessions = []
+    }
+    await user.save()
+
+    const performedByStr = adminUser ? `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() || adminUser.email : 'Admin'
+    teacher.history = teacher.history || []
+    teacher.history.push({
+      action: active ? 'Portal account enabled' : 'Portal account disabled',
+      timestamp: new Date(),
+      performedBy: performedByStr,
+      details: `Portal account status changed to ${active ? 'Enabled' : 'Disabled'}.`
+    })
+    await teacher.save()
+    return { success: true }
+  }
+
+  /**
+   * Upload teacher profile document
+   */
+  async uploadDocument(teacherId, file, docName, docType, tenantId) {
+    if (!file) throw new Error('No document file provided')
+    const teacher = await Teacher.findOne({ _id: teacherId, tenantId })
+    if (!teacher) throw new Error('Teacher not found')
+
+    const ImageKitStorageService = require('./ImageKitStorageService')
+    const uploadRes = await ImageKitStorageService.uploadDocument(file, `ck-classes/teachers/${teacher.teacherId}/documents`)
+
+    teacher.documents = teacher.documents || []
+    teacher.documents.push({
+      name: docName || file.originalname,
+      type: docType || 'Other',
+      url: uploadRes.url,
+      fileId: uploadRes.fileId,
+      fileSize: file.size,
+      uploadDate: new Date()
+    })
+
+    teacher.history = teacher.history || []
+    teacher.history.push({
+      action: 'Document uploaded',
+      timestamp: new Date(),
+      performedBy: 'Admin',
+      details: `Document "${docName || file.originalname}" (${docType}) uploaded.`
+    })
+
+    await teacher.save()
+    return teacher.toObject()
+  }
+
+  /**
+   * Delete teacher profile document
+   */
+  async deleteDocument(teacherId, docId, tenantId) {
+    const teacher = await Teacher.findOne({ _id: teacherId, tenantId })
+    if (!teacher) throw new Error('Teacher not found')
+
+    teacher.documents = teacher.documents || []
+    const docIndex = teacher.documents.findIndex(d => d._id.toString() === docId)
+    if (docIndex === -1) throw new Error('Document not found')
+
+    const doc = teacher.documents[docIndex]
+    if (doc.fileId) {
+      const ImageKitStorageService = require('./ImageKitStorageService')
+      try {
+        await ImageKitStorageService.deleteDocument(doc.fileId)
+      } catch (err) {
+        console.error('Failed to destroy document from ImageKit during delete:', err)
+      }
+    }
+
+    teacher.documents.splice(docIndex, 1)
+
+    teacher.history = teacher.history || []
+    teacher.history.push({
+      action: 'Document deleted',
+      timestamp: new Date(),
+      performedBy: 'Admin',
+      details: `Document "${doc.name}" deleted.`
+    })
+
+    await teacher.save()
+    return teacher.toObject()
+  }
+
+  /**
+   * Add internal staff note to teacher profile
+   */
+  async addInternalNote(teacherId, text, adminUser, tenantId) {
+    const teacher = await Teacher.findOne({ _id: teacherId, tenantId })
+    if (!teacher) throw new Error('Teacher not found')
+
+    const performedByStr = adminUser ? `${adminUser.firstName || ''} ${adminUser.lastName || ''}`.trim() || adminUser.email : 'Admin'
+    
+    teacher.internalNotes = teacher.internalNotes || []
+    teacher.internalNotes.push({
+      text,
+      createdAt: new Date(),
+      createdBy: performedByStr
+    })
+
+    teacher.history = teacher.history || []
+    teacher.history.push({
+      action: 'Internal note added',
+      timestamp: new Date(),
+      performedBy: performedByStr,
+      details: `Added note: "${text.substring(0, 30)}${text.length > 30 ? '...' : ''}"`
+    })
+
+    await teacher.save()
+    return teacher.toObject()
+  }
+
+  /**
+   * Delete internal staff note from teacher profile
+   */
+  async deleteInternalNote(teacherId, noteId, tenantId) {
+    const teacher = await Teacher.findOne({ _id: teacherId, tenantId })
+    if (!teacher) throw new Error('Teacher not found')
+
+    teacher.internalNotes = teacher.internalNotes || []
+    const noteIndex = teacher.internalNotes.findIndex(n => n._id.toString() === noteId)
+    if (noteIndex === -1) throw new Error('Note not found')
+
+    const note = teacher.internalNotes[noteIndex]
+    teacher.internalNotes.splice(noteIndex, 1)
+
+    teacher.history = teacher.history || []
+    teacher.history.push({
+      action: 'Internal note deleted',
+      timestamp: new Date(),
+      performedBy: 'Admin',
+      details: `Deleted note: "${note.text.substring(0, 30)}${note.text.length > 30 ? '...' : ''}"`
+    })
 
     await teacher.save()
     return teacher.toObject()

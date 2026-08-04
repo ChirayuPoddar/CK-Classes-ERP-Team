@@ -1,101 +1,179 @@
 import { useAuth } from '../../contexts/AuthContext';
-import React, { useState, useEffect } from 'react'
-import { 
-  Plus, 
-  Search, 
-  ChevronLeft, 
-  ChevronRight, 
-  Download, 
-  Upload, 
-  Eye, 
-  Edit3, 
-  Trash2, 
-  AlertCircle, 
-  Check, 
-  RefreshCw, 
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
   Briefcase,
-  X,
-  Calendar,
-  Phone,
-  Mail,
-  MapPin,
-  FileText,
-  Printer,
+  Search,
+  Plus,
+  Download,
+  Eye,
+  Edit3,
   Camera,
-  SlidersHorizontal
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Mail,
+  Phone,
+  MapPin,
+  User,
+  AlertCircle,
+  Check,
+  RefreshCw,
+  Trash2,
+  BookOpen,
+  Info,
+  Layers,
+  Upload,
+  Printer,
+  KeyRound,
+  MoreVertical,
+  MoreHorizontal,
+  SlidersHorizontal,
+  FileText
 } from 'lucide-react'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
 import { jsPDF } from 'jspdf'
 import QRCode from 'qrcode'
 import * as XLSX from 'xlsx'
-import { motion, AnimatePresence } from 'framer-motion'
+import { TableHeadSort, TableHeaderFilter, TablePagination } from '@/components/common/DataTable'
 
+// Constants matching Student raw classes
+const classes = [
+  'Play Group', 'Nursery', 'LKG', 'UKG',
+  'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
+  'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
+  'Class 11 Science', 'Class 11 Commerce',
+  'Class 12 Science', 'Class 12 Commerce'
+]
+
+const subjects = [
+  'Mathematics', 'Science', 'English', 'Social Studies',
+  'Hindi', 'Sanskrit', 'Physics', 'Chemistry', 'Biology',
+  'Computer Science', 'Accountancy', 'Business Studies',
+  'Economics', 'History', 'Geography', 'Civics'
+]
+
+const qualifications = [
+  'B.Ed', 'M.Ed', 'B.Sc', 'M.Sc', 'B.A', 'M.A', 'Ph.D', 'B.Tech', 'M.Tech'
+]
+
+const employmentTypes = [
+  'Full-Time', 'Part-Time', 'Contract', 'Guest'
+]
+
+const designations = [
+  'Principal', 'Vice Principal', 'Head of Department',
+  'Senior Teacher', 'Teacher', 'Assistant Teacher', 'Lab Assistant'
+]
+
+// Spring physics configurations
 const spring = { type: 'spring', stiffness: 350, damping: 28 }
 
 export default function Teachers() {
-  const { user } = useAuth();
+  const { user } = useAuth()
+  const headerCheckboxRef = useRef(null)
+
+  // State variables
   const [teachers, setTeachers] = useState([])
+  const [total, setTotal] = useState(0)
+  const [page, setPage] = useState(1)
+  const [limit] = useState(10)
+  const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
+  const [pages, setPages] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [stats, setStats] = useState(null)
-  
-  // Pagination & Filtering state
-  const [page, setPage] = useState(1)
-  const [limit] = useState(6)
-  const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
-  
+
+  // Filters & Search
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [genderFilter, setGenderFilter] = useState('')
+  const [employmentTypeFilter, setEmploymentTypeFilter] = useState('')
+  const [classFilter, setClassFilter] = useState('')
   const [subjectFilter, setSubjectFilter] = useState('')
-  const [minExperienceFilter, setMinExperienceFilter] = useState('')
-  const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false)
+
   const [sortField, setSortField] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState('desc')
 
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
-  const [currentTeacher, setCurrentTeacher] = useState(null) // null for create
+  const [currentTeacher, setCurrentTeacher] = useState(null)
   const [isViewModalOpen, setIsViewModalOpen] = useState(false)
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
+
+  // Selection & Bulk Action states
   const [selectedTeachers, setSelectedTeachers] = useState([])
   const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false)
   const [bulkDeleting, setBulkDeleting] = useState(false)
+  const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
+  const [isBulkStatusModalOpen, setIsBulkStatusModalOpen] = useState(false)
+  const [bulkTargetStatus, setBulkTargetStatus] = useState('Active')
+  const [bulkStatusUpdating, setBulkStatusUpdating] = useState(false)
 
-  // Toast notification state
+  // Dropdown states for Actions
+  const [openRowMenuId, setOpenRowMenuId] = useState(null)
+  const [openDropdownDirection, setOpenDropdownDirection] = useState('down')
+
+  // Dynamic Subjects state
+  const [dbSubjects, setDbSubjects] = useState([])
+
+  // Toast notifications state
   const [toast, setToast] = useState(null)
-  
-  // Photo file input
+
+  // Form files local state
   const [formPhotoFile, setFormPhotoFile] = useState(null)
   const [formPhotoPreview, setFormPhotoPreview] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
 
-  // Local Form state
+  // Form Fields State
   const [formFields, setFormFields] = useState({
     firstName: '',
+    middleName: '',
     lastName: '',
     gender: 'Male',
     dateOfBirth: '',
     email: '',
     phone: '',
-    bloodGroup: '',
-    qualification: '',
-    experience: '',
-    subjects: '',
-    salary: '',
-    joiningDate: '',
+    alternatePhone: '',
+    additionalAlternatePhones: [],
     address: '',
     city: '',
     pincode: '',
-    emergencyPhone: '',
-    status: 'Active'
+    bloodGroup: '',
+    category: 'General',
+    religion: '',
+    aadhaarNumber: '',
+    joiningDate: '',
+    designation: 'Teacher',
+    qualification: '',
+    experience: '',
+    salary: '',
+    subjects: [],
+    classesTeaching: [],
+    employmentType: 'Full-Time',
+    status: 'Active',
+    emergencyContact: {
+      name: '',
+      relation: '',
+      phone: ''
+    }
   })
-  const [validationErrors, setValidationErrors] = useState({})
 
+  const [validationErrors, setValidationErrors] = useState({})
+  const [submitting, setSubmitting] = useState(false)
+
+  // View modal specific local state
+  const [docName, setDocName] = useState('')
+  const [docType, setDocType] = useState('Aadhaar')
+  const [docFile, setDocFile] = useState(null)
+  const [uploadingDoc, setUploadingDoc] = useState(false)
+  const [noteText, setNoteText] = useState('')
+  const [addingNote, setAddingNote] = useState(false)
+
+  // Modal scroll locks
   useEffect(() => {
-    if (isAddEditModalOpen || isViewModalOpen || isDeleteConfirmOpen || isBulkDeleteConfirmOpen) {
+    if (isAddEditModalOpen || isViewModalOpen || isDeleteConfirmOpen || isBulkDeleteConfirmOpen || isBulkStatusModalOpen) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = ''
@@ -103,8 +181,37 @@ export default function Teachers() {
     return () => {
       document.body.style.overflow = ''
     }
-  }, [isAddEditModalOpen, isViewModalOpen, isDeleteConfirmOpen, isBulkDeleteConfirmOpen])
+  }, [isAddEditModalOpen, isViewModalOpen, isDeleteConfirmOpen, isBulkDeleteConfirmOpen, isBulkStatusModalOpen])
 
+  // Set indeterminate state dynamically on header checkbox
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = selectedTeachers.length > 0 && selectedTeachers.length < total
+    }
+  }, [selectedTeachers, total])
+
+  // Clear selections on search/filter changes
+  useEffect(() => {
+    setSelectedTeachers([])
+  }, [statusFilter, genderFilter, employmentTypeFilter, classFilter, subjectFilter, search])
+
+  // Load all subjects for filtering
+  const loadDbSubjects = useCallback(async () => {
+    try {
+      const res = await api.get('/subjects', { params: { limit: 1000, status: 'Active' } })
+      if (res && res.success) {
+        setDbSubjects(res.data.subjects || [])
+      }
+    } catch {
+      // silent catch
+    }
+  }, [])
+
+  useEffect(() => {
+    loadDbSubjects()
+  }, [loadDbSubjects])
+
+  // Show floating toast
   const showToast = (type, message) => {
     setToast({ type, message })
     setTimeout(() => setToast(null), 4000)
@@ -115,6 +222,9 @@ export default function Teachers() {
     setLoading(true)
     setError(null)
     try {
+      const sortQuery = {}
+      sortQuery[sortField] = sortOrder === 'desc' ? -1 : 1
+
       const res = await api.get('/teachers', {
         params: {
           page,
@@ -122,21 +232,21 @@ export default function Teachers() {
           search,
           status: statusFilter,
           gender: genderFilter,
+          employmentType: employmentTypeFilter,
+          class: classFilter,
           subject: subjectFilter,
-          minExperience: minExperienceFilter,
-          sort: { [sortField]: sortOrder === 'desc' ? -1 : 1 }
+          sort: sortQuery
         }
       })
       if (res && res.success) {
         setTeachers(res.data.teachers || [])
-        setTotalPages(res.data.pagination?.pages || 1)
+        setPages(res.data.pagination?.pages || 1)
         setTotal(res.data.pagination?.total || 0)
         setStats(res.data.stats || null)
       } else {
         setError(res.message || 'Failed to retrieve teachers')
       }
     } catch (err) {
-      console.error('Fetch teachers error:', err)
       setError(err.message || 'Failed to retrieve teachers')
     } finally {
       setLoading(false)
@@ -145,29 +255,113 @@ export default function Teachers() {
 
   useEffect(() => {
     fetchTeachers()
-  }, [page, statusFilter, genderFilter, subjectFilter, minExperienceFilter, sortField, sortOrder, search])
+  }, [page, statusFilter, genderFilter, employmentTypeFilter, classFilter, subjectFilter, sortField, sortOrder, search])
 
-  const activeChips = [
-    ...(search ? [{ id: 'search', label: `Search: "${search}"`, onRemove: () => { setSearch(''); setPage(1); } }] : []),
-    ...(statusFilter ? [{ id: 'status', label: `Status: ${statusFilter}`, onRemove: () => { setStatusFilter(''); setPage(1); } }] : []),
-    ...(genderFilter ? [{ id: 'gender', label: `Gender: ${genderFilter}`, onRemove: () => { setGenderFilter(''); setPage(1); } }] : []),
-    ...(subjectFilter ? [{ id: 'subject', label: `Subject: ${subjectFilter}`, onRemove: () => { setSubjectFilter(''); setPage(1); } }] : []),
-    ...(minExperienceFilter ? [{ id: 'exp', label: `Min Exp: ${minExperienceFilter}+ Yrs`, onRemove: () => { setMinExperienceFilter(''); setPage(1); } }] : []),
-    ...(sortField !== 'createdAt' || sortOrder !== 'desc' ? [{ id: 'sort', label: `Sorted`, onRemove: () => { setSortField('createdAt'); setSortOrder('desc'); setPage(1); } }] : [])
-  ]
+  // Format Helper
+  const formatDateToDDMMYYYY = (isoString) => {
+    if (!isoString) return ''
+    const date = new Date(isoString)
+    if (isNaN(date.getTime())) return ''
+    const dd = String(date.getDate()).padStart(2, '0')
+    const mm = String(date.getMonth() + 1).padStart(2, '0')
+    const yyyy = date.getFullYear()
+    return `${dd}/${mm}/${yyyy}`
+  }
 
-  const hasActiveFilters = activeChips.length > 0
-  const advancedFilterCount = [genderFilter, subjectFilter, minExperienceFilter].filter(Boolean).length
+  // Sort callback
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSortField(field)
+      setSortOrder('desc')
+    }
+    setPage(1)
+  }
 
+  // Header Dropdown helpers
+  const toggleFilterDropdown = (dropdownName) => {
+    if (activeHeaderFilterDropdown === dropdownName) {
+      setActiveHeaderFilterDropdown(null)
+    } else {
+      setActiveHeaderFilterDropdown(dropdownName)
+    }
+  }
+
+  const handleDropdownClick = (e, teacherId) => {
+    e.stopPropagation()
+    if (openRowMenuId === teacherId) {
+      setOpenRowMenuId(null)
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      if (spaceBelow < 240) {
+        setOpenDropdownDirection('up')
+      } else {
+        setOpenDropdownDirection('down')
+      }
+      setOpenRowMenuId(teacherId)
+    }
+  }
+
+  // Clear filters
   const clearFilters = () => {
     setSearch('')
     setStatusFilter('')
     setGenderFilter('')
+    setEmploymentTypeFilter('')
+    setClassFilter('')
     setSubjectFilter('')
-    setMinExperienceFilter('')
     setSortField('createdAt')
     setSortOrder('desc')
     setPage(1)
+  }
+
+  const hasActiveFilters =
+    Boolean(search) ||
+    Boolean(statusFilter) ||
+    Boolean(genderFilter) ||
+    Boolean(employmentTypeFilter) ||
+    Boolean(classFilter) ||
+    Boolean(subjectFilter)
+
+  // Gmail Selection Handlers
+  const handleHeaderCheckboxClick = async () => {
+    if (selectedTeachers.length > 0) {
+      setSelectedTeachers([])
+    } else {
+      try {
+        const sortQuery = {}
+        sortQuery[sortField] = sortOrder === 'desc' ? -1 : 1
+        const response = await api.get('/teachers', {
+          params: {
+            page: 1,
+            limit: total || 9999,
+            search,
+            status: statusFilter,
+            gender: genderFilter,
+            employmentType: employmentTypeFilter,
+            class: classFilter,
+            subject: subjectFilter,
+            sort: sortQuery
+          }
+        })
+        if (response && response.success && response.data.teachers) {
+          setSelectedTeachers(response.data.teachers)
+        }
+      } catch (err) {
+        showToast('error', 'Failed to select all teachers.')
+      }
+    }
+  }
+
+  const handleSelectTeacher = (teacher) => {
+    const isSelected = selectedTeachers.some(t => t._id === teacher._id)
+    if (isSelected) {
+      setSelectedTeachers(prev => prev.filter(t => t._id !== teacher._id))
+    } else {
+      setSelectedTeachers(prev => [...prev, teacher])
+    }
   }
 
   const handleSearchSubmit = (e) => {
@@ -176,29 +370,42 @@ export default function Teachers() {
     fetchTeachers()
   }
 
-  // Handle modal openings
+  // Modals operations
   const handleOpenCreate = () => {
     setCurrentTeacher(null)
     setFormPhotoFile(null)
     setFormPhotoPreview(null)
     setFormFields({
       firstName: '',
+      middleName: '',
       lastName: '',
       gender: 'Male',
       dateOfBirth: '',
       email: '',
       phone: '',
-      bloodGroup: '',
-      qualification: '',
-      experience: '',
-      subjects: '',
-      salary: '',
-      joiningDate: new Date().toISOString().split('T')[0],
+      alternatePhone: '',
+      additionalAlternatePhones: [],
       address: '',
       city: '',
       pincode: '',
-      emergencyPhone: '',
-      status: 'Active'
+      bloodGroup: '',
+      category: 'General',
+      religion: '',
+      aadhaarNumber: '',
+      joiningDate: formatDateToDDMMYYYY(new Date()),
+      designation: 'Teacher',
+      qualification: '',
+      experience: '',
+      salary: '',
+      subjects: [],
+      classesTeaching: [],
+      employmentType: 'Full-Time',
+      status: 'Active',
+      emergencyContact: {
+        name: '',
+        relation: '',
+        phone: ''
+      }
     })
     setValidationErrors({})
     setIsAddEditModalOpen(true)
@@ -208,46 +415,59 @@ export default function Teachers() {
     setCurrentTeacher(teacher)
     setFormPhotoFile(null)
     setFormPhotoPreview(teacher.photo?.secure_url || null)
-    
-    const dob = teacher.dateOfBirth ? teacher.dateOfBirth.split('T')[0] : ''
-    const joiningDate = teacher.joiningDate ? teacher.joiningDate.split('T')[0] : ''
-    const subjects = Array.isArray(teacher.subjects) ? teacher.subjects.join(', ') : ''
 
     setFormFields({
       firstName: teacher.firstName || '',
+      middleName: teacher.middleName || '',
       lastName: teacher.lastName || '',
       gender: teacher.gender || 'Male',
-      dateOfBirth: dob,
+      dateOfBirth: teacher.dateOfBirth ? formatDateToDDMMYYYY(teacher.dateOfBirth) : '',
       email: teacher.email || '',
       phone: teacher.phone || '',
-      bloodGroup: teacher.bloodGroup || '',
-      qualification: teacher.qualification || '',
-      experience: teacher.experience !== undefined ? teacher.experience : '',
-      subjects: subjects,
-      salary: teacher.salary !== undefined ? teacher.salary : '',
-      joiningDate: joiningDate,
+      alternatePhone: teacher.alternatePhone || '',
+      additionalAlternatePhones: teacher.additionalAlternatePhones || [],
       address: teacher.address || '',
       city: teacher.city || '',
       pincode: teacher.pincode || '',
-      emergencyPhone: teacher.emergencyPhone || '',
-      status: teacher.status || 'Active'
+      bloodGroup: teacher.bloodGroup || '',
+      category: teacher.category || 'General',
+      religion: teacher.religion || '',
+      aadhaarNumber: teacher.aadhaarNumber || '',
+      joiningDate: teacher.joiningDate ? formatDateToDDMMYYYY(teacher.joiningDate) : '',
+      designation: teacher.designation || 'Teacher',
+      qualification: teacher.qualification || '',
+      experience: teacher.experience !== undefined ? String(teacher.experience) : '',
+      salary: teacher.salary !== undefined ? String(teacher.salary) : '',
+      subjects: teacher.subjects || [],
+      classesTeaching: teacher.classesTeaching || [],
+      employmentType: teacher.employmentType || 'Full-Time',
+      status: teacher.status || 'Active',
+      emergencyContact: {
+        name: teacher.emergencyContact?.name || '',
+        relation: teacher.emergencyContact?.relation || '',
+        phone: teacher.emergencyContact?.phone || ''
+      }
     })
     setValidationErrors({})
     setIsAddEditModalOpen(true)
   }
 
-  const handleOpenView = (teacher) => {
-    setCurrentTeacher(teacher)
-    setIsViewModalOpen(true)
+  const handleOpenView = async (teacher) => {
+    try {
+      const res = await api.get(`/teachers/${teacher._id}`)
+      if (res && res.success) {
+        setCurrentTeacher(res.data)
+        setIsViewModalOpen(true)
+      } else {
+        showToast('error', 'Failed to retrieve profile details')
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to retrieve profile details')
+    }
   }
 
-  const handleOpenDelete = (teacher) => {
-    setCurrentTeacher(teacher)
-    setIsDeleteConfirmOpen(true)
-  }
-
-  // Handle Photo input select
-  const handlePhotoSelect = (e) => {
+  // Handle Photo selection
+  const handlePhotoDrop = (e) => {
     const file = e.target.files[0]
     if (file) {
       if (!['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes(file.type)) {
@@ -285,346 +505,62 @@ export default function Teachers() {
     }
   }
 
-  const handleDownloadIDCard = async (teacher) => {
-    try {
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: [54, 86]
-      })
-
-      // 1. Draw Background and Borders
-      doc.setFillColor(255, 255, 255)
-      doc.rect(0, 0, 54, 86, 'F')
-
-      // Draw primary brand header banner (Hex: #0F172A - slate-900 / premium dark look for teachers)
-      doc.setFillColor(15, 23, 42)
-      doc.rect(0, 0, 54, 14, 'F')
-
-      // Draw red accent stripe below header (Hex: #EF4444 - modern red)
-      doc.setFillColor(239, 68, 68)
-      doc.rect(0, 14, 54, 1, 'F')
-
-      // Draw brand logo badge
-      doc.setFillColor(255, 255, 255)
-      doc.circle(9, 7, 3, 'F')
-
-      // Draw diamond cap inside badge
-      doc.setDrawColor(15, 23, 42)
-      doc.setLineWidth(0.3)
-      doc.line(7.5, 7, 9, 5.5)
-      doc.line(9, 5.5, 10.5, 7)
-      doc.line(10.5, 7, 9, 8.5)
-      doc.line(9, 8.5, 7.5, 7)
-      doc.line(10.5, 7, 11, 9)
-
-      // Header Text: Brand name
-      doc.setTextColor(255, 255, 255)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(8.5)
-      doc.text(user?.tenantName ? user.tenantName.toUpperCase() : 'INSTITUTION', 15, 6.5)
-
-      // Subheader Text: Teacher ID Card label
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(4.5)
-      doc.text('INSTRUCTOR ID CARD', 15, 10.5)
-
-      // 2. Profile Photo
-      // Draw outer photo frame border
-      doc.setDrawColor(226, 232, 240) // Slate-200 border
-      doc.setLineWidth(0.3)
-      doc.rect(16.5, 18.5, 21, 21)
-
-      const drawDefaultAvatar = () => {
-        doc.setFillColor(241, 245, 249)
-        doc.rect(17, 19, 20, 20, 'F')
-        doc.setFillColor(148, 163, 184)
-        doc.circle(27, 26, 3, 'F')
-        doc.ellipse(27, 33.5, 6, 3.5, 'F')
-      }
-
-      if (teacher.photo?.secure_url) {
-        try {
-          const img = new Image()
-          img.crossOrigin = 'anonymous'
-          await new Promise((resolve, reject) => {
-            img.onload = resolve
-            img.onerror = reject
-            img.src = teacher.photo.secure_url + '?cb=' + Date.now()
-          })
-          const canvas = document.createElement('canvas')
-          canvas.width = img.naturalWidth || img.width
-          canvas.height = img.naturalHeight || img.height
-          const ctx = canvas.getContext('2d')
-          ctx.drawImage(img, 0, 0)
-          const dataUrl = canvas.toDataURL('image/jpeg')
-          doc.addImage(dataUrl, 'JPEG', 17, 19, 20, 20)
-        } catch (e) {
-          console.warn('Failed to load teacher photo for ID card. Using placeholder.', e)
-          drawDefaultAvatar()
-        }
-      } else {
-        drawDefaultAvatar()
-      }
-
-      // 3. Teacher Name & ID Card label text
-      const fullName = `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim()
-      doc.setTextColor(30, 41, 59) // Slate-800
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(8)
-      doc.text(fullName.toUpperCase(), 27, 43, { align: 'center' })
-
-      // Highlighted Teacher ID text block
-      doc.setFillColor(248, 250, 252) // Slate-50 background
-      doc.rect(14, 45.5, 26, 3.5, 'F')
-      doc.setDrawColor(226, 232, 240) // Slate-200 border
-      doc.rect(14, 45.5, 26, 3.5)
-      
-      doc.setTextColor(15, 23, 42) // Slate-900
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(5.5)
-      doc.text(`ID: ${teacher.teacherId || 'N/A'}`, 27, 48.2, { align: 'center' })
-
-      // 4. Teacher Information Grid
-      doc.setTextColor(71, 85, 105) // Slate-600
-      doc.setFontSize(5.2)
-
-      const startY = 52
-      const stepY = 3.5
-
-      const printRow = (label, value, y) => {
-        doc.setFont('helvetica', 'bold')
-        doc.text(label, 4, y)
-        doc.setFont('helvetica', 'normal')
-        const cleanVal = String(value || 'N/A')
-        doc.text(cleanVal, 18, y)
-      }
-
-      const formattedJoin = teacher.joiningDate ? teacher.joiningDate.split('T')[0] : 'N/A'
-
-      printRow('QUALIFICATION:', teacher.qualification, startY)
-      printRow('EXPERIENCE:', `${teacher.experience || 0} Years`, startY + stepY)
-      
-      // Join subjects list for ID card display
-      const subjectsStr = (teacher.subjects || []).join(', ')
-      const truncatedSubjects = subjectsStr.length > 20 ? subjectsStr.substring(0, 18) + '...' : subjectsStr
-      printRow('SUBJECTS:', truncatedSubjects, startY + stepY * 2)
-      printRow('PHONE:', teacher.phone, startY + stepY * 3)
-      printRow('JOIN DATE:', formattedJoin, startY + stepY * 4)
-
-      // 5. Generate QR Code
-      const qrText = `Teacher ID: ${teacher.teacherId || 'N/A'}\nName: ${fullName}\nQualification: ${teacher.qualification || 'N/A'}\nSubjects: ${subjectsStr}\nPhone: ${teacher.phone || 'N/A'}`
-      const qrDataUrl = await QRCode.toDataURL(qrText, {
-        margin: 0,
-        width: 150
-      })
-
-      // Add QR Code outline box and image at bottom right
-      doc.setDrawColor(241, 245, 249)
-      doc.rect(36.5, 68.5, 14, 14)
-      doc.addImage(qrDataUrl, 'PNG', 37, 69, 13, 13)
-
-      // Draw subtle boundary cut border around card
-      doc.setDrawColor(203, 213, 225)
-      doc.setLineWidth(0.2)
-      doc.rect(0, 0, 54, 86)
-
-      doc.save(`TeacherID_${teacher.teacherId || 'Profile'}.pdf`)
-      showToast('success', 'Teacher ID card generated successfully.')
-    } catch (error) {
-      console.error('Error generating teacher PDF ID card:', error)
-      showToast('error', error.message || 'Failed to generate ID Card')
-    }
-  }
-
-  const handlePrintProfile = async (teacher) => {
-    try {
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: 'a4'
-      })
-
-      // Draw brand header banner (Hex: #0F172A - Slate-900)
-      doc.setFillColor(15, 23, 42)
-      doc.rect(0, 0, 210, 36, 'F')
-
-      doc.setTextColor(255, 255, 255)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(20)
-      doc.text(user?.tenantName ? user.tenantName.toUpperCase() : 'INSTITUTION', 15, 16)
-      doc.setFont('helvetica', 'normal')
-      doc.setFontSize(9)
-      doc.text('COACHING CLASS ERP SYSTEM - TEACHER PROFILE REPORT', 15, 22)
-      doc.setFontSize(7.5)
-      doc.text(`Generated: ${new Date().toLocaleString()}`, 15, 29)
-
-      // Draw brand logo badge decoration on top right
-      doc.setFillColor(255, 255, 255)
-      doc.circle(185, 18, 7, 'F')
-      doc.setDrawColor(239, 68, 68) // red accent logo border
-      doc.setLineWidth(0.4)
-      doc.line(181.5, 18, 185, 14.5)
-      doc.line(185, 14.5, 188.5, 18)
-      doc.line(188.5, 18, 185, 21.5)
-      doc.line(185, 21.5, 181.5, 18)
-
-      // Draw profile photo frame on right side of report
-      let hasPhoto = false
-      const photoX = 150
-      const photoY = 46
-      const photoW = 40
-      const photoH = 40
-
-      doc.setDrawColor(226, 232, 240)
-      doc.setLineWidth(0.4)
-      doc.rect(photoX, photoY, photoW, photoH)
-
-      if (teacher.photo?.secure_url) {
-        try {
-          const img = new Image()
-          img.crossOrigin = 'anonymous'
-          await new Promise((resolve, reject) => {
-            img.onload = resolve
-            img.onerror = reject
-            img.src = teacher.photo.secure_url + '?cb=' + Date.now()
-          })
-          const canvas = document.createElement('canvas')
-          canvas.width = img.naturalWidth || img.width
-          canvas.height = img.naturalHeight || img.height
-          const ctx = canvas.getContext('2d')
-          ctx.drawImage(img, 0, 0)
-          const dataUrl = canvas.toDataURL('image/jpeg')
-          doc.addImage(dataUrl, 'JPEG', photoX + 0.8, photoY + 0.8, photoW - 1.6, photoH - 1.6)
-          hasPhoto = true
-        } catch (e) {
-          console.warn('Could not render photo for teacher A4 report, using placeholder', e)
-        }
-      }
-
-      if (!hasPhoto) {
-        doc.setFillColor(241, 245, 249)
-        doc.rect(photoX + 0.8, photoY + 0.8, photoW - 1.6, photoH - 1.6, 'F')
-        doc.setTextColor(148, 163, 184)
-        doc.setFont('helvetica', 'bold')
-        doc.setFontSize(10)
-        doc.text('NO PHOTO', photoX + 20, photoY + 22, { align: 'center' })
-      }
-
-      // Profile details layout
-      doc.setTextColor(30, 41, 59)
-      doc.setFont('helvetica', 'bold')
-      doc.setFontSize(15)
-      const fullName = `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim()
-      doc.text(fullName.toUpperCase(), 15, 54)
-
-      doc.setFontSize(10)
-      doc.setTextColor(239, 68, 68) // red accent ID color
-      doc.text(`Teacher ID: ${teacher.teacherId || 'N/A'}`, 15, 60)
-
-      let currentY = 92
-
-      const drawSectionHeader = (title) => {
-        doc.setFillColor(248, 250, 252)
-        doc.rect(15, currentY, 180, 7, 'F')
-        doc.setDrawColor(241, 245, 249)
-        doc.line(15, currentY, 195, currentY)
-        doc.line(15, currentY + 7, 195, currentY + 7)
-        doc.setTextColor(15, 23, 42)
-        doc.setFont('helvetica', 'bold')
-        doc.setFontSize(8.5)
-        doc.text(title.toUpperCase(), 18, currentY + 4.8)
-        currentY += 11
-      }
-
-      const drawFieldsGrid = (fields) => {
-        doc.setFontSize(8.5)
-        fields.forEach(row => {
-          doc.setFont('helvetica', 'bold')
-          doc.setTextColor(100, 116, 139)
-          doc.text(row[0], 18, currentY)
-          
-          doc.setFont('helvetica', 'normal')
-          doc.setTextColor(15, 23, 42)
-          doc.text(String(row[1] || 'N/A'), 65, currentY)
-
-          if (row[2]) {
-            doc.setFont('helvetica', 'bold')
-            doc.setTextColor(100, 116, 139)
-            doc.text(row[2], 110, currentY)
-
-            doc.setFont('helvetica', 'normal')
-            doc.setTextColor(15, 23, 42)
-            doc.text(String(row[3] || 'N/A'), 150, currentY)
-          }
-
-          currentY += 6.5
-        })
-        currentY += 4.5
-      }
-
-      // Professional Information Section
-      drawSectionHeader('Professional Information')
-      const formattedSalary = teacher.salary ? `Rs. ${Number(teacher.salary).toLocaleString()}` : 'N/A'
-      drawFieldsGrid([
-        ['Qualification:', teacher.qualification, 'Experience:', `${teacher.experience || 0} Years`],
-        ['Assigned Subjects:', (teacher.subjects || []).join(', '), 'Joining Date:', teacher.joiningDate ? teacher.joiningDate.split('T')[0] : 'N/A'],
-        ['Monthly Salary:', formattedSalary, 'Status:', teacher.status || 'Active']
-      ])
-
-      // Personal Information Section
-      drawSectionHeader('Personal Information')
-      drawFieldsGrid([
-        ['Gender:', teacher.gender, 'Date of Birth:', teacher.dateOfBirth ? teacher.dateOfBirth.split('T')[0] : 'N/A'],
-        ['Blood Group:', teacher.bloodGroup || 'N/A']
-      ])
-
-      // Contact Details Section
-      drawSectionHeader('Contact Details')
-      drawFieldsGrid([
-        ['Phone Number:', teacher.phone, 'Email Address:', teacher.email]
-      ])
-
-      // Emergency Contact Section
-      drawSectionHeader('Emergency Contact')
-      drawFieldsGrid([
-        ['Emergency Phone:', teacher.emergencyPhone || 'N/A']
-      ])
-
-      // Address Section
-      drawSectionHeader('Address details')
-      doc.setFont('helvetica', 'normal')
-      doc.setTextColor(15, 23, 42)
-      doc.setFontSize(8.5)
-      const fullAddressStr = `${teacher.address || ''}, ${teacher.city || ''} - ${teacher.pincode || ''}`
-      const splitAddress = doc.splitTextToSize(fullAddressStr, 170)
-      doc.text(splitAddress, 18, currentY)
-
-      doc.save(`TeacherProfile_${teacher.teacherId || 'Profile'}.pdf`)
-      showToast('success', 'Teacher A4 Profile PDF report downloaded.')
-    } catch (e) {
-      console.error('Error generating printable teacher profile:', e)
-      showToast('error', 'Failed to generate printable teacher profile')
-    }
-  }
-
-  // Form submission
+  // Form submit handler
   const handleFormSubmit = async (e) => {
     e.preventDefault()
     setValidationErrors({})
     setSubmitting(true)
 
+    if (!formFields.dateOfBirth) {
+      setSubmitting(false)
+      return showToast('error', 'Date of Birth is required')
+    } else {
+      const dobMatch = formFields.dateOfBirth.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (!dobMatch) {
+        setSubmitting(false)
+        return showToast('error', 'Date of birth must be in DD/MM/YYYY format')
+      }
+      const day = parseInt(dobMatch[1], 10)
+      const month = parseInt(dobMatch[2], 10)
+      const year = parseInt(dobMatch[3], 10)
+      const d = new Date(year, month - 1, day)
+      if (isNaN(d.getTime()) || d.getDate() !== day || d.getMonth() !== month - 1 || d.getFullYear() !== year) {
+        setSubmitting(false)
+        return showToast('error', 'Date of birth is not a valid calendar date')
+      }
+    }
+    if (formFields.joiningDate) {
+      const joinMatch = formFields.joiningDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+      if (!joinMatch) {
+        setSubmitting(false)
+        return showToast('error', 'Joining date must be in DD/MM/YYYY format')
+      }
+      const day = parseInt(joinMatch[1], 10)
+      const month = parseInt(joinMatch[2], 10)
+      const year = parseInt(joinMatch[3], 10)
+      const d = new Date(year, month - 1, day)
+      if (isNaN(d.getTime()) || d.getDate() !== day || d.getMonth() !== month - 1 || d.getFullYear() !== year) {
+        setSubmitting(false)
+        return showToast('error', 'Joining date is not a valid calendar date')
+      }
+    }
+    if (formFields.bloodGroup) {
+      const bg = formFields.bloodGroup.toUpperCase().trim()
+      if (!['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].includes(bg)) {
+        setSubmitting(false)
+        return showToast('error', 'Blood Group must be one of: A+, A-, B+, B-, AB+, AB-, O+, O-')
+      }
+    }
+
     const payload = {
       ...formFields,
       experience: Number(formFields.experience),
-      salary: Number(formFields.salary),
-      subjects: formFields.subjects.split(',').map(s => s.trim()).filter(Boolean)
+      salary: Number(formFields.salary)
     }
 
     try {
       let savedTeacher
       if (currentTeacher) {
-        // Edit Teacher
         const res = await api.put(`/teachers/${currentTeacher._id}`, payload)
         if (res && res.success) {
           savedTeacher = res.data
@@ -635,7 +571,6 @@ export default function Teachers() {
           return
         }
       } else {
-        // Create Teacher
         const res = await api.post('/teachers', payload)
         if (res && res.success) {
           savedTeacher = res.data
@@ -647,7 +582,6 @@ export default function Teachers() {
         }
       }
 
-      // If photo file selected, upload it
       if (formPhotoFile && savedTeacher) {
         const formData = new FormData()
         formData.append('photo', formPhotoFile)
@@ -661,7 +595,6 @@ export default function Teachers() {
       setIsAddEditModalOpen(false)
       fetchTeachers()
     } catch (err) {
-      console.error('Submit form error:', err)
       if (err.errors) {
         const errsMap = {}
         err.errors.forEach(e => {
@@ -676,50 +609,44 @@ export default function Teachers() {
     }
   }
 
-  // Delete Teacher
+  // Delete profile single
   const handleDeleteTeacher = async () => {
     try {
       const res = await api.delete(`/teachers/${currentTeacher._id}`)
       if (res && res.success) {
-        showToast('success', 'Teacher deleted successfully.')
+        showToast('success', 'Teacher profile deleted successfully.')
         setIsDeleteConfirmOpen(false)
         fetchTeachers()
       } else {
-        showToast('error', res.message || 'Failed to delete teacher.')
+        showToast('error', res.message || 'Failed to delete profile.')
       }
     } catch (err) {
-      showToast('error', err.message || 'Failed to delete teacher.')
+      showToast('error', err.message || 'Failed to delete profile.')
     }
   }
 
-  const handleSelectTeacher = (teacher) => {
-    setSelectedTeachers(prev => {
-      const exists = prev.some(t => t._id === teacher._id)
-      if (exists) {
-        return prev.filter(t => t._id !== teacher._id)
-      } else {
-        return [...prev, teacher]
+  // Bulk Status change handler
+  const handleBulkStatusUpdate = async () => {
+    try {
+      setBulkStatusUpdating(true)
+      const ids = selectedTeachers.map(t => t._id)
+
+      for (const id of ids) {
+        await api.put(`/teachers/${id}`, { status: bulkTargetStatus })
       }
-    })
-  }
 
-  const handleSelectAllPage = () => {
-    const allPageSelected = teachers.length > 0 && teachers.every(t => selectedTeachers.some(sel => sel._id === t._id))
-    if (allPageSelected) {
-      setSelectedTeachers(prev => prev.filter(sel => !teachers.some(t => t._id === sel._id)))
-    } else {
-      setSelectedTeachers(prev => {
-        const newSelection = [...prev]
-        teachers.forEach(t => {
-          if (!newSelection.some(sel => sel._id === t._id)) {
-            newSelection.push(t)
-          }
-        })
-        return newSelection
-      })
+      showToast('success', `Status updated to ${bulkTargetStatus} for selected teachers.`)
+      setSelectedTeachers([])
+      setIsBulkStatusModalOpen(false)
+      fetchTeachers()
+    } catch (err) {
+      showToast('error', err.message || 'Failed to update status in bulk.')
+    } finally {
+      setBulkStatusUpdating(false)
     }
   }
 
+  // Bulk Delete handler
   const handleBulkDelete = async () => {
     try {
       setBulkDeleting(true)
@@ -731,75 +658,239 @@ export default function Teachers() {
         setIsBulkDeleteConfirmOpen(false)
         fetchTeachers()
       } else {
-        showToast('error', res.message || 'Failed to delete selected teachers')
+        showToast('error', res.message || 'Failed to delete selected teachers.')
       }
-    } catch (e) {
-      console.error('Bulk delete error:', e)
-      showToast('error', e.message || 'Failed to delete selected teachers')
+    } catch (err) {
+      showToast('error', err.message || 'Failed to delete selected teachers.')
     } finally {
       setBulkDeleting(false)
     }
   }
 
+  // Calculate completeness score (Jony Ive completeness widget)
+  const calculateCompleteness = (teacher) => {
+    if (!teacher) return 0
+    let score = 0
+    if (teacher.photo?.secure_url) score += 15
+    if (teacher.firstName) score += 10
+    if (teacher.lastName) score += 10
+    if (teacher.email) score += 15
+    if (teacher.phone) score += 15
+    if (teacher.qualification) score += 10
+    if (teacher.experience) score += 10
+    if (teacher.salary) score += 10
+    if (teacher.address) score += 5
+    return score
+  }
+
+  // Import / Export Dropdown Helpers
+  const handleDownloadTemplate = () => {
+    const headers = [
+      'First Name', 'Middle Name', 'Last Name', 'Gender', 'Date of Birth',
+      'Blood Group', 'Religion', 'Category', 'Aadhaar Number', 'Joining Date',
+      'Designation', 'Qualification', 'Experience (Years)', 'Subjects',
+      'Classes Teaching', 'Employment Type', 'Salary', 'Status', 'Phone',
+      'Alternate Phone 1', 'Alternate Phone 2', 'Email', 'Address', 'City',
+      'Pincode', 'Emergency Contact Name', 'Emergency Contact Relationship',
+      'Emergency Contact Phone'
+    ]
+    const ws = XLSX.utils.aoa_to_sheet([headers])
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, ws, 'Teachers Template')
+    XLSX.writeFile(wb, 'teacher_import_template.xlsx')
+    showToast('success', 'Excel template downloaded.')
+  }
+
+  const downloadImportErrors = (failedRows) => {
+    const headers = [
+      'Row Number', 'Reason for Failure', 'First Name', 'Middle Name', 'Last Name',
+      'Gender', 'Date of Birth', 'Phone', 'Email', 'Qualification', 'Experience',
+      'Subjects', 'Salary', 'Status'
+    ]
+    const csvRows = failedRows.map(f => [
+      f.rowNumber, f.reason, f.firstName, f.middleName, f.lastName, f.gender, f.dob,
+      f.phone, f.email, f.qualification, f.experience, f.subjects, f.salary, f.status
+    ].map(val => {
+      let cleanVal = String(val === undefined || val === null ? '' : val).replace(/"/g, '""')
+      if (cleanVal.includes(',') || cleanVal.includes('\n')) {
+        cleanVal = `"${cleanVal}"`
+      }
+      return cleanVal
+    }))
+    const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
+      + [headers.join(','), ...csvRows.map(r => r.join(','))].join('\n')
+    const encodedUri = encodeURI(csvContent)
+    const link = document.createElement("a")
+    link.setAttribute("href", encodedUri)
+    link.setAttribute("download", `import_errors_${new Date().toISOString().split('T')[0]}.csv`)
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+  }
+
+  const handleImportExcel = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    e.target.value = ''
+
+    const reader = new FileReader()
+    reader.onload = async (evt) => {
+      try {
+        const bstr = evt.target.result
+        const wb = XLSX.read(bstr, { type: 'binary' })
+        const ws = wb.Sheets[wb.SheetNames[0]]
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 })
+
+        if (rows.length < 2) {
+          return showToast('error', 'Excel sheet is empty.')
+        }
+
+        const parseExcelDate = (d) => {
+          if (!d) return ''
+          if (typeof d === 'number') {
+            const date = new Date(Math.round((d - 25569) * 86400 * 1000))
+            return date.toISOString().split('T')[0]
+          }
+          const dateObj = new Date(d)
+          if (!isNaN(dateObj.getTime())) {
+            return dateObj.toISOString().split('T')[0]
+          }
+          return ''
+        }
+
+        let successCount = 0
+        let failedCount = 0
+        const failedRows = []
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i]
+          if (!row || row.length === 0 || row.every(val => val === undefined || val === null || String(val).trim() === '')) {
+            continue
+          }
+
+          const [
+            firstName, middleName, lastName, gender, dobRaw, bloodGroup, religion,
+            category, aadhaarNumber, joiningDateRaw, designation, qualification,
+            experience, subjectsRaw, classesTeachingRaw, employmentType, salary,
+            status, phone, altPhone1, altPhone2, email, address, city, pincode,
+            emergencyName, emergencyRelation, emergencyPhone
+          ] = row
+
+          const errors = []
+          if (!firstName) errors.push('First Name is required')
+          if (!lastName) errors.push('Last Name is required')
+          if (!dobRaw) errors.push('Date of Birth is required')
+          if (!phone) errors.push('Phone is required')
+          if (!email) errors.push('Email is required')
+          if (!qualification) errors.push('Qualification is required')
+          if (experience === undefined) errors.push('Experience is required')
+          if (!subjectsRaw) errors.push('At least one Subject taught is required')
+          if (salary === undefined) errors.push('Salary is required')
+
+          const formattedDOB = parseExcelDate(dobRaw)
+          const formattedJoin = parseExcelDate(joiningDateRaw)
+
+          if (errors.length > 0) {
+            failedCount++
+            failedRows.push({
+              rowNumber: i + 1, reason: errors.join('; '), firstName, middleName,
+              lastName, gender, dob: dobRaw, phone, email, qualification, experience,
+              subjects: subjectsRaw, salary, status
+            })
+            continue
+          }
+
+          try {
+            const payload = {
+              firstName: String(firstName).trim(),
+              middleName: middleName ? String(middleName).trim() : '',
+              lastName: String(lastName).trim(),
+              gender: gender ? String(gender).trim() : 'Male',
+              dateOfBirth: formattedDOB,
+              bloodGroup: bloodGroup ? String(bloodGroup).trim() : '',
+              religion: religion ? String(religion).trim() : '',
+              category: category ? String(category).trim() : 'General',
+              aadhaarNumber: aadhaarNumber ? String(aadhaarNumber).trim() : '',
+              joiningDate: formattedJoin || new Date().toISOString().split('T')[0],
+              designation: designation ? String(designation).trim() : 'Teacher',
+              qualification: String(qualification).trim(),
+              experience: Number(experience),
+              subjects: String(subjectsRaw).split(',').map(s => s.trim()).filter(Boolean),
+              classesTeaching: classesTeachingRaw ? String(classesTeachingRaw).split(',').map(s => s.trim()).filter(Boolean) : [],
+              employmentType: employmentType ? String(employmentType).trim() : 'Full-Time',
+              salary: Number(salary),
+              status: status ? String(status).trim() : 'Active',
+              phone: String(phone).trim(),
+              alternatePhone: altPhone1 ? String(altPhone1).trim() : '',
+              additionalAlternatePhones: altPhone2 ? [String(altPhone2).trim()] : [],
+              address: address ? String(address).trim() : '',
+              city: city ? String(city).trim() : '',
+              pincode: pincode ? String(pincode).trim() : '',
+              emergencyContact: {
+                name: emergencyName ? String(emergencyName).trim() : '',
+                relation: emergencyRelation ? String(emergencyRelation).trim() : '',
+                phone: emergencyPhone ? String(emergencyPhone).trim() : ''
+              }
+            }
+
+            const res = await api.post('/teachers', payload)
+            if (res && res.success) {
+              successCount++
+            } else {
+              failedCount++
+              failedRows.push({
+                rowNumber: i + 1, reason: res.message || 'API rejected record',
+                firstName, middleName, lastName, gender, dob: dobRaw, phone, email,
+                qualification, experience, subjects: subjectsRaw, salary, status
+              })
+            }
+          } catch (err) {
+            failedCount++
+            failedRows.push({
+              rowNumber: i + 1, reason: err.message || 'API call failed',
+              firstName, middleName, lastName, gender, dob: dobRaw, phone, email,
+              qualification, experience, subjects: subjectsRaw, salary, status
+            })
+          }
+        }
+
+        showToast('success', `Import completed. Success: ${successCount}, Failures: ${failedCount}`)
+        if (failedCount > 0) {
+          downloadImportErrors(failedRows)
+        }
+        fetchTeachers()
+      } catch (err) {
+        showToast('error', 'Failed to parse Excel file.')
+      }
+    }
+    reader.readAsBinaryString(file)
+  }
+
   // Export CSV Handler
   const handleExportCSV = async () => {
-    if (total === 0) {
-      return showToast('error', 'No teachers available to export.')
-    }
-
+    if (total === 0) return showToast('error', 'No teachers to export')
     try {
       const res = await api.get('/teachers', {
-        params: {
-          page: 1,
-          limit: total,
-          search,
-          status: statusFilter,
-          sort: { [sortField]: sortOrder === 'desc' ? -1 : 1 }
-        }
+        params: { page: 1, limit: total, search, status: statusFilter }
       })
-
-      if (res && res.success && res.data.teachers && res.data.teachers.length > 0) {
-        const listToExport = res.data.teachers
+      if (res && res.success && res.data.teachers) {
         const headers = [
-          'Teacher ID', 'Full Name', 'Gender', 'Date of Birth', 'Phone', 'Email',
-          'Qualification', 'Experience (Years)', 'Subjects', 'Salary', 'Joining Date',
-          'Address', 'City', 'Pincode', 'Status'
+          'Teacher ID', 'Full Name', 'Gender', 'Phone', 'Email', 'Qualification',
+          'Experience (Yrs)', 'Subjects', 'Employment Type', 'Salary', 'Status'
         ]
-
-        const rows = listToExport.map(t => {
-          const fullName = `${t.firstName || ''} ${t.lastName || ''}`.trim()
-          const dob = t.dateOfBirth ? t.dateOfBirth.split('T')[0] : 'N/A'
-          const joiningDate = t.joiningDate ? t.joiningDate.split('T')[0] : 'N/A'
-          const subjects = Array.isArray(t.subjects) ? t.subjects.join('; ') : 'N/A'
-
-          return [
-            t.teacherId || 'N/A',
-            fullName,
-            t.gender || 'N/A',
-            dob,
-            t.phone || 'N/A',
-            t.email || 'N/A',
-            t.qualification || 'N/A',
-            t.experience || 0,
-            subjects,
-            t.salary || 0,
-            joiningDate,
-            t.address || 'N/A',
-            t.city || 'N/A',
-            t.pincode || 'N/A',
-            t.status || 'Active'
-          ].map(val => {
-            let cleanVal = String(val).replace(/"/g, '""')
-            if (cleanVal.includes(',') || cleanVal.includes('\n')) {
-              cleanVal = `"${cleanVal}"`
-            }
-            return cleanVal
-          })
-        })
-
-        const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
-          + [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
-        
+        const csvRows = res.data.teachers.map(t => [
+          t.teacherId, `${t.firstName} ${t.lastName}`, t.gender, t.phone, t.email,
+          t.qualification, t.experience, (t.subjects || []).join('; '),
+          t.employmentType, t.salary, t.status
+        ].map(val => {
+          let cleanVal = String(val || '').replace(/"/g, '""')
+          if (cleanVal.includes(',') || cleanVal.includes('\n')) {
+            cleanVal = `"${cleanVal}"`
+          }
+          return cleanVal
+        }))
+        const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
+          + [headers.join(','), ...csvRows.map(r => r.join(','))].join('\n')
         const encodedUri = encodeURI(csvContent)
         const link = document.createElement("a")
         link.setAttribute("href", encodedUri)
@@ -815,155 +906,329 @@ export default function Teachers() {
 
   // Export Excel Handler
   const handleExportExcel = async () => {
-    if (total === 0) {
-      return showToast('error', 'No teachers available to export.')
-    }
-
+    if (total === 0) return showToast('error', 'No teachers to export')
     try {
       const res = await api.get('/teachers', {
-        params: {
-          page: 1,
-          limit: total,
-          search,
-          status: statusFilter,
-          sort: { [sortField]: sortOrder === 'desc' ? -1 : 1 }
-        }
+        params: { page: 1, limit: total, search, status: statusFilter }
       })
-
-      if (res && res.success && res.data.teachers && res.data.teachers.length > 0) {
-        const listToExport = res.data.teachers
+      if (res && res.success && res.data.teachers) {
         const headers = [
           'Teacher ID', 'Full Name', 'Gender', 'Date of Birth', 'Phone', 'Email',
-          'Qualification', 'Experience (Years)', 'Subjects', 'Salary', 'Joining Date',
-          'Address', 'City', 'Pincode', 'Status'
+          'Qualification', 'Experience (Yrs)', 'Subjects', 'Employment Type', 'Salary', 'Status'
         ]
-
-        const dataRows = listToExport.map(t => {
-          const fullName = `${t.firstName || ''} ${t.lastName || ''}`.trim()
-          return [
-            t.teacherId || 'N/A',
-            fullName,
-            t.gender || 'N/A',
-            t.dateOfBirth ? t.dateOfBirth.split('T')[0] : 'N/A',
-            t.phone || 'N/A',
-            t.email || 'N/A',
-            t.qualification || 'N/A',
-            t.experience || 0,
-            Array.isArray(t.subjects) ? t.subjects.join(', ') : 'N/A',
-            t.salary || 0,
-            t.joiningDate ? t.joiningDate.split('T')[0] : 'N/A',
-            t.address || 'N/A',
-            t.city || 'N/A',
-            t.pincode || 'N/A',
-            t.status || 'Active'
-          ]
-        })
-
+        const dataRows = res.data.teachers.map(t => [
+          t.teacherId, `${t.firstName} ${t.lastName}`, t.gender,
+          t.dateOfBirth ? t.dateOfBirth.split('T')[0] : '', t.phone, t.email,
+          t.qualification, t.experience, (t.subjects || []).join(', '),
+          t.employmentType, t.salary, t.status
+        ])
         const ws = XLSX.utils.aoa_to_sheet([headers, ...dataRows])
         const wb = XLSX.utils.book_new()
         XLSX.utils.book_append_sheet(wb, ws, 'Teachers')
-        XLSX.writeFile(wb, `teachers_${new Date().toISOString().split('T')[0]}.xlsx`)
-        showToast('success', 'Excel report downloaded.')
+        XLSX.writeFile(wb, `teachers_export_${new Date().toISOString().split('T')[0]}.xlsx`)
+        showToast('success', 'Excel download started.')
       }
     } catch (err) {
-      showToast('error', 'Failed to export Excel report')
+      showToast('error', 'Failed to export Excel')
     }
   }
 
-  // Export PDF Report Handler
-  const handleExportPDF = () => {
-    if (total === 0) {
-      return showToast('error', 'No teachers available to export.')
-    }
-
+  // Export PDF Directory
+  const handleExportPDF = async () => {
+    if (total === 0) return showToast('error', 'No teachers to export')
     try {
-      const doc = new jsPDF()
-      
-      // Title Banner
-      doc.setFillColor(30, 41, 59)
-      doc.rect(0, 0, 210, 30, 'F')
-      
-      doc.setTextColor(255, 255, 255)
-      doc.setFont('Helvetica', 'bold')
-      doc.setFontSize(16)
-      doc.text(user?.tenantName ? user.tenantName.toUpperCase() + ' ERP' : 'INSTITUTION ERP', 14, 18)
-      doc.setFontSize(10)
-      doc.setFont('Helvetica', 'normal')
-      doc.text('Teacher Directory Report', 14, 24)
-      
-      const dateStr = new Date().toLocaleDateString()
-      doc.text(`Generated: ${dateStr}`, 160, 20)
-
-      doc.setTextColor(30, 41, 59)
-      doc.setFontSize(12)
-      doc.setFont('Helvetica', 'bold')
-      doc.text('Teacher Records List', 14, 40)
-      
-      doc.setFontSize(8)
-      doc.setFont('Helvetica', 'bold')
-      
-      const columns = ['Teacher ID', 'Full Name', 'Subjects', 'Qualification', 'Experience', 'Phone', 'Status']
-      const colWidths = [25, 45, 30, 30, 20, 25, 15]
-      const startX = 14
-      let startY = 48
-
-      doc.setFillColor(241, 245, 249)
-      doc.rect(startX, startY, 190, 8, 'F')
-      doc.rect(startX, startY, 190, 8, 'S')
-      
-      let curX = startX
-      columns.forEach((col, idx) => {
-        doc.text(col, curX + 2, startY + 5)
-        curX += colWidths[idx]
+      const res = await api.get('/teachers', {
+        params: { page: 1, limit: total, search, status: statusFilter }
       })
+      if (res && res.success && res.data.teachers) {
+        const doc = new jsPDF()
+        doc.setFillColor(15, 23, 42)
+        doc.rect(0, 0, 210, 30, 'F')
 
-      doc.setFont('Helvetica', 'normal')
-      let curY = startY + 8
+        doc.setTextColor(255, 255, 255)
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(16)
+        doc.text(user?.tenantName ? user.tenantName.toUpperCase() + ' ERP' : 'INSTITUTION ERP', 14, 18)
 
-      teachers.forEach((t) => {
-        if (curY > 270) {
-          doc.addPage()
-          curY = 20
-        }
+        doc.setFontSize(9)
+        doc.setFont('helvetica', 'normal')
+        doc.text('Teacher Directory Report', 14, 24)
+        doc.text(`Generated: ${new Date().toLocaleDateString()}`, 160, 20)
 
-        const fullName = `${t.firstName} ${t.lastName}`
-        const subjectsStr = (t.subjects || []).join(', ')
-        const experienceStr = `${t.experience} yrs`
+        doc.setTextColor(30, 41, 59)
+        doc.setFontSize(11)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Teacher Records List', 14, 40)
 
-        const rowValues = [
-          t.teacherId || 'N/A',
-          fullName,
-          subjectsStr,
-          t.qualification || 'N/A',
-          experienceStr,
-          t.phone || 'N/A',
-          t.status || 'Active'
-        ]
+        const columns = ['Teacher ID', 'Name', 'Subjects', 'Qualification', 'Experience', 'Phone', 'Status']
+        const colWidths = [25, 45, 30, 30, 20, 25, 15]
+        const startX = 14
+        let curY = 48
 
+        doc.setFillColor(248, 250, 252)
+        doc.rect(startX, curY, 190, 8, 'F')
         doc.rect(startX, curY, 190, 8, 'S')
-        let curCellX = startX
-        rowValues.forEach((val, idx) => {
-          let textVal = String(val)
-          if (textVal.length > 25) {
-            textVal = textVal.substring(0, 22) + '...'
-          }
-          doc.text(textVal, curCellX + 2, curY + 5)
-          curCellX += colWidths[idx]
-        })
-        curY += 8
-      })
 
-      doc.save(`teachers_${new Date().toISOString().split('T')[0]}.pdf`)
-      showToast('success', 'PDF directory report downloaded.')
-    } catch (error) {
-      console.error('Error generating PDF:', error)
+        let curX = startX
+        doc.setFontSize(7.5)
+        doc.setFont('helvetica', 'bold')
+        columns.forEach((col, idx) => {
+          doc.text(col, curX + 2, curY + 5)
+          curX += colWidths[idx]
+        })
+
+        doc.setFont('helvetica', 'normal')
+        curY += 8
+
+        res.data.teachers.forEach((t) => {
+          if (curY > 270) {
+            doc.addPage()
+            curY = 20
+          }
+          const fullName = `${t.firstName} ${t.lastName}`
+          const subjectsStr = (t.subjects || []).join(', ')
+          const rowValues = [
+            t.teacherId || 'N/A',
+            fullName,
+            subjectsStr,
+            t.qualification || 'N/A',
+            `${t.experience || 0} yrs`,
+            t.phone || 'N/A',
+            t.status || 'Active'
+          ]
+          doc.rect(startX, curY, 190, 8, 'S')
+          let cellX = startX
+          rowValues.forEach((val, idx) => {
+            let textVal = String(val)
+            if (textVal.length > 25) textVal = textVal.substring(0, 22) + '...'
+            doc.text(textVal, cellX + 2, curY + 5)
+            cellX += colWidths[idx]
+          })
+          curY += 8
+        })
+
+        doc.save(`teachers_directory_${new Date().toISOString().split('T')[0]}.pdf`)
+        showToast('success', 'PDF report downloaded.')
+      }
+    } catch (err) {
       showToast('error', 'Failed to generate PDF')
     }
   }
 
+  // Profile Modal Document Submission
+  const handleDocumentSubmit = async (e) => {
+    e.preventDefault()
+    if (!docFile || !currentTeacher) return
+    try {
+      setUploadingDoc(true)
+      const formData = new FormData()
+      formData.append('document', docFile)
+      formData.append('name', docName || docFile.name)
+      formData.append('type', docType)
+
+      const res = await api.post(`/teachers/${currentTeacher._id}/documents`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+
+      if (res && res.success) {
+        showToast('success', 'Document uploaded successfully')
+        setCurrentTeacher(res.data)
+        setDocName('')
+        setDocFile(null)
+        fetchTeachers()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to upload document')
+    } finally {
+      setUploadingDoc(false)
+    }
+  }
+
+  const handleDeleteDocument = async (docId) => {
+    if (!currentTeacher) return
+    try {
+      const res = await api.delete(`/teachers/${currentTeacher._id}/documents/${docId}`)
+      if (res && res.success) {
+        showToast('success', 'Document deleted successfully')
+        setCurrentTeacher(res.data)
+        fetchTeachers()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to delete document')
+    }
+  }
+
+  // Profile Modal Note Submission
+  const handleNoteSubmit = async (e) => {
+    e.preventDefault()
+    if (!noteText || !currentTeacher) return
+    try {
+      setAddingNote(true)
+      const res = await api.post(`/teachers/${currentTeacher._id}/notes`, { text: noteText })
+      if (res && res.success) {
+        showToast('success', 'Internal note added successfully')
+        setCurrentTeacher(res.data)
+        setNoteText('')
+        fetchTeachers()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to add note')
+    } finally {
+      setAddingNote(false)
+    }
+  }
+
+  const handleDeleteInternalNote = async (noteId) => {
+    if (!currentTeacher) return
+    try {
+      const res = await api.delete(`/teachers/${currentTeacher._id}/notes/${noteId}`)
+      if (res && res.success) {
+        showToast('success', 'Note deleted successfully')
+        setCurrentTeacher(res.data)
+        fetchTeachers()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to delete note')
+    }
+  }
+
+  // Toggle Portal Access
+  const handleTogglePortalAccess = async () => {
+    if (!currentTeacher) return
+    const isActive = currentTeacher.portalAccount?.isActive || false
+    try {
+      const res = await api.put(`/teachers/${currentTeacher._id}/portal-access`, { active: !isActive })
+      if (res && res.success) {
+        showToast('success', `Portal access ${!isActive ? 'enabled' : 'disabled'} successfully`)
+        setCurrentTeacher(prev => ({
+          ...prev,
+          portalAccount: {
+            ...(prev.portalAccount || {}),
+            isActive: !isActive
+          }
+        }))
+        fetchTeachers()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Failed to toggle portal access')
+    }
+  }
+
+  // Printable ID card helper
+  const handleDownloadIDCard = async (teacher) => {
+    try {
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [85.6, 53.98] // Standard CR80 ID Card dimensions
+      })
+
+      // Front Side Background Styling
+      doc.setFillColor(30, 41, 59)
+      doc.rect(0, 0, 53.98, 85.6, 'F')
+
+      // White inner card
+      doc.setFillColor(255, 255, 255)
+      doc.rect(2.5, 2.5, 48.98, 80.6, 'F')
+
+      // Header blue bar
+      doc.setFillColor(37, 99, 235)
+      doc.rect(2.5, 2.5, 48.98, 15, 'F')
+
+      // Institution Name
+      doc.setTextColor(255, 255, 255)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8)
+      doc.text(user?.tenantName ? user.tenantName.toUpperCase() : 'ERP SYSTEM', 26.99, 8, { align: 'center' })
+      doc.setFontSize(5.5)
+      doc.setFont('helvetica', 'normal')
+      doc.text('TEACHER IDENTITY CARD', 26.99, 13, { align: 'center' })
+
+      // Photo Frame
+      doc.setDrawColor(226, 232, 240)
+      doc.setFillColor(248, 250, 252)
+      doc.rect(14.99, 21.5, 24, 28, 'FD')
+
+      let hasPhoto = false
+      if (teacher.photo?.secure_url) {
+        try {
+          const imgBase64 = await convertImageUrlToBase64(teacher.photo.secure_url)
+          doc.addImage(imgBase64, 'JPEG', 15.39, 21.9, 23.2, 27.2)
+          hasPhoto = true
+        } catch (e) {
+          console.warn('Could not embed photo for ID card', e)
+        }
+      }
+
+      if (!hasPhoto) {
+        doc.setTextColor(148, 163, 184)
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(6)
+        doc.text('PHOTO', 26.99, 36.5, { align: 'center' })
+      }
+
+      // Name & Details
+      doc.setTextColor(15, 23, 42)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(8.5)
+      const fullName = `${teacher.firstName} ${teacher.lastName}`
+      doc.text(fullName.toUpperCase(), 26.99, 54.5, { align: 'center' })
+
+      doc.setTextColor(239, 68, 68)
+      doc.setFontSize(6.5)
+      doc.text(teacher.designation || 'Teacher', 26.99, 58.5, { align: 'center' })
+
+      doc.setTextColor(71, 85, 105)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(5.5)
+
+      doc.text('ID NO:', 8, 64)
+      doc.text('PHONE:', 8, 68)
+      doc.text('QUALIF:', 8, 72)
+      doc.text('SUBJECTS:', 8, 76)
+
+      doc.setFont('helvetica', 'normal')
+      doc.text(teacher.teacherId || 'N/A', 22, 64)
+      doc.text(teacher.phone || 'N/A', 22, 68)
+      doc.text(teacher.qualification || 'N/A', 22, 72)
+
+      const subStr = (teacher.subjects || []).join(', ')
+      doc.text(subStr.length > 20 ? subStr.substring(0, 18) + '...' : subStr, 22, 76)
+
+      // Signature line
+      doc.setDrawColor(203, 213, 225)
+      doc.line(33, 80, 48, 80)
+      doc.setFontSize(4)
+      doc.text('Authorized Signatory', 40.5, 82, { align: 'center' })
+
+      doc.save(`IDCard_${teacher.teacherId || 'Teacher'}.pdf`)
+      showToast('success', 'Identity card generated.')
+    } catch (err) {
+      showToast('error', 'Failed to generate ID card.')
+    }
+  }
+
+  // Convert image URL helper
+  const convertImageUrlToBase64 = (url) => {
+    return new Promise((resolve, reject) => {
+      const img = new Image()
+      img.setAttribute('crossOrigin', 'anonymous')
+      img.onload = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = img.width
+        canvas.height = img.height
+        const ctx = canvas.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        resolve(canvas.toDataURL('image/jpeg'))
+      }
+      img.onerror = (err) => reject(err)
+      img.src = url
+    })
+  }
+
   return (
     <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-5 select-none min-h-0 bg-transparent">
-      
+
       {/* Toast notifications */}
       <AnimatePresence>
         {toast && (
@@ -1000,362 +1265,282 @@ export default function Teachers() {
             Teacher Management
           </h2>
           <p className="text-[11px] font-bold text-slate-400 mt-1">
-            Manage teacher profiles, qualifications, subjects, and salaries
+            Create, view, edit, and organize coaching class teacher profiles
           </p>
+        </div>
+
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {selectedTeachers.length > 0 && (
+            <>
+              <button
+                onClick={() => setIsBulkStatusModalOpen(true)}
+                className="h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <span>Change Status</span>
+              </button>
+              <button
+                onClick={() => setIsBulkDeleteConfirmOpen(true)}
+                className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Trash2 className="h-4 w-4 text-white" />
+                <span>Delete Selected</span>
+              </button>
+            </>
+          )}
+          <button
+            onClick={handleOpenCreate}
+            id="add-teacher-btn"
+            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Teacher</span>
+          </button>
+
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64 md:flex-none">
+            <input
+              type="text"
+              placeholder="Search teachers..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/50"
+            />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+          </form>
+
+          {/* Three-Dot Dropdown Menu for Secondary Actions */}
+          <div className="relative">
+            <button
+              onClick={() => setIsSecondaryMenuOpen(!isSecondaryMenuOpen)}
+              className="h-10 w-10 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-all"
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+
+            {isSecondaryMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setIsSecondaryMenuOpen(false)} />
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-20 text-left">
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleDownloadTemplate();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="h-4 w-4 text-blue-500" />
+                    <span>Download Template</span>
+                  </button>
+                  <div className="relative w-full">
+                    <input
+                      type="file"
+                      accept=".xlsx"
+                      onChange={(e) => {
+                        setIsSecondaryMenuOpen(false);
+                        handleImportExcel(e);
+                      }}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                    />
+                    <div className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                      <Upload className="h-4 w-4 text-emerald-500" />
+                      <span>Import Teachers</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleExportCSV();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Download className="h-4 w-4 text-slate-500" />
+                    <span>Export CSV</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleExportExcel();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <Upload className="h-4 w-4 text-emerald-600" />
+                    <span>Export Excel</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleExportPDF();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                  >
+                    <FileText className="h-4 w-4 text-rose-500" />
+                    <span>Export PDF Report</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Interactive Quick Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
-        <div 
+        <div
           onClick={clearFilters}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-blue-200 active:scale-[0.98]",
-            !hasActiveFilters ? "border-blue-500 ring-2 ring-blue-500/10 bg-blue-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-blue-200 group active:scale-[0.98]",
+            !hasActiveFilters ? "border-blue-500 ring-1 ring-blue-500/20 bg-blue-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Total Teachers</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-blue-600 transition-colors">Total Teachers</span>
             <span className="text-xl font-black text-slate-800 leading-tight block mt-0.5">{stats?.total || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <Briefcase className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
+        <div
           onClick={() => { setStatusFilter(statusFilter === 'Active' ? '' : 'Active'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-emerald-200 active:scale-[0.98]",
-            statusFilter === 'Active' ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            statusFilter === 'Active' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Active</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active</span>
             <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.active || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <Check className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
+        <div
           onClick={() => { setStatusFilter(statusFilter === 'Inactive' ? '' : 'Inactive'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-slate-300 active:scale-[0.98]",
-            statusFilter === 'Inactive' ? "border-slate-400 ring-2 ring-slate-400/10 bg-slate-50" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
+            statusFilter === 'Inactive' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Inactive</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive</span>
             <span className="text-xl font-black text-slate-500 leading-tight block mt-0.5">{stats?.inactive || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center group-hover:scale-110 transition-transform">
             <X className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
-          onClick={() => { setSortField('experience'); setSortOrder('desc'); setPage(1); }}
-          className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-indigo-200 active:scale-[0.98]",
-            sortField === 'experience' ? "border-indigo-500 ring-2 ring-indigo-500/10 bg-indigo-50/10" : "border-slate-100"
-          )}
+        <div
+          onClick={() => {
+            setSortField('experience')
+            setSortOrder('desc')
+            setPage(1)
+          }}
+          className="bg-white px-5 py-3.5 rounded-2xl border border-slate-100 transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]"
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Avg Experience</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Average Experience</span>
             <span className="text-xl font-black text-indigo-600 leading-tight block mt-0.5">{stats?.avgExperience || 0} Yrs</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <Calendar className="h-4.5 w-4.5" />
           </div>
         </div>
       </div>
 
-      {/* 2. Sleek Compact Filter Bar & Controls */}
-      <div className="space-y-3 shrink-0">
-        <div 
-          style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-          className="p-4 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
-          {/* Search bar */}
-          <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative">
-            <input
-              type="text"
-              placeholder="Search by name, email, phone or subjects..."
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-10 pr-9 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/60 transition-all placeholder:text-slate-400"
-            />
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
-            {search && (
-              <button
-                type="button"
-                onClick={() => { setSearch(''); setPage(1); }}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </form>
-
-          {/* Action & Filter Controls */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Advanced Filters Button */}
-            <button
-              type="button"
-              onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
-              className={cn(
-                "h-10 px-4 rounded-full border text-xs font-extrabold flex items-center gap-2 cursor-pointer shadow-sm transition-all active:scale-95",
-                isAdvancedFiltersOpen || advancedFilterCount > 0
-                  ? "bg-brand-blue-50 border-brand-blue-300 text-brand-blue-600"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              )}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-              {advancedFilterCount > 0 && (
-                <span className="ml-0.5 h-4.5 w-4.5 rounded-full bg-brand-blue-500 text-white text-[10px] font-black flex items-center justify-center">
-                  {advancedFilterCount}
-                </span>
-              )}
-            </button>
-
-            {/* Status Quick Filter */}
-            <select
-              value={statusFilter}
-              onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-              className="h-10 px-4 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 bg-white cursor-pointer outline-none focus:border-blue-500 shadow-sm"
-            >
-              <option value="">All Statuses</option>
-              <option value="Active">Active Only</option>
-              <option value="Inactive">Inactive Only</option>
-            </select>
-
-            {/* Sort Dropdown */}
-            <select
-              value={`${sortField}-${sortOrder}`}
-              onChange={(e) => {
-                const [f, o] = e.target.value.split('-')
-                setSortField(f)
-                setSortOrder(o)
-                setPage(1)
-              }}
-              className="h-10 px-4 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 bg-white cursor-pointer outline-none focus:border-blue-500 shadow-sm hidden sm:block"
-            >
-              <option value="createdAt-desc">Newest First</option>
-              <option value="createdAt-asc">Oldest First</option>
-              <option value="salary-desc">Highest Salary</option>
-              <option value="experience-desc">Most Experienced</option>
-              <option value="firstName-asc">Name A-Z</option>
-            </select>
-
-            <div className="h-5 w-px bg-slate-200 mx-0.5 hidden xl:block" />
-
-            {/* Export buttons */}
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handleExportCSV}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export CSV"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">CSV</span>
-              </button>
-              <button
-                onClick={handleExportExcel}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export Excel"
-              >
-                <Upload className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="hidden sm:inline">Excel</span>
-              </button>
-              <button
-                onClick={handleExportPDF}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export PDF Report"
-              >
-                <FileText className="h-3.5 w-3.5 text-blue-600" />
-                <span className="hidden sm:inline">PDF</span>
-              </button>
-            </div>
-
-            {/* Add Teacher Button */}
-            <button
-              onClick={handleOpenCreate}
-              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 ml-1"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Add Teacher</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Advanced Filter Popover */}
-        <AnimatePresence>
-          {isAdvancedFiltersOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div 
-                style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-                className="p-5 bg-slate-50/80 border border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-4"
-              >
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Gender
-                  </label>
-                  <select
-                    value={genderFilter}
-                    onChange={(e) => { setGenderFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm"
-                  >
-                    <option value="">All Genders</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Subject Taught
-                  </label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Mathematics, Physics, Chemistry..."
-                    value={subjectFilter}
-                    onChange={(e) => { setSubjectFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm placeholder:text-slate-400 placeholder:font-normal"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Minimum Experience (Years)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="e.g. 3"
-                    value={minExperienceFilter}
-                    onChange={(e) => { setMinExperienceFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm placeholder:text-slate-400 placeholder:font-normal"
-                  />
-                </div>
-
-                <div className="md:col-span-3 flex justify-end gap-2 pt-2 border-t border-slate-200/60">
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="h-9 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
-                  >
-                    Reset Filters
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsAdvancedFiltersOpen(false)}
-                    className="h-9 px-5 rounded-xl bg-slate-900 text-xs font-bold text-white hover:bg-slate-800 transition-all cursor-pointer"
-                  >
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Active Filter Chips */}
-        {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1">Active Filters:</span>
-            {activeChips.map((chip) => (
-              <span
-                key={chip.id}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold border border-blue-200 shadow-2xs"
-              >
-                <span>{chip.label}</span>
-                <button
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="p-0.5 hover:bg-blue-200 rounded-full transition-colors cursor-pointer"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-xs font-extrabold text-slate-400 hover:text-slate-600 underline ml-2 cursor-pointer transition-colors"
-            >
-              Clear All
-            </button>
-          </div>
-        )}
-      </div>
-
       {/* 3. Main Data Card / Listing Section */}
-      <div 
+      <div
         style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
         className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
       >
-        <AnimatePresence>
-          {selectedTeachers.length > 0 && (
-            <motion.div
-              initial={{ y: -60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -60, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              className="absolute top-0 left-0 right-0 h-16 bg-slate-900 text-white px-8 flex items-center justify-between z-20"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-black tracking-wider uppercase text-slate-400">Selected:</span>
-                <span className="text-sm font-black bg-slate-800 px-3 py-1 rounded-full">{selectedTeachers.length}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setSelectedTeachers([])}
-                  className="h-9 px-4 rounded-full border border-slate-700 hover:bg-slate-800 text-xs font-extrabold text-slate-300 cursor-pointer transition-colors"
-                >
-                  Cancel Selection
-                </button>
-                <button
-                  onClick={() => setIsBulkDeleteConfirmOpen(true)}
-                  className="h-9 px-5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  <span>Delete Selected</span>
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0">
+        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
           <table className="w-full text-left min-w-[900px]">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
+            <thead className="sticky top-0 bg-slate-50 z-30 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none shadow-sm">
               <tr className="h-14">
-                <th className="pl-6 w-[50px]">
+                <th className="pl-6 w-[50px] bg-slate-50">
                   <input
+                    ref={headerCheckboxRef}
                     type="checkbox"
-                    checked={teachers.length > 0 && teachers.every(t => selectedTeachers.some(sel => sel._id === t._id))}
-                    onChange={handleSelectAllPage}
+                    checked={total > 0 && selectedTeachers.length === total}
+                    onChange={handleHeaderCheckboxClick}
                     className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </th>
-                <th className="px-4 w-[80px]">Photo</th>
-                <th className="px-4">Teacher ID</th>
-                <th className="px-4">Full Name</th>
-                <th className="px-4">Qualification</th>
-                <th className="px-4">Experience</th>
-                <th className="px-4">Subjects</th>
-                <th className="px-4">Status</th>
-                <th className="pr-6 text-right w-[100px]">Actions</th>
+                <th className="px-4 w-[80px] bg-slate-50">Photo</th>
+                <th className="px-4 w-[130px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Teacher ID"
+                    sortField="teacherId"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('teacherId')}
+                  />
+                </th>
+                <th className="px-4 w-[220px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Full Name"
+                    sortField="firstName"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('firstName')}
+                  />
+                </th>
+                <th className="px-4 w-[160px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Qualification"
+                    sortField="qualification"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('qualification')}
+                  />
+                </th>
+                <th className="px-4 w-[140px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Experience"
+                    sortField="experience"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('experience')}
+                  />
+                </th>
+                <th className="px-4 w-[180px] relative bg-slate-50 text-left">
+                  <TableHeaderFilter
+                    type="subject"
+                    title={
+                      <span className="py-4 text-[10px] font-black uppercase text-slate-400 tracking-wider">Subjects</span>
+                    }
+                    activeFilter={subjectFilter}
+                    isOpen={activeHeaderFilterDropdown === 'subject'}
+                    onToggle={() => toggleFilterDropdown('subject')}
+                    onClose={() => setActiveHeaderFilterDropdown(null)}
+                    onSelect={(val) => { setSubjectFilter(val); setPage(1); }}
+                    options={dbSubjects.map(s => s.name)}
+                  />
+                </th>
+                <th className="px-4 w-[130px] relative bg-slate-50 text-left">
+                  <TableHeaderFilter
+                    type="status"
+                    title={
+                      <TableHeadSort
+                        title="Status"
+                        sortField="status"
+                        currentSortField={sortField}
+                        sortOrder={sortOrder}
+                        onClick={() => handleSort('status')}
+                      />
+                    }
+                    activeFilter={statusFilter}
+                    isOpen={activeHeaderFilterDropdown === 'status'}
+                    onToggle={() => toggleFilterDropdown('status')}
+                    onClose={() => setActiveHeaderFilterDropdown(null)}
+                    onSelect={(val) => { setStatusFilter(val); setPage(1); }}
+                    options={['Active', 'Inactive']}
+                  />
+                </th>
+                <th className="pr-6 text-right w-[80px] bg-slate-50">Actions</th>
               </tr>
             </thead>
 
@@ -1363,7 +1548,7 @@ export default function Teachers() {
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="h-[78px] animate-pulse">
-                    <td className="pl-6 py-4.5 w-[50px]">
+                    <td className="pl-6 py-4.5">
                       <div className="h-4.5 w-4.5 rounded bg-slate-100" />
                     </td>
                     <td className="px-4 py-4.5">
@@ -1372,10 +1557,10 @@ export default function Teachers() {
                     <td className="px-4 py-4.5"><div className="h-4 w-20 bg-slate-100 rounded" /></td>
                     <td className="px-4 py-4.5"><div className="h-4 w-32 bg-slate-100 rounded" /></td>
                     <td className="px-4 py-4.5"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-3 w-20 bg-slate-100 rounded" /></td>
                     <td className="px-4 py-4.5"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-3 w-24 bg-slate-100 rounded" /></td>
                     <td className="px-4 py-4.5"><div className="h-5 w-14 bg-slate-100 rounded-full" /></td>
-                    <td className="pr-6 py-4.5 text-right"><div className="h-8 w-8 bg-slate-100 rounded-full ml-auto" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-slate-100 rounded-full ml-auto" /></td>
                   </tr>
                 ))
               ) : error ? (
@@ -1396,127 +1581,134 @@ export default function Teachers() {
               ) : (
                 teachers.map((teacher) => {
                   const initial = teacher.firstName ? teacher.firstName[0].toUpperCase() : 'T'
+                  const isChecked = selectedTeachers.some(t => t._id === teacher._id)
                   return (
-                    <motion.tr 
+                    <motion.tr
                       key={teacher._id}
-                      whileHover={{ backgroundColor: '#F8FAFC' }}
-                      transition={{ duration: 0.15 }}
-                      className="group transition-colors h-[78px] hover:bg-[#F8FAFC]"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className={cn(
+                        "h-[78px] hover:bg-slate-50/40 transition-colors",
+                        isChecked && "bg-blue-50/15 hover:bg-blue-50/20"
+                      )}
                     >
-                      {/* Checkbox Column */}
-                      <td className="pl-6 py-3">
+                      <td className="pl-6">
                         <input
-                           type="checkbox"
-                           checked={selectedTeachers.some(sel => sel._id === teacher._id)}
-                           onChange={() => handleSelectTeacher(teacher)}
-                           className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => handleSelectTeacher(teacher)}
+                          className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
                       </td>
-
-                      {/* Photo Column */}
-                      <td className="px-4 py-3">
+                      <td className="px-4">
                         {teacher.photo?.secure_url ? (
-                          <img 
-                            src={teacher.photo.secure_url} 
-                            alt={teacher.firstName} 
-                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-slate-200/50" 
+                          <img
+                            src={teacher.photo.secure_url}
+                            alt={teacher.firstName}
+                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-slate-200/50"
                           />
                         ) : (
-                          <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm select-none">
+                          <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm select-none">
                             {initial}
                           </div>
                         )}
                       </td>
-
-                      <td className="px-4 py-3 text-slate-800 font-bold">
-                        {teacher.teacherId}
+                      <td className="px-4 font-extrabold text-slate-800 tracking-tight">{teacher.teacherId || 'N/A'}</td>
+                      <td className="px-4">
+                        <div className="text-slate-800 font-extrabold text-xs">
+                          {teacher.firstName} {teacher.middleName ? teacher.middleName + ' ' : ''}{teacher.lastName}
+                        </div>
+                        <div className="text-[10px] text-slate-400 font-bold mt-0.5">{teacher.email}</div>
                       </td>
-
-                      <td className="px-4 py-3 text-left">
-                        <span className="text-[14px] font-bold text-slate-800 block">
-                          {teacher.firstName} {teacher.lastName}
-                        </span>
-                        <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">{teacher.email}</span>
-                      </td>
-
-                      <td className="px-4 py-3 font-bold text-slate-600">
-                        {teacher.qualification}
-                      </td>
-
-                      <td className="px-4 py-3 text-slate-500 font-semibold">
-                        {teacher.experience} Years
-                      </td>
-
-                      <td className="px-4 py-3">
-                        <div className="flex flex-wrap gap-1 max-w-[200px]">
-                          {(teacher.subjects || []).map((subject, idx) => (
-                            <span 
-                              key={idx} 
-                              className="px-2.5 py-1 rounded-md bg-slate-50 border border-slate-100 text-[10px] font-black text-slate-500"
-                            >
-                              {subject}
+                      <td className="px-4 font-bold text-slate-600">{teacher.qualification || 'N/A'}</td>
+                      <td className="px-4 font-bold text-slate-600">{teacher.experience || 0} Years</td>
+                      <td className="px-4">
+                        <div className="flex flex-wrap gap-1 max-w-[170px]">
+                          {(teacher.subjects || []).slice(0, 2).map((sub, index) => (
+                            <span key={index} className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                              {sub}
                             </span>
                           ))}
+                          {(teacher.subjects || []).length > 2 && (
+                            <span className="inline-flex px-1.5 py-0.5 rounded-full text-[9px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                              +{(teacher.subjects || []).length - 2}
+                            </span>
+                          )}
                         </div>
                       </td>
-
-                      <td className="px-4 py-3">
+                      <td className="px-4">
                         <span className={cn(
-                          "px-2.5 py-1 rounded-full text-[10px] font-black tracking-wide uppercase inline-block border",
-                          teacher.status === 'Active'
-                            ? 'bg-emerald-50/70 border-emerald-100 text-emerald-600'
-                            : 'bg-slate-50 border-slate-200 text-slate-400'
+                          "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
+                          teacher.status === 'Active' && "bg-emerald-50 text-emerald-700 border-emerald-100",
+                          teacher.status === 'Inactive' && "bg-red-50 text-red-700 border-red-100"
                         )}>
-                          {teacher.status}
+                          {teacher.status || 'Active'}
                         </span>
                       </td>
-
-                      <td className="pr-6 py-3 text-right">
-                        <div className="flex justify-end gap-1.5">
-                          {/* Eye action */}
+                      <td className="pr-6 text-right">
+                        <div className="flex justify-end relative">
                           <button
-                            onClick={() => handleOpenView(teacher)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer shadow-sm transition-colors"
-                            title="View Profile"
+                            onClick={(e) => handleDropdownClick(e, teacher._id)}
+                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-colors select-none"
+                            title="Actions"
                           >
-                            <Eye className="h-4 w-4" />
+                            <MoreVertical className="h-4.5 w-4.5" />
                           </button>
 
-                          {/* Edit action */}
-                          <button
-                            onClick={() => handleOpenEdit(teacher)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer shadow-sm transition-colors"
-                            title="Edit Teacher"
-                          >
-                            <Edit3 className="h-4 w-4" />
-                          </button>
-
-                          {/* Download ID Card action */}
-                          <button
-                            onClick={() => handleDownloadIDCard(teacher)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer shadow-sm transition-colors"
-                            title="Download ID Card"
-                          >
-                            <Download className="h-4 w-4" />
-                          </button>
-
-                          {/* Print Profile action */}
-                          <button
-                            onClick={() => handlePrintProfile(teacher)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 cursor-pointer shadow-sm transition-colors"
-                            title="Print Profile"
-                          >
-                            <Printer className="h-4 w-4" />
-                          </button>
-
-                          {/* Delete action */}
-                          <button
-                            onClick={() => handleOpenDelete(teacher)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-red-50 flex items-center justify-center text-slate-400 hover:text-red-600 cursor-pointer shadow-sm transition-colors"
-                            title="Delete Teacher"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+                          {openRowMenuId === teacher._id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-10"
+                                onClick={() => setOpenRowMenuId(null)}
+                              />
+                              <div className={cn(
+                                "absolute right-0 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-left select-none",
+                                openDropdownDirection === 'up' ? "bottom-full mb-2 z-[60]" : "top-full mt-2 z-[60]"
+                              )}>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleOpenView(teacher);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Eye className="h-4 w-4 text-slate-400" />
+                                  <span>Teacher Profile</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleOpenEdit(teacher);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Edit3 className="h-4 w-4 text-slate-400" />
+                                  <span>Edit Teacher</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleDownloadIDCard(teacher);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Download className="h-4 w-4 text-slate-400" />
+                                  <span>Download ID Card</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    setCurrentTeacher(teacher);
+                                    setIsDeleteConfirmOpen(true);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50/50 flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                  <span>Delete Profile</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </td>
                     </motion.tr>
@@ -1527,268 +1719,194 @@ export default function Teachers() {
           </table>
         </div>
 
-        {/* Pagination Panel */}
-        {!loading && total > 0 && (
-          <div className="pt-5 border-t border-slate-100 flex items-center justify-between select-none flex-none">
-            <span className="text-xs text-slate-400 font-bold">
-              Page {page} of {totalPages}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                disabled={page === 1}
-                className="h-8 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-[11px] font-extrabold text-slate-500 cursor-pointer flex items-center justify-center gap-1 active:scale-95 transition-all"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                <span>Prev</span>
-              </button>
-              <button
-                onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
-                disabled={page === totalPages}
-                className="h-8 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 disabled:opacity-50 text-[11px] font-extrabold text-slate-500 cursor-pointer flex items-center justify-center gap-1 active:scale-95 transition-all"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          page={page}
+          totalPages={pages}
+          total={total}
+          onPrev={() => setPage(p => Math.max(p - 1, 1))}
+          onNext={() => setPage(p => Math.min(p + 1, pages))}
+        />
       </div>
 
-      {/* MODALS */}
+      {/* ADD / EDIT TEACHER MODAL */}
       <AnimatePresence>
-        
-        {/* ADD / EDIT MODAL */}
         {isAddEditModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+            <motion.form
+              onSubmit={handleFormSubmit}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
               style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white w-full max-w-2xl max-h-[90vh] shadow-premium-3 relative text-left flex flex-col overflow-hidden"
+              className="bg-white p-7 w-full max-w-4xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
-              <button 
-                onClick={() => { if (!submitting) setIsAddEditModalOpen(false); }}
-                disabled={submitting}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer z-10 disabled:opacity-50 disabled:cursor-not-allowed"
+              {/* Close trigger */}
+              <button
+                type="button"
+                onClick={() => setIsAddEditModalOpen(false)}
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="p-6 md:p-8 pb-4 md:pb-5 flex-none">
-                <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
-                  {currentTeacher ? 'Edit Teacher Profile' : 'Add Teacher'}
-                </h3>
-                <p className="text-[11px] font-bold text-slate-400">
-                  {currentTeacher ? 'Modify existing teacher credentials' : 'Register a new instructor record'}
-                </p>
-              </div>
+              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-6">
+                {currentTeacher ? 'Edit Teacher' : 'Add Teacher'}
+              </h3>
 
-              <form onSubmit={handleFormSubmit} className="flex-1 flex flex-col min-h-0">
-                <fieldset disabled={submitting} className="contents">
-                <div className="flex-1 overflow-y-auto px-6 md:px-8 py-2">
-                  {/* 1. Personal Details Section */}
-                  <div className="pt-6 pb-4">
-                    <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase border-b border-slate-100 pb-2 mb-5">
-                      Personal Details
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4">
-                      {/* First Name */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">First Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.firstName}
-                          onChange={(e) => setFormFields({ ...formFields, firstName: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        />
-                        {validationErrors.firstName && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.firstName}</p>
-                        )}
-                      </div>
+              <div className="space-y-6">
+                {/* SECTION 1: PERSONAL DETAILS */}
+                <div className="space-y-4">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <User className="h-4.5 w-4.5" />
+                    <span>Personal Details</span>
+                  </h4>
 
-                      {/* Last Name */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Last Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.lastName}
-                          onChange={(e) => setFormFields({ ...formFields, lastName: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        />
-                        {validationErrors.lastName && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.lastName}</p>
-                        )}
-                      </div>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* First Name */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">First Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formFields.firstName}
+                        onChange={(e) => setFormFields({ ...formFields, firstName: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.firstName && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.firstName}</p>
+                      )}
+                    </div>
 
-                      {/* Gender */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Gender</label>
-                        <select
-                          value={formFields.gender}
-                          onChange={(e) => setFormFields({ ...formFields, gender: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
-                        >
-                          <option value="Male">Male</option>
-                          <option value="Female">Female</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
+                    {/* Middle Name */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Middle Name</label>
+                      <input
+                        type="text"
+                        value={formFields.middleName}
+                        onChange={(e) => setFormFields({ ...formFields, middleName: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                    </div>
 
-                      {/* Date of Birth */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Date of Birth *</label>
-                        <input
-                          type="date"
-                          required
-                          value={formFields.dateOfBirth}
-                          onChange={(e) => setFormFields({ ...formFields, dateOfBirth: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        />
-                        {validationErrors.dateOfBirth && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.dateOfBirth}</p>
-                        )}
-                      </div>
+                    {/* Last Name */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Last Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={formFields.lastName}
+                        onChange={(e) => setFormFields({ ...formFields, lastName: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.lastName && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.lastName}</p>
+                      )}
+                    </div>
 
-                      {/* Email */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Email Address *</label>
-                        <input
-                          type="email"
-                          required
-                          value={formFields.email}
-                          onChange={(e) => setFormFields({ ...formFields, email: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        />
-                        {validationErrors.email && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.email}</p>
-                        )}
-                      </div>
+                    {/* Gender */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Gender</label>
+                      <select
+                        value={formFields.gender}
+                        onChange={(e) => setFormFields({ ...formFields, gender: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                      >
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
 
-                      {/* Phone */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Phone Number *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.phone}
-                          onChange={(e) => setFormFields({ ...formFields, phone: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="10 digit number"
-                        />
-                        {validationErrors.phone && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.phone}</p>
-                        )}
-                      </div>
+                    {/* DOB */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Date of Birth *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="DD/MM/YYYY"
+                        value={formFields.dateOfBirth}
+                        onChange={(e) => setFormFields({ ...formFields, dateOfBirth: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.dateOfBirth && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.dateOfBirth}</p>
+                      )}
+                    </div>
 
-                      {/* Blood Group */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Blood Group (Optional)</label>
-                        <select
-                          value={formFields.bloodGroup}
-                          onChange={(e) => setFormFields({ ...formFields, bloodGroup: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
-                        >
-                          <option value="">Select Blood Group</option>
-                          <option value="A+">A+</option>
-                          <option value="A-">A-</option>
-                          <option value="B+">B+</option>
-                          <option value="B-">B-</option>
-                          <option value="AB+">AB+</option>
-                          <option value="AB-">AB-</option>
-                          <option value="O+">O+</option>
-                          <option value="O-">O-</option>
-                        </select>
-                        {validationErrors.bloodGroup && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.bloodGroup}</p>
-                        )}
-                      </div>
+                    {/* Blood Group */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Blood Group</label>
+                      <input
+                        type="text"
+                        placeholder="e.g. A+, O-, AB+"
+                        value={formFields.bloodGroup}
+                        onChange={(e) => setFormFields({ ...formFields, bloodGroup: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                    </div>
+
+                    {/* Category */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Category</label>
+                      <select
+                        value={formFields.category}
+                        onChange={(e) => setFormFields({ ...formFields, category: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                      >
+                        <option value="General">General</option>
+                        <option value="OBC">OBC</option>
+                        <option value="SC">SC</option>
+                        <option value="ST">ST</option>
+                        <option value="EWS">EWS</option>
+                      </select>
+                    </div>
+
+                    {/* Religion */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Religion</label>
+                      <input
+                        type="text"
+                        value={formFields.religion}
+                        onChange={(e) => setFormFields({ ...formFields, religion: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        placeholder="e.g. Hinduism, Islam..."
+                      />
+                    </div>
+
+                    {/* Aadhaar Number */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Aadhaar Number (12 Digits)</label>
+                      <input
+                        type="text"
+                        value={formFields.aadhaarNumber}
+                        onChange={(e) => setFormFields({ ...formFields, aadhaarNumber: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        placeholder="XXXX XXXX XXXX"
+                      />
+                      {validationErrors.aadhaarNumber && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.aadhaarNumber}</p>
+                      )}
                     </div>
                   </div>
+                </div>
 
-                  {/* 2. Professional Details Section */}
-                  <div className="pt-6 pb-4">
-                    <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase border-b border-slate-100 pb-2 mb-5">
-                      Professional Details
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4">
-                      {/* Qualification */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Qualification *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.qualification}
-                          onChange={(e) => setFormFields({ ...formFields, qualification: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="e.g. M.Sc. Physics"
-                        />
-                        {validationErrors.qualification && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.qualification}</p>
-                        )}
-                      </div>
+                {/* SECTION 2: PROFESSIONAL DETAILS */}
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <Briefcase className="h-4.5 w-4.5" />
+                    <span>Professional Details</span>
+                  </h4>
 
-                      {/* Experience */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Experience (Years) *</label>
-                        <input
-                          type="number"
-                          required
-                          value={formFields.experience}
-                          onChange={(e) => setFormFields({ ...formFields, experience: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="Years of Experience"
-                        />
-                        {validationErrors.experience && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.experience}</p>
-                        )}
-                      </div>
-
-                      {/* Subjects */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subjects (Comma separated) *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.subjects}
-                          onChange={(e) => setFormFields({ ...formFields, subjects: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="e.g. Physics, Mathematics"
-                        />
-                        {validationErrors.subjects && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.subjects}</p>
-                        )}
-                      </div>
-
-                      {/* Salary */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Salary *</label>
-                        <div className="relative">
-                          <span className="absolute left-4 top-2.5 text-xs font-extrabold text-slate-400">₹</span>
-                          <input
-                            type="number"
-                            required
-                            value={formFields.salary}
-                            onChange={(e) => setFormFields({ ...formFields, salary: e.target.value })}
-                            className="w-full h-10 pl-8 pr-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                            placeholder="Salary amount"
-                          />
-                        </div>
-                        {validationErrors.salary && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.salary}</p>
-                        )}
-                      </div>
-
+                  <div className="space-y-4">
+                    {/* Row 1: Joining Date, Designation, Qualification */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {/* Joining Date */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Joining Date *</label>
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Joining Date</label>
                         <input
-                          type="date"
-                          required
+                          type="text"
+                          placeholder="DD/MM/YYYY"
                           value={formFields.joiningDate}
                           onChange={(e) => setFormFields({ ...formFields, joiningDate: e.target.value })}
                           className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
@@ -1798,8 +1916,87 @@ export default function Teachers() {
                         )}
                       </div>
 
+                      {/* Designation */}
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Designation *</label>
+                        <select
+                          value={formFields.designation}
+                          onChange={(e) => setFormFields({ ...formFields, designation: e.target.value })}
+                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        >
+                          {designations.map(d => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {/* Qualification */}
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Qualification *</label>
+                        <input
+                          type="text"
+                          required
+                          value={formFields.qualification}
+                          onChange={(e) => setFormFields({ ...formFields, qualification: e.target.value })}
+                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          placeholder="e.g. M.Sc B.Ed"
+                        />
+                        {validationErrors.qualification && (
+                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.qualification}</p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Row 2: Experience, Salary, Employment Type, Status */}
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                      {/* Experience */}
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Experience (Years) *</label>
+                        <input
+                          type="number"
+                          required
+                          min="0"
+                          value={formFields.experience}
+                          onChange={(e) => setFormFields({ ...formFields, experience: e.target.value })}
+                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        />
+                        {validationErrors.experience && (
+                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.experience}</p>
+                        )}
+                      </div>
+
+                      {/* Salary */}
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Salary (Monthly) *</label>
+                        <input
+                          type="number"
+                          required
+                          min="0"
+                          value={formFields.salary}
+                          onChange={(e) => setFormFields({ ...formFields, salary: e.target.value })}
+                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        />
+                        {validationErrors.salary && (
+                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.salary}</p>
+                        )}
+                      </div>
+
+                      {/* Employment Type */}
+                      <div className="space-y-1.5">
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Employment Type</label>
+                        <select
+                          value={formFields.employmentType}
+                          onChange={(e) => setFormFields({ ...formFields, employmentType: e.target.value })}
+                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        >
+                          {employmentTypes.map(t => (
+                            <option key={t} value={t}>{t}</option>
+                          ))}
+                        </select>
+                      </div>
+
                       {/* Status */}
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Status</label>
                         <select
                           value={formFields.status}
@@ -1812,147 +2009,264 @@ export default function Teachers() {
                       </div>
                     </div>
                   </div>
+                </div>
 
-                  {/* 3. Address Section */}
-                  <div className="pt-6 pb-4">
-                    <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase border-b border-slate-100 pb-2 mb-5">
-                      Address
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-y-5 gap-x-4">
-                      {/* Full Address */}
-                      <div className="space-y-2 md:col-span-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Full Address</label>
-                        <input
-                          type="text"
-                          value={formFields.address}
-                          onChange={(e) => setFormFields({ ...formFields, address: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="Street details"
-                        />
-                      </div>
+                {/* SECTION 3: CONTACT DETAILS */}
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <Mail className="h-4.5 w-4.5" />
+                    <span>Contact Details</span>
+                  </h4>
 
-                      {/* City */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">City</label>
-                        <input
-                          type="text"
-                          value={formFields.city}
-                          onChange={(e) => setFormFields({ ...formFields, city: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="City"
-                        />
-                      </div>
-
-                      {/* Pincode */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Pincode</label>
-                        <input
-                          type="text"
-                          value={formFields.pincode}
-                          onChange={(e) => setFormFields({ ...formFields, pincode: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="6 digit pincode"
-                        />
-                        {validationErrors.pincode && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.pincode}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 4. Emergency Details Section */}
-                  <div className="pt-6 pb-4">
-                    <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase border-b border-slate-100 pb-2 mb-5">
-                      Emergency Details
-                    </h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-4">
-                      {/* Emergency Phone */}
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Number (Optional)</label>
-                        <input
-                          type="text"
-                          value={formFields.emergencyPhone}
-                          onChange={(e) => setFormFields({ ...formFields, emergencyPhone: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="Emergency phone number"
-                        />
-                        {validationErrors.emergencyPhone && (
-                          <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.emergencyPhone}</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* 5. Profile Photo Section */}
-                  <div className="pt-6 pb-4">
-                    <h4 className="text-xs font-black text-slate-800 tracking-wide uppercase border-b border-slate-100 pb-2 mb-5">
-                      Profile Photo
-                    </h4>
-                    <div className="flex items-center gap-4">
-                      {formPhotoPreview ? (
-                        <div className="relative h-14 w-14 shrink-0">
-                          <img 
-                            src={formPhotoPreview} 
-                            alt="preview" 
-                            className="h-14 w-14 rounded-full object-cover border border-slate-200/50 shadow-sm" 
-                          />
-                          {formPhotoPreview === currentTeacher?.photo?.secure_url ? (
-                            <button
-                              type="button"
-                              onClick={handleDeletePhoto}
-                              className="absolute -top-1 -right-1 h-5 w-5 bg-red-600 text-white rounded-full flex items-center justify-center cursor-pointer shadow hover:bg-red-700 transition-colors"
-                              title="Delete photo permanently"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => { setFormPhotoFile(null); setFormPhotoPreview(null); }}
-                              className="absolute -top-1 -right-1 h-5 w-5 bg-red-500 text-white rounded-full flex items-center justify-center cursor-pointer shadow hover:bg-red-600 transition-colors"
-                            >
-                              <X className="h-3 w-3" />
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="h-14 w-14 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-[10px] font-black border border-slate-200/50 shadow-sm select-none uppercase shrink-0">
-                          No Photo
-                        </div>
-                      )}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Primary Phone */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Primary Phone (10 Digits) *</label>
                       <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handlePhotoSelect}
-                        className="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-extrabold file:bg-slate-100 file:text-slate-600 hover:file:bg-slate-200 cursor-pointer"
+                        type="text"
+                        required
+                        value={formFields.phone}
+                        onChange={(e) => setFormFields({ ...formFields, phone: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.phone && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.phone}</p>
+                      )}
+                    </div>
+
+                    {/* Email */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Email Address *</label>
+                      <input
+                        type="email"
+                        required
+                        value={formFields.email}
+                        onChange={(e) => setFormFields({ ...formFields, email: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.email && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.email}</p>
+                      )}
+                    </div>
+
+                    {/* Alternate Phone List (dynamic list with + and - buttons) */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Alternate Phone</label>
+                      <div className="flex gap-2 items-center">
+                        <input
+                          type="text"
+                          value={formFields.alternatePhone}
+                          onChange={(e) => setFormFields({ ...formFields, alternatePhone: e.target.value })}
+                          className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          placeholder="Primary alternate number"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormFields({
+                              ...formFields,
+                              additionalAlternatePhones: [...(formFields.additionalAlternatePhones || []), '']
+                            })
+                          }}
+                          className="h-10 w-10 shrink-0 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition font-black text-lg flex items-center justify-center cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      {/* Additional Alternate Phones */}
+                      {formFields.additionalAlternatePhones && formFields.additionalAlternatePhones.map((phone, idx) => (
+                        <div key={idx} className="flex gap-2 items-center mt-2">
+                          <input
+                            type="text"
+                            value={phone}
+                            onChange={(e) => {
+                              const updated = [...formFields.additionalAlternatePhones]
+                              updated[idx] = e.target.value
+                              setFormFields({ ...formFields, additionalAlternatePhones: updated })
+                            }}
+                            className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                            placeholder={`Alt phone ${idx + 2}`}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = [...formFields.additionalAlternatePhones]
+                              updated.splice(idx, 1)
+                              setFormFields({ ...formFields, additionalAlternatePhones: updated })
+                            }}
+                            className="h-10 w-10 shrink-0 bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition font-black text-lg flex items-center justify-center cursor-pointer"
+                          >
+                            -
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Address Info */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Full Address</label>
+                      <input
+                        type="text"
+                        value={formFields.address}
+                        onChange={(e) => setFormFields({ ...formFields, address: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">City</label>
+                      <input
+                        type="text"
+                        value={formFields.city}
+                        onChange={(e) => setFormFields({ ...formFields, city: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Pincode (6 Digits)</label>
+                      <input
+                        type="text"
+                        value={formFields.pincode}
+                        onChange={(e) => setFormFields({ ...formFields, pincode: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                      {validationErrors.pincode && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.pincode}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* SECTION 4: EMERGENCY CONTACT */}
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <Phone className="h-4.5 w-4.5" />
+                    <span>Emergency Contact Details</span>
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {/* Emergency Contact Name */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Name</label>
+                      <input
+                        type="text"
+                        value={formFields.emergencyContact.name}
+                        onChange={(e) => setFormFields({
+                          ...formFields,
+                          emergencyContact: { ...formFields.emergencyContact, name: e.target.value }
+                        })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                      />
+                    </div>
+
+                    {/* Emergency Contact Relation */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Relation</label>
+                      <input
+                        type="text"
+                        value={formFields.emergencyContact.relation}
+                        onChange={(e) => setFormFields({
+                          ...formFields,
+                          emergencyContact: { ...formFields.emergencyContact, relation: e.target.value }
+                        })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        placeholder="e.g. Spouse, Father..."
+                      />
+                    </div>
+
+                    {/* Emergency Contact Phone */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Phone (10 Digits)</label>
+                      <input
+                        type="text"
+                        value={formFields.emergencyContact.phone}
+                        onChange={(e) => setFormFields({
+                          ...formFields,
+                          emergencyContact: { ...formFields.emergencyContact, phone: e.target.value }
+                        })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="px-6 md:px-8 py-5 flex-none border-t border-slate-100 flex justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setIsAddEditModalOpen(false)}
-                    className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="h-10 px-6 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white cursor-pointer shadow-premium-2 transition-all active:scale-95 flex items-center justify-center gap-1.5"
-                  >
-                    {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
-                    <span>{submitting ? (currentTeacher ? 'Saving...' : 'Creating...') : (currentTeacher ? 'Save Changes' : 'Create Teacher')}</span>
-                  </button>
+                {/* SECTION 5: PROFILE PHOTO */}
+                <div className="space-y-4 pt-8 border-t border-slate-100/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <Camera className="h-4.5 w-4.5" />
+                    <span>Profile Photo</span>
+                  </h4>
+
+                  <div className="flex flex-col sm:flex-row gap-6 items-center">
+                    <div className={cn(
+                      "flex-1 w-full border-2 border-dashed border-slate-200 hover:border-blue-500 rounded-2xl p-6 text-center transition-colors relative cursor-pointer",
+                      submitting && "pointer-events-none opacity-50"
+                    )}>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoDrop}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <Camera className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                      <span className="text-xs font-bold text-slate-500 block">
+                        {formPhotoFile ? formPhotoFile.name : 'Drag & drop profile picture or click to select'}
+                      </span>
+                    </div>
+
+                    {/* Avatar Preview */}
+                    <div className="shrink-0 flex items-center gap-4">
+                      {formPhotoPreview ? (
+                        <div className="relative">
+                          <img
+                            src={formPhotoPreview}
+                            alt="Preview"
+                            className="h-20 w-20 rounded-2xl object-cover border border-slate-200 shadow-sm"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleDeletePhoto}
+                            className="absolute -top-2 -right-2 bg-red-50 text-red-500 hover:bg-red-100 h-6 w-6 rounded-full flex items-center justify-center border border-red-200 shadow-sm transition active:scale-95"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="h-20 w-20 rounded-2xl bg-slate-50 border border-slate-200 text-slate-300 flex items-center justify-center font-bold text-xs uppercase select-none">
+                          No Photo
+                        </div>
+                      )}
+                    </div>
+                  </div>
                 </div>
-                </fieldset>
-              </form>
-            </motion.div>
+              </div>
+
+              {/* Form Bottom Actions */}
+              <div className="flex justify-end gap-2.5 pt-6 mt-8 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsAddEditModalOpen(false)}
+                  className="h-10 px-5 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 hover:bg-slate-50 cursor-pointer transition active:scale-95"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="h-10 px-6 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white cursor-pointer shadow-md transition disabled:opacity-50 active:scale-95"
+                >
+                  {submitting ? 'Saving...' : 'Save Profile'}
+                </button>
+              </div>
+            </motion.form>
           </div>
         )}
+      </AnimatePresence>
 
-        {/* VIEW DETAILS PROFILE MODAL */}
+      {/* VIEW DETAILS MODAL */}
+      <AnimatePresence>
         {isViewModalOpen && currentTeacher && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
             <motion.div
@@ -1961,113 +2275,390 @@ export default function Teachers() {
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
               style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left"
+              className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
-              <div className="absolute right-14 top-5 flex items-center gap-2">
-                <button
-                  onClick={() => handlePrintProfile(currentTeacher)}
-                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 hover:text-slate-700 cursor-pointer shadow-sm transition-colors text-xs font-bold gap-1.5"
-                  title="Print Profile"
-                >
-                  <Printer className="h-4 w-4" />
-                  <span>Print</span>
-                </button>
-              </div>
-
-              <button 
+              <button
                 onClick={() => setIsViewModalOpen(false)}
                 className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="flex flex-col sm:flex-row gap-6 items-start pb-6 border-b border-slate-100">
+              {/* Header Summary */}
+              <div className="flex flex-col sm:flex-row gap-6 items-start pb-4 border-b border-slate-100">
                 {currentTeacher.photo?.secure_url ? (
-                  <img 
-                    src={currentTeacher.photo.secure_url} 
-                    alt={currentTeacher.firstName} 
-                    className="h-24 w-24 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0" 
+                  <img
+                    src={currentTeacher.photo.secure_url}
+                    alt={currentTeacher.firstName}
+                    className="h-20 w-20 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0"
                   />
                 ) : (
-                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-sm select-none shrink-0">
+                  <div className="h-20 w-20 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm select-none shrink-0">
                     {currentTeacher.firstName ? currentTeacher.firstName[0].toUpperCase() : 'T'}
                   </div>
                 )}
-                <div className="space-y-1.5 flex-1 min-w-0">
-                  <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
-                    ID: {currentTeacher.teacherId}
-                  </span>
-                  <h3 className="text-xl font-black text-slate-800 tracking-tight leading-none mt-1">
-                    {currentTeacher.firstName} {currentTeacher.lastName}
+
+                <div className="space-y-1 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                      ID: {currentTeacher.teacherId}
+                    </span>
+                    <span className={cn(
+                      "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
+                      currentTeacher.status === 'Active' && "bg-emerald-50 text-emerald-700 border-emerald-100",
+                      currentTeacher.status === 'Inactive' && "bg-red-50 text-red-700 border-red-100"
+                    )}>
+                      {currentTeacher.status}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mt-1">
+                    {currentTeacher.firstName} {currentTeacher.middleName ? currentTeacher.middleName + ' ' : ''}{currentTeacher.lastName}
                   </h3>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 font-semibold mt-1">
                     <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> {currentTeacher.email}</span>
                     <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" /> {currentTeacher.phone}</span>
                   </div>
-                  <span className={cn(
-                    "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wide uppercase inline-block border mt-2",
-                    currentTeacher.status === 'Active'
-                      ? 'bg-emerald-50/70 border-emerald-100 text-emerald-600'
-                      : 'bg-slate-50 border-slate-200 text-slate-400'
-                  )}>
-                    {currentTeacher.status}
-                  </span>
+                  <div className="mt-2.5 flex items-center gap-2">
+                    <span className="text-[10px] font-extrabold text-slate-500">Profile Complete: {calculateCompleteness(currentTeacher)}%</span>
+                    <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${calculateCompleteness(currentTeacher)}%` }} />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Teacher Details Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6 border-b border-slate-100">
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Professional Information</h4>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Qualification:</span><span className="font-extrabold text-slate-700">{currentTeacher.qualification || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Experience:</span><span className="font-extrabold text-slate-700">{currentTeacher.experience || 0} Years</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Salary:</span><span className="font-extrabold text-slate-700">Rs. {currentTeacher.salary?.toLocaleString() || 0}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Joining Date:</span><span className="font-extrabold text-slate-700">{currentTeacher.joiningDate ? currentTeacher.joiningDate.split('T')[0] : 'N/A'}</span></div>
-                    <div className="flex flex-col gap-1 border-b border-slate-100 pb-1.5">
-                      <span className="text-slate-400 font-semibold">Assigned Subjects:</span>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {(currentTeacher.subjects || []).map((subject, idx) => (
-                          <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 text-[10px] font-bold text-slate-600">
-                            {subject}
-                          </span>
-                        ))}
-                      </div>
+              {/* Vertically Stacked Details List */}
+              <div className="space-y-8 mt-6">
+
+                {/* Academic & Professional Records */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Professional details</h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Designation:</span><span className="font-extrabold text-slate-700">{currentTeacher.designation || 'Teacher'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Qualification:</span><span className="font-extrabold text-slate-700">{currentTeacher.qualification}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Experience:</span><span className="font-extrabold text-slate-700">{currentTeacher.experience || 0} Years</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Joining Date:</span><span className="font-extrabold text-slate-700">{currentTeacher.joiningDate ? formatDateToDDMMYYYY(currentTeacher.joiningDate) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Monthly Salary:</span><span className="font-extrabold text-slate-700">Rs. {Number(currentTeacher.salary || 0).toLocaleString()}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Employment Type:</span><span className="font-extrabold text-slate-700">{currentTeacher.employmentType || 'Full-Time'}</span></div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
+                    <div className="space-y-2 text-xs">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentTeacher.gender}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentTeacher.dateOfBirth ? formatDateToDDMMYYYY(currentTeacher.dateOfBirth) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentTeacher.bloodGroup || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Category:</span><span className="font-extrabold text-slate-700">{currentTeacher.category || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Religion:</span><span className="font-extrabold text-slate-700">{currentTeacher.religion || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Aadhaar Number:</span><span className="font-extrabold text-slate-700">{currentTeacher.aadhaarNumber || 'N/A'}</span></div>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentTeacher.gender || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentTeacher.dateOfBirth ? currentTeacher.dateOfBirth.split('T')[0] : 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentTeacher.bloodGroup || 'N/A'}</span></div>
+                {/* Assigned Subjects & Classes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                  <div className="space-y-2.5">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Assigned Subjects</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(currentTeacher.subjects || []).map((sub, index) => (
+                        <span key={index} className="inline-flex px-3 py-1 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100/50">
+                          {sub}
+                        </span>
+                      ))}
+                      {(currentTeacher.subjects || []).length === 0 && (
+                        <span className="text-slate-400 italic text-xs">No subjects assigned.</span>
+                      )}
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-6 border-b border-slate-100">
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact</h4>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Emergency Number:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyPhone || 'N/A'}</span></div>
+                  <div className="space-y-2.5">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Assigned Classes</span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {(currentTeacher.classesTeaching || []).map((cls, index) => (
+                        <span key={index} className="inline-flex px-3 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100/50">
+                          {cls}
+                        </span>
+                      ))}
+                      {(currentTeacher.classesTeaching || []).length === 0 && (
+                        <span className="text-slate-400 italic text-xs">No classes assigned.</span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Address Info</h4>
-                  <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/50">
-                    <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
-                    <span>{currentTeacher.address || 'N/A'}{currentTeacher.city ? `, ${currentTeacher.city}` : ''}{currentTeacher.pincode ? ` - ${currentTeacher.pincode}` : ''}</span>
+                {/* Contact Details */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Contact Details</h4>
+                  <div className="space-y-3 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Primary Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.phone}</span></div>
+                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Alternate Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.alternatePhone || 'N/A'}</span></div>
+                    </div>
+                    {currentTeacher.additionalAlternatePhones && currentTeacher.additionalAlternatePhones.length > 0 && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {currentTeacher.additionalAlternatePhones.map((ph, index) => (
+                          <div key={index} className="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span className="text-slate-400 font-semibold">Alternate Phone {index + 2}:</span>
+                            <span className="font-extrabold text-slate-700">{ph}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {currentTeacher.address && (
+                      <div className="space-y-2 mt-2">
+                        <span className="text-slate-400 font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
+                        <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
+                          <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
+                          <span>{currentTeacher.address}, {currentTeacher.city} - {currentTeacher.pincode}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
+
+                {/* Emergency Contact */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Details</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Name:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.name || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Relation:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.relation || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.phone || 'N/A'}</span></div>
+                  </div>
+                </div>
+
+                {/* Portal Account Access Details */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Portal Account Details</h4>
+                  <div className="bg-slate-50/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6 text-xs">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-1.5 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Registered Email</span>
+                        <span className="text-xs font-extrabold text-slate-700 block bg-white px-4 py-2.5 rounded-xl border border-slate-200/60 shadow-sm">
+                          {currentTeacher.portalAccount?.email || currentTeacher.email}
+                        </span>
+                      </div>
+                      <div className="space-y-1.5 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Activation Status</span>
+                        <div className="flex items-center h-10 bg-white px-4 py-2 rounded-xl border border-slate-200/60 shadow-sm">
+                          <span className={cn(
+                            "font-black px-2.5 py-0.5 rounded-full border text-[10px] flex items-center gap-1.5",
+                            currentTeacher.portalAccount
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-100"
+                              : "bg-amber-50 text-amber-700 border-amber-100"
+                          )}>
+                            <span className={cn("h-1.5 w-1.5 rounded-full", currentTeacher.portalAccount ? "bg-emerald-500 animate-pulse" : "bg-amber-500")} />
+                            {currentTeacher.portalAccount ? 'Activated' : 'Not Activated'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-5 border-t border-slate-200/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div className="space-y-1 text-left">
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Portal Access</span>
+                        <p className="text-xs font-semibold text-slate-500 leading-normal">
+                          Enable or disable this teacher's access to their private portal panel.
+                        </p>
+                      </div>
+                      {currentTeacher.portalAccount ? (
+                        <div className="flex justify-end shrink-0">
+                          <button
+                            onClick={handleTogglePortalAccess}
+                            className={cn(
+                              "h-11 px-6 rounded-xl text-xs font-semibold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center",
+                              currentTeacher.portalAccount.isActive
+                                ? "bg-red-650 hover:bg-red-700"
+                                : "bg-emerald-600 hover:bg-emerald-700"
+                            )}
+                          >
+                            {currentTeacher.portalAccount.isActive ? 'Disable Portal Access' : 'Enable Portal Access'}
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="bg-amber-50/75 border border-amber-100/75 p-3.5 rounded-xl text-amber-800 flex items-start gap-2.5 md:max-w-md">
+                          <Info className="h-4.5 w-4.5 text-amber-500 shrink-0 mt-0.5" />
+                          <p className="text-[11px] font-semibold text-amber-750 leading-normal text-left">
+                            Portal credentials will be sent to the email once activation is complete.
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Documents Upload Section */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Documents</h4>
+                  <div className="space-y-4 text-xs">
+                    {/* Document Upload Form */}
+                    <form onSubmit={handleDocumentSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-4">
+                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Upload Profile Verification Document</p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <label className="text-[9px] font-black text-slate-400">Document Name</label>
+                          <input
+                            type="text"
+                            required
+                            value={docName}
+                            onChange={(e) => setDocName(e.target.value)}
+                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            placeholder="e.g. Resume, Certificate"
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <label className="text-[9px] font-black text-slate-400">Document Type</label>
+                          <select
+                            value={docType}
+                            onChange={(e) => setDocType(e.target.value)}
+                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
+                          >
+                            <option value="Aadhaar">Aadhaar Card</option>
+                            <option value="PAN">PAN Card</option>
+                            <option value="Degree Certificate">Degree Certificate</option>
+                            <option value="Resume">Resume / CV</option>
+                            <option value="Experience Certificate">Experience Certificate</option>
+                            <option value="Joining Letter">Joining Letter</option>
+                            <option value="Other">Other</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="flex gap-3 items-center">
+                        <input
+                          type="file"
+                          required
+                          onChange={(e) => setDocFile(e.target.files[0])}
+                          className="text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                        />
+                        <button
+                          type="submit"
+                          disabled={uploadingDoc}
+                          className="h-9 px-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                        >
+                          {uploadingDoc ? 'Uploading...' : 'Upload'}
+                        </button>
+                      </div>
+                    </form>
+
+                    {/* Document List */}
+                    <div className="space-y-3">
+                      {(!currentTeacher.documents || currentTeacher.documents.length === 0) ? (
+                        <p className="text-slate-400 italic">No documents uploaded for this teacher.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {currentTeacher.documents.map((doc, idx) => (
+                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                              <div>
+                                <p className="font-extrabold text-slate-800 leading-tight">{doc.name}</p>
+                                <p className="text-[10px] font-semibold text-slate-400 mt-1">
+                                  {doc.type} &bull; Uploaded on {new Date(doc.uploadDate).toLocaleDateString()} &bull; {(doc.fileSize / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <a
+                                  href={doc.url}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="h-7 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                                >
+                                  View
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteDocument(doc._id)}
+                                  className="h-7 w-7 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 flex items-center justify-center cursor-pointer shadow-sm"
+                                  title="Delete Document"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Internal Notes Section */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Internal Notes</h4>
+                  <div className="space-y-4 text-xs">
+                    <form onSubmit={handleNoteSubmit} className="space-y-3">
+                      <textarea
+                        required
+                        placeholder="Add an internal note visible only to staff..."
+                        value={noteText}
+                        onChange={(e) => setNoteText(e.target.value)}
+                        className="w-full p-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-20 resize-none bg-slate-50/50"
+                      />
+                      <button
+                        type="submit"
+                        disabled={addingNote}
+                        className="h-9 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50"
+                      >
+                        {addingNote ? 'Adding...' : 'Add Note'}
+                      </button>
+                    </form>
+
+                    <div className="space-y-3">
+                      {(!currentTeacher.internalNotes || currentTeacher.internalNotes.length === 0) ? (
+                        <p className="text-slate-400 italic">No notes added yet.</p>
+                      ) : (
+                        <div className="space-y-2.5">
+                          {currentTeacher.internalNotes.map((note, idx) => (
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm relative">
+                              <p className="text-slate-700 font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
+                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-slate-400 font-bold">
+                                <span>By: {note.createdBy} &bull; {new Date(note.createdAt).toLocaleString()}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteInternalNote(note._id)}
+                                  className="text-red-500 hover:text-red-650 cursor-pointer font-black"
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Activity History Logs */}
+                <div className="space-y-4 pt-6 border-t border-slate-100">
+                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Activity History</h4>
+                  <div className="space-y-4 text-xs">
+                    {(!currentTeacher.history || currentTeacher.history.length === 0) ? (
+                      <p className="text-slate-400 italic">No historical logs found.</p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {currentTeacher.history.slice().reverse().map((log, idx) => (
+                          <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                            <div className="flex justify-between items-center">
+                              <span className="font-extrabold text-slate-800">{log.action}</span>
+                              <span className="text-[9px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleString()}</span>
+                            </div>
+                            <p className="text-slate-500 font-semibold mt-1 text-[11px]">{log.details}</p>
+                            <p className="text-[9px] text-slate-400 font-bold mt-1.5">By: {log.performedBy}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
               </div>
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
 
-        {/* DELETE CONFIRM MODAL */}
+      {/* SINGLE PROFILE DELETE CONFIRM MODAL */}
+      <AnimatePresence>
         {isDeleteConfirmOpen && currentTeacher && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
             <motion.div
@@ -2086,29 +2677,30 @@ export default function Teachers() {
                   Delete Teacher Profile
                 </h3>
                 <p className="text-xs text-slate-400 mt-1.5 font-semibold">
-                  Are you sure you want to delete this teacher? This action cannot be undone.
+                  Are you sure you want to delete this profile? This action is permanent and cannot be undone.
                 </p>
               </div>
-
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-2">
                 <button
                   onClick={() => setIsDeleteConfirmOpen(false)}
-                  className="flex-1 h-10 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors"
+                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleDeleteTeacher}
-                  className="flex-1 h-10 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95"
+                  className="flex-1 h-9.5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-bold text-white cursor-pointer shadow-sm"
                 >
-                  Delete Teacher
+                  Confirm Delete
                 </button>
               </div>
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
 
-        {/* BULK DELETE CONFIRM MODAL */}
+      {/* BULK DELETE CONFIRM MODAL */}
+      <AnimatePresence>
         {isBulkDeleteConfirmOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
             <motion.div
@@ -2124,34 +2716,83 @@ export default function Teachers() {
               </div>
               <div>
                 <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
-                  Delete {selectedTeachers.length} Teachers?
+                  Delete Selected Teachers
                 </h3>
                 <p className="text-xs text-slate-400 mt-1.5 font-semibold">
-                  This action cannot be undone.
+                  Are you sure you want to delete the {selectedTeachers.length} selected teachers? This action cannot be reverted.
                 </p>
               </div>
-
-              <div className="flex gap-3 pt-2">
+              <div className="flex gap-2">
                 <button
                   onClick={() => setIsBulkDeleteConfirmOpen(false)}
-                  disabled={bulkDeleting}
-                  className="flex-1 h-10 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors disabled:opacity-50"
+                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleBulkDelete}
                   disabled={bulkDeleting}
-                  className="flex-1 h-10 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="flex-1 h-9.5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-bold text-white cursor-pointer shadow-sm disabled:opacity-50"
                 >
-                  {bulkDeleting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
-                  <span>Delete</span>
+                  {bulkDeleting ? 'Deleting...' : 'Confirm Delete'}
                 </button>
               </div>
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
 
+      {/* BULK STATUS EDIT MODAL */}
+      <AnimatePresence>
+        {isBulkStatusModalOpen && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              transition={spring}
+              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
+              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative space-y-4 text-left"
+            >
+              <div>
+                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                  Change Bulk Status
+                </h3>
+                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                  Select the status you wish to apply to the {selectedTeachers.length} selected profiles.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Target Status</label>
+                <select
+                  value={bulkTargetStatus}
+                  onChange={(e) => setBulkTargetStatus(e.target.value)}
+                  className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                >
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              </div>
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={() => setIsBulkStatusModalOpen(false)}
+                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer text-center"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleBulkStatusUpdate}
+                  disabled={bulkStatusUpdating}
+                  className="flex-1 h-9.5 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white cursor-pointer shadow-sm text-center disabled:opacity-50"
+                >
+                  {bulkStatusUpdating ? 'Updating...' : 'Update Status'}
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
       </AnimatePresence>
 
     </div>
