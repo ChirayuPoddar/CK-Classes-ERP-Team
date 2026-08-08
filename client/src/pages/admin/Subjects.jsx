@@ -1,17 +1,18 @@
 import { useAuth } from '../../contexts/AuthContext';
 import React, { useState, useEffect } from 'react'
-import { 
-  Plus, 
-  Search, 
-  ChevronLeft, 
-  ChevronRight, 
-  Download, 
-  Eye, 
-  Edit3, 
-  Trash2, 
-  AlertCircle, 
-  Check, 
-  RefreshCw, 
+import {
+  Plus,
+  Search,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Upload,
+  Eye,
+  Edit3,
+  Trash2,
+  AlertCircle,
+  Check,
+  RefreshCw,
   X,
   Calendar,
   FileText,
@@ -21,13 +22,16 @@ import {
   Phone,
   MapPin,
   Printer,
-  SlidersHorizontal
+  SlidersHorizontal,
+  MoreHorizontal,
+  MoreVertical
 } from 'lucide-react'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
 import { jsPDF } from 'jspdf'
 import * as XLSX from 'xlsx'
 import { motion, AnimatePresence } from 'framer-motion'
+import { TableHeadSort, TableHeaderFilter, TablePagination } from '@/components/common/DataTable'
 
 const spring = { type: 'spring', stiffness: 350, damping: 28 }
 
@@ -58,13 +62,13 @@ export default function Subjects() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [stats, setStats] = useState(null)
-  
+
   // Pagination & Filtering state
   const [page, setPage] = useState(1)
   const [limit] = useState(6)
   const [totalPages, setTotalPages] = useState(1)
   const [total, setTotal] = useState(0)
-  
+
   const [search, setSearch] = useState('')
   const [classFilter, setClassFilter] = useState('')
   const [teacherFilter, setTeacherFilter] = useState('')
@@ -72,7 +76,7 @@ export default function Subjects() {
   const [typeFilter, setTypeFilter] = useState('')
   const [sortField, setSortField] = useState('createdAt')
   const [sortOrder, setSortOrder] = useState('desc')
-  const [isAdvancedFiltersOpen, setIsAdvancedFiltersOpen] = useState(false)
+  const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
 
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
@@ -90,6 +94,27 @@ export default function Subjects() {
   // Toast notification state
   const [toast, setToast] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Three-dot menu states
+  const [openRowMenuId, setOpenRowMenuId] = useState(null)
+  const [openDropdownDirection, setOpenDropdownDirection] = useState('down')
+  const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
+
+  const handleDropdownClick = (e, id) => {
+    e.stopPropagation()
+    if (openRowMenuId === id) {
+      setOpenRowMenuId(null)
+    } else {
+      const rect = e.currentTarget.getBoundingClientRect()
+      const spaceBelow = window.innerHeight - rect.bottom
+      if (spaceBelow < 180) {
+        setOpenDropdownDirection('up')
+      } else {
+        setOpenDropdownDirection('down')
+      }
+      setOpenRowMenuId(id)
+    }
+  }
 
   // Local Form state
   const [formFields, setFormFields] = useState({
@@ -196,6 +221,27 @@ export default function Subjects() {
     setSortField('createdAt')
     setSortOrder('desc')
     setPage(1)
+  }
+
+  const handleSort = (field) => {
+    if (sortField !== field) {
+      setSortField(field)
+      setSortOrder('asc')
+    } else if (sortOrder === 'asc') {
+      setSortOrder('desc')
+    } else {
+      setSortField('createdAt')
+      setSortOrder('desc')
+    }
+    setPage(1)
+  }
+
+  const toggleFilterDropdown = (dropdownName) => {
+    if (activeHeaderFilterDropdown === dropdownName) {
+      setActiveHeaderFilterDropdown(null)
+    } else {
+      setActiveHeaderFilterDropdown(dropdownName)
+    }
   }
 
   const activeChips = [
@@ -360,12 +406,7 @@ export default function Subjects() {
     }
   }
 
-  // Derive stream helper
-  const getDerivedStream = (className) => {
-    if (className.includes('Science')) return 'Science'
-    if (className.includes('Commerce')) return 'Commerce'
-    return 'General'
-  }
+
 
   // Helper for generating print A4 report for teacher (reused from Teacher.jsx)
   const handlePrintTeacherProfile = (teacher) => {
@@ -423,7 +464,7 @@ export default function Subjects() {
         doc.setFont('helvetica', 'normal')
         doc.setFontSize(9.5)
         doc.text(String(item.val || 'N/A'), 30, drawY + 6)
-        
+
         doc.setDrawColor(241, 245, 249)
         doc.line(30, drawY + 10, 180, drawY + 10)
         drawY += 16
@@ -433,6 +474,140 @@ export default function Subjects() {
     } catch (error) {
       console.error('Error generating PDF:', error)
     }
+  }
+
+  // Download Import Template
+  const handleDownloadTemplate = () => {
+    const headers = [
+      'Name', 'Code', 'Class', 'Assigned Teacher', 'Periods Per Week', 'Description'
+    ]
+    const ws = XLSX.utils.aoa_to_sheet([headers])
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, ws, 'Subjects Template')
+    XLSX.writeFile(wb, 'subject_import_template.xlsx')
+    showToast('success', 'Excel template downloaded.')
+  }
+
+  // Import from Excel/CSV
+  const handleImportExcel = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    e.target.value = ''
+
+    const reader = new FileReader()
+    reader.onload = async (evt) => {
+      try {
+        const bstr = evt.target.result
+        const wb = XLSX.read(bstr, { type: 'binary' })
+        const ws = wb.Sheets[wb.SheetNames[0]]
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 })
+
+        if (rows.length < 2) {
+          return showToast('error', 'Excel sheet is empty.')
+        }
+
+        let successCount = 0
+        let failedCount = 0
+        const failedRows = []
+
+        for (let i = 1; i < rows.length; i++) {
+          const row = rows[i]
+          if (!row || row.length === 0 || row.every(val => val === undefined || val === null || String(val).trim() === '')) {
+            continue
+          }
+
+          const [
+            name, code, className, teacherName, periodsPerWeek, description
+          ] = row
+
+          const errors = []
+          if (!name || String(name).trim() === '') errors.push('Subject Name is required')
+          if (!code || String(code).trim() === '') errors.push('Subject Code is required')
+          if (!className || String(className).trim() === '') errors.push('Class is required')
+          else if (!classes.includes(String(className).trim())) errors.push('Invalid Class selection')
+
+          let parsedPeriods = 4
+          if (periodsPerWeek === undefined || periodsPerWeek === null || String(periodsPerWeek).trim() === '') {
+            errors.push('Periods Per Week is required')
+          } else {
+            parsedPeriods = Number(periodsPerWeek)
+            if (isNaN(parsedPeriods) || parsedPeriods < 1) {
+              errors.push('Periods Per Week must be a positive integer')
+            }
+          }
+
+          let teacherId = null
+          if (teacherName && String(teacherName).trim() !== '' && String(teacherName).trim().toLowerCase() !== 'unassigned') {
+            const cleanTName = String(teacherName).trim().toLowerCase()
+            const foundTeacher = teachers.find(t => {
+              const fullName = `${t.firstName || ''} ${t.lastName || ''}`.trim().toLowerCase()
+              return fullName === cleanTName || (t.firstName && t.firstName.toLowerCase() === cleanTName) || (t.lastName && t.lastName.toLowerCase() === cleanTName)
+            })
+            if (foundTeacher) {
+              teacherId = foundTeacher._id
+            }
+          }
+
+          if (errors.length > 0) {
+            failedCount++
+            failedRows.push({
+              rowNumber: i + 1, reason: errors.join('; '), name, code, className
+            })
+            continue
+          }
+
+          try {
+            const payload = {
+              name: String(name).trim(),
+              code: String(code).trim().toUpperCase(),
+              class: String(className).trim(),
+              assignedTeacher: teacherId,
+              periodsPerWeek: parsedPeriods,
+              color: '#3b82f6', // Default Blue
+              status: 'Active', // Default Active
+              subjectType: 'Theory', // Default subjectType
+              description: description ? String(description).trim() : ''
+            }
+
+            const res = await api.post('/subjects', payload)
+            if (res && res.success) {
+              successCount++
+            } else {
+              failedCount++
+              failedRows.push({
+                rowNumber: i + 1, reason: res.message || 'API rejected record', name, code, className
+              })
+            }
+          } catch (err) {
+            failedCount++
+            failedRows.push({
+              rowNumber: i + 1, reason: err.message || 'API call failed', name, code, className
+            })
+          }
+        }
+
+        showToast('success', `Import completed. Success: ${successCount}, Failures: ${failedCount}`)
+        fetchSubjects()
+
+        if (failedCount > 0) {
+          // Download error CSV
+          const errHeaders = ['Row Number', 'Reason for Failure', 'Subject Name', 'Subject Code', 'Class']
+          const csvRows = failedRows.map(f => [f.rowNumber, f.reason, f.name || '', f.code || '', f.className || ''])
+          const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
+            + [errHeaders.join(','), ...csvRows.map(r => r.join(','))].join('\n')
+          const encodedUri = encodeURI(csvContent)
+          const link = document.createElement("a")
+          link.setAttribute("href", encodedUri)
+          link.setAttribute("download", `subject_import_errors_${new Date().toISOString().split('T')[0]}.csv`)
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+        }
+      } catch (err) {
+        showToast('error', 'Failed to parse file.')
+      }
+    }
+    reader.readAsBinaryString(file)
   }
 
   // Export CSV
@@ -457,26 +632,20 @@ export default function Subjects() {
       if (res && res.success && res.data.subjects && res.data.subjects.length > 0) {
         const listToExport = res.data.subjects
         const headers = [
-          'Subject ID', 'Subject Name', 'Subject Code', 'Class', 'Stream',
-          'Assigned Teacher', 'Periods Per Week', 'Subject Type', 'Status', 'Description'
+          'Subject Name', 'Subject Code', 'Class', 'Assigned Teacher', 'Periods Per Week', 'Description'
         ]
 
         const rows = listToExport.map(s => {
-          const teacherName = s.assignedTeacher 
+          const teacherName = s.assignedTeacher
             ? `${s.assignedTeacher.firstName || ''} ${s.assignedTeacher.lastName || ''}`.trim()
-            : 'N/A'
-          const stream = getDerivedStream(s.class || '')
+            : 'Unassigned'
 
           return [
-            s.subjectId || 'N/A',
-            s.name || 'N/A',
-            s.code || 'N/A',
-            s.class || 'N/A',
-            stream,
+            s.name || '',
+            s.code || '',
+            s.class || '',
             teacherName,
             s.periodsPerWeek || 0,
-            s.subjectType || 'Theory',
-            s.status || 'Active',
             s.description || ''
           ].map(val => {
             let cleanVal = String(val).replace(/"/g, '""')
@@ -487,9 +656,9 @@ export default function Subjects() {
           })
         })
 
-        const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
+        const csvContent = "data:text/csv;charset=utf-8,\uFEFF"
           + [headers.join(','), ...rows.map(r => r.join(','))].join('\n')
-        
+
         const encodedUri = encodeURI(csvContent)
         const link = document.createElement("a")
         link.setAttribute("href", encodedUri)
@@ -525,25 +694,20 @@ export default function Subjects() {
       if (res && res.success && res.data.subjects && res.data.subjects.length > 0) {
         const listToExport = res.data.subjects
         const headers = [
-          'Subject ID', 'Subject Name', 'Subject Code', 'Class', 'Stream',
-          'Assigned Teacher', 'Periods Per Week', 'Subject Type', 'Status'
+          'Subject Name', 'Subject Code', 'Class', 'Assigned Teacher', 'Periods Per Week', 'Description'
         ]
 
         const dataRows = listToExport.map(s => {
-          const teacherName = s.assignedTeacher 
+          const teacherName = s.assignedTeacher
             ? `${s.assignedTeacher.firstName || ''} ${s.assignedTeacher.lastName || ''}`.trim()
-            : 'N/A'
-          const stream = getDerivedStream(s.class || '')
+            : 'Unassigned'
           return [
-            s.subjectId || 'N/A',
-            s.name || 'N/A',
-            s.code || 'N/A',
-            s.class || 'N/A',
-            stream,
+            s.name || '',
+            s.code || '',
+            s.class || '',
             teacherName,
             s.periodsPerWeek || 0,
-            s.subjectType || 'Theory',
-            s.status || 'Active'
+            s.description || ''
           ]
         })
 
@@ -579,16 +743,16 @@ export default function Subjects() {
       if (res && res.success && res.data.subjects && res.data.subjects.length > 0) {
         const listToExport = res.data.subjects
         const doc = new jsPDF()
-        
+
         // Header
         doc.setFillColor(15, 23, 42)
         doc.rect(0, 0, 210, 24, 'F')
-        
+
         doc.setTextColor(255, 255, 255)
         doc.setFontSize(14)
         doc.setFont('helvetica', 'bold')
         doc.text((user?.tenantName || 'Institution') + ' - Subjects Directory Report', 14, 15)
-        
+
         doc.setFontSize(8)
         doc.setFont('helvetica', 'normal')
         doc.text(`Generated Date: ${new Date().toLocaleDateString()}`, 150, 15)
@@ -596,17 +760,17 @@ export default function Subjects() {
         // Headers grid
         const startX = 10
         let curY = 32
-        const colWidths = [24, 45, 24, 30, 38, 14, 15, 10]
-        const headers = ['Sub ID', 'Subject Name', 'Code', 'Class', 'Teacher', 'Periods', 'Type', 'Status']
+        const colWidths = [25, 50, 25, 30, 35, 15, 10]
+        const headers = ['Sub ID', 'Subject Name', 'Code', 'Class', 'Teacher', 'Periods', 'Status']
 
         doc.setFillColor(245, 247, 250)
         doc.rect(startX, curY, 190, 8, 'F')
         doc.rect(startX, curY, 190, 8, 'S')
-        
+
         doc.setTextColor(50, 50, 50)
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(8)
-        
+
         let headerX = startX
         headers.forEach((h, idx) => {
           doc.text(h, headerX + 2, curY + 5)
@@ -617,7 +781,7 @@ export default function Subjects() {
         // Rows
         doc.setFont('helvetica', 'normal')
         doc.setTextColor(80, 80, 80)
-        
+
         listToExport.forEach((s) => {
           if (curY > 275) {
             doc.addPage()
@@ -638,7 +802,7 @@ export default function Subjects() {
             doc.setTextColor(80, 80, 80)
           }
 
-          const teacherName = s.assignedTeacher 
+          const teacherName = s.assignedTeacher
             ? `${s.assignedTeacher.firstName || ''} ${s.assignedTeacher.lastName || ''}`.trim()
             : 'N/A'
 
@@ -649,7 +813,6 @@ export default function Subjects() {
             s.class || 'N/A',
             teacherName,
             String(s.periodsPerWeek || 0),
-            s.subjectType || 'Theory',
             s.status || 'Active'
           ]
 
@@ -677,7 +840,7 @@ export default function Subjects() {
 
   return (
     <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-5 select-none min-h-0 bg-transparent">
-      
+
       {/* Toast notifications */}
       <AnimatePresence>
         {toast && (
@@ -708,7 +871,7 @@ export default function Subjects() {
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
-            <span className="text-brand-blue-600">Subjects</span>
+            <span className="text-blue-600">Subjects</span>
           </div>
           <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">
             Subject Management
@@ -717,365 +880,174 @@ export default function Subjects() {
             Manage academic subjects, codes, classes, assigned teachers, and periods
           </p>
         </div>
+
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex flex-wrap items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto justify-start md:justify-end">
+          {selectedSubjects.length > 0 && (
+            <button
+              onClick={() => setIsBulkDeleteConfirmOpen(true)}
+              className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+            >
+              <Trash2 className="h-4 w-4 text-white" />
+              <span>Delete Selected ({selectedSubjects.length})</span>
+            </button>
+          )}
+
+          <button
+            onClick={handleOpenCreate}
+            id="add-subject-btn"
+            className="h-10 px-5 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add Subject</span>
+          </button>
+
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64 md:flex-none">
+            <input
+              type="text"
+              placeholder="Search subjects..."
+              value={search}
+              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/50 placeholder:text-slate-400"
+            />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            {search && (
+              <button
+                type="button"
+                onClick={() => { setSearch(''); setPage(1); }}
+                className="absolute right-3.5 top-2.5 text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </form>
+
+          {/* Three-Dot Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setIsSecondaryMenuOpen(!isSecondaryMenuOpen)}
+              className="h-10 w-10 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-all"
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+            {isSecondaryMenuOpen && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setIsSecondaryMenuOpen(false)} />
+                <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-20 text-left">
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleDownloadTemplate();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Download className="h-4 w-4 text-blue-500" />
+                    <span>Download Template</span>
+                  </button>
+                  <label className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition-colors">
+                    <Upload className="h-4 w-4 text-emerald-500" />
+                    <span>Import Subjects</span>
+                    <input
+                      type="file"
+                      accept=".csv, .xlsx, .xls"
+                      onChange={handleImportExcel}
+                      className="hidden"
+                    />
+                  </label>
+                  <button
+                    onClick={() => {
+                      setIsSecondaryMenuOpen(false);
+                      handleExportCSV();
+                    }}
+                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <Download className="h-4 w-4 text-slate-400" />
+                    <span>Export Subjects</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Interactive Quick Stats Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
-        <div 
+        <div
           onClick={clearFilters}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-blue-200 active:scale-[0.98]",
-            !hasActiveFilters ? "border-blue-500 ring-2 ring-blue-500/10 bg-blue-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-blue-200 group active:scale-[0.98]",
+            !hasActiveFilters ? "border-blue-500 ring-1 ring-blue-500/20 bg-blue-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Total Subjects</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-blue-600 transition-colors">Total Subjects</span>
             <span className="text-xl font-black text-slate-800 leading-tight block mt-0.5">{stats?.total || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <BookOpen className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
+        <div
           onClick={() => { setTypeFilter(typeFilter === 'Theory' ? '' : 'Theory'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-emerald-200 active:scale-[0.98]",
-            typeFilter === 'Theory' ? "border-emerald-500 ring-2 ring-emerald-500/10 bg-emerald-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            typeFilter === 'Theory' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Theory</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Theory Subjects</span>
             <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.theory || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <Check className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
+        <div
           onClick={() => { setTypeFilter(typeFilter === 'Practical' ? '' : 'Practical'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-indigo-200 active:scale-[0.98]",
-            typeFilter === 'Practical' ? "border-indigo-500 ring-2 ring-indigo-500/10 bg-indigo-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]",
+            typeFilter === 'Practical' ? "border-indigo-500 ring-1 ring-indigo-500/20 bg-indigo-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Practical</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Practical Subjects</span>
             <span className="text-xl font-black text-indigo-650 leading-tight block mt-0.5">{stats?.practical || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <FileText className="h-4.5 w-4.5" />
           </div>
         </div>
 
-        <div 
+        <div
           onClick={() => { setTeacherFilter(teacherFilter === 'unassigned' ? '' : 'unassigned'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border flex items-center justify-between shadow-sm cursor-pointer transition-all hover:shadow-md hover:border-amber-200 active:scale-[0.98]",
-            teacherFilter === 'unassigned' ? "border-amber-500 ring-2 ring-amber-500/10 bg-amber-50/10" : "border-slate-100"
+            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-amber-200 group active:scale-[0.98]",
+            teacherFilter === 'unassigned' ? "border-amber-500 ring-1 ring-amber-500/20 bg-amber-50/10" : "border-slate-100"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block">Unassigned</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-amber-600 transition-colors">Unassigned</span>
             <span className="text-xl font-black text-amber-600 leading-tight block mt-0.5">{stats?.unassigned || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
             <AlertCircle className="h-4.5 w-4.5" />
           </div>
         </div>
       </div>
 
-      {/* 2. Sleek Compact Filter Bar & Controls */}
-      <div className="space-y-3 shrink-0">
-        <div 
-          style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-          className="p-4 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex flex-col lg:flex-row lg:items-center justify-between gap-4"
-        >
-          {/* Search bar */}
-          <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative">
-            <input
-              type="text"
-              placeholder="Search by name, code, class or teacher..."
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-10 pr-9 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/60 transition-all placeholder:text-slate-400"
-            />
-            <Search className="absolute left-3.5 top-2.5 h-4 w-4 text-slate-400" />
-            {search && (
-              <button
-                type="button"
-                onClick={() => { setSearch(''); setPage(1); }}
-                className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 p-0.5 rounded-full"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </form>
-
-          {/* Action & Filter Controls */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            {/* Advanced Filters Button */}
-            <button
-              type="button"
-              onClick={() => setIsAdvancedFiltersOpen(!isAdvancedFiltersOpen)}
-              className={cn(
-                "h-10 px-4 rounded-full border text-xs font-extrabold flex items-center gap-2 cursor-pointer shadow-sm transition-all active:scale-95",
-                isAdvancedFiltersOpen || advancedFilterCount > 0
-                  ? "bg-brand-blue-50 border-brand-blue-300 text-brand-blue-600"
-                  : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
-              )}
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              <span>Filters</span>
-              {advancedFilterCount > 0 && (
-                <span className="ml-0.5 h-4.5 w-4.5 rounded-full bg-brand-blue-500 text-white text-[10px] font-black flex items-center justify-center">
-                  {advancedFilterCount}
-                </span>
-              )}
-            </button>
-
-            {/* Class Quick Select */}
-            <select
-              value={classFilter}
-              onChange={(e) => { setClassFilter(e.target.value); setPage(1); }}
-              className="h-10 px-4 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 bg-white cursor-pointer outline-none focus:border-blue-500 shadow-sm"
-            >
-              <option value="">All Classes</option>
-              {classes.map(c => <option key={c} value={c}>{c}</option>)}
-            </select>
-
-            {/* Sort Dropdown */}
-            <select
-              value={`${sortField}-${sortOrder}`}
-              onChange={(e) => {
-                const [f, o] = e.target.value.split('-')
-                setSortField(f)
-                setSortOrder(o)
-                setPage(1)
-              }}
-              className="h-10 px-4 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 bg-white cursor-pointer outline-none focus:border-blue-500 shadow-sm hidden sm:block"
-            >
-              <option value="createdAt-desc">Newest First</option>
-              <option value="createdAt-asc">Oldest First</option>
-              <option value="name-asc">Subject Name A-Z</option>
-              <option value="periodsPerWeek-desc">Most Periods/Wk</option>
-              <option value="code-asc">Subject Code A-Z</option>
-            </select>
-
-            <div className="h-5 w-px bg-slate-200 mx-0.5 hidden xl:block" />
-
-            {/* Export buttons */}
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handleExportCSV}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export CSV"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">CSV</span>
-              </button>
-              <button
-                onClick={handleExportExcel}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export Excel"
-              >
-                <FileText className="h-3.5 w-3.5 text-emerald-600" />
-                <span className="hidden sm:inline">Excel</span>
-              </button>
-              <button
-                onClick={handleExportPDF}
-                className="h-10 px-3.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-600 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 transition-all"
-                title="Export PDF Report"
-              >
-                <FileText className="h-3.5 w-3.5 text-blue-600" />
-                <span className="hidden sm:inline">PDF</span>
-              </button>
-            </div>
-
-            {/* Add Subject Button */}
-            <button
-              onClick={handleOpenCreate}
-              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 ml-1 font-sans"
-            >
-              <Plus className="h-4 w-4" />
-              <span>Add Subject</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Advanced Filter Popover */}
-        <AnimatePresence>
-          {isAdvancedFiltersOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-              className="overflow-hidden"
-            >
-              <div 
-                style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-                className="p-5 bg-slate-50/80 border border-slate-200/80 grid grid-cols-1 md:grid-cols-4 gap-4"
-              >
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Class / Grade
-                  </label>
-                  <select
-                    value={classFilter}
-                    onChange={(e) => { setClassFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm"
-                  >
-                    <option value="">All Classes</option>
-                    {classes.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Assigned Teacher
-                  </label>
-                  <select
-                    value={teacherFilter}
-                    onChange={(e) => { setTeacherFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm"
-                  >
-                    <option value="">All Teachers</option>
-                    <option value="assigned">Assigned Teachers</option>
-                    <option value="unassigned">Unassigned Teachers</option>
-                    <option disabled>──────────</option>
-                    {teachers.map(t => (
-                      <option key={t._id} value={t._id}>
-                        {`${t.firstName || ''} ${t.lastName || ''}`.trim()}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Subject Type
-                  </label>
-                  <select
-                    value={typeFilter}
-                    onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm"
-                  >
-                    <option value="">All Types</option>
-                    <option value="Theory">Theory</option>
-                    <option value="Practical">Practical</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-500 uppercase tracking-wider block mb-1.5">
-                    Status
-                  </label>
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-                    className="w-full h-10 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 outline-none focus:border-blue-500 shadow-sm"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-                </div>
-
-                <div className="md:col-span-4 flex justify-end gap-2 pt-2 border-t border-slate-200/60">
-                  <button
-                    type="button"
-                    onClick={clearFilters}
-                    className="h-9 px-4 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-100 transition-all cursor-pointer"
-                  >
-                    Reset Filters
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsAdvancedFiltersOpen(false)}
-                    className="h-9 px-5 rounded-xl bg-slate-900 text-xs font-bold text-white hover:bg-slate-800 transition-all cursor-pointer"
-                  >
-                    Apply Filters
-                  </button>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Active Filter Chips */}
-        {hasActiveFilters && (
-          <div className="flex flex-wrap items-center gap-2 px-1 pt-1">
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider mr-1">Active Filters:</span>
-            {activeChips.map((chip) => (
-              <span
-                key={chip.id}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold border border-blue-200 shadow-2xs"
-              >
-                <span>{chip.label}</span>
-                <button
-                  type="button"
-                  onClick={chip.onRemove}
-                  className="p-0.5 hover:bg-blue-200 rounded-full transition-colors cursor-pointer"
-                >
-                  <X className="h-3 w-3" />
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="text-xs font-extrabold text-slate-400 hover:text-slate-600 underline ml-2 cursor-pointer transition-colors"
-            >
-              Clear All
-            </button>
-          </div>
-        )}
-      </div>
-
       {/* 3. Main Data Card / Listing Section */}
-      <div 
+      <div
         style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
         className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
       >
-        <AnimatePresence>
-          {selectedSubjects.length > 0 && (
-            <motion.div
-              initial={{ y: -60, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -60, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-              className="absolute top-0 left-0 right-0 h-16 bg-slate-900 text-white px-8 flex items-center justify-between z-20"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-xs font-black tracking-wider uppercase text-slate-400">Selected:</span>
-                <span className="text-sm font-black bg-slate-800 px-3 py-1 rounded-full">{selectedSubjects.length}</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={() => setSelectedSubjects([])}
-                  className="h-9 px-4 rounded-full border border-slate-700 hover:bg-slate-800 text-xs font-extrabold text-slate-300 cursor-pointer transition-colors"
-                >
-                  Cancel Selection
-                </button>
-                <button
-                  onClick={() => setIsBulkDeleteConfirmOpen(true)}
-                  className="h-9 px-5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                >
-                  <Trash2 className="h-4 w-4" />
-                  <span>Delete Selected</span>
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0">
+        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
           <table className="w-full text-left min-w-[900px]">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
+            <thead className="sticky top-0 bg-slate-50 z-30 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none shadow-sm">
               <tr className="h-14">
-                <th className="pl-6 w-[50px]">
+                <th className="pl-6 w-[50px] bg-slate-50">
                   <input
                     type="checkbox"
                     checked={subjects.length > 0 && subjects.every(s => selectedSubjects.some(sel => sel._id === s._id))}
@@ -1083,61 +1055,133 @@ export default function Subjects() {
                     className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </th>
-                <th className="px-4 w-[60px]">Color</th>
-                <th className="px-4">Subject ID</th>
-                <th className="px-4">Subject Name</th>
-                <th className="px-4">Subject Code</th>
-                <th className="px-4">Class</th>
-                <th className="px-4">Stream</th>
-                <th className="px-4">Assigned Teacher</th>
-                <th className="px-4">Periods/Week</th>
-                <th className="px-4">Type</th>
-                <th className="px-4">Status</th>
-                <th className="px-6 text-right">Actions</th>
+                <th className="px-4 w-[70px] bg-slate-50">Color</th>
+                <th className="px-4 w-[110px] bg-slate-50 text-left">Subject ID</th>
+                <th className="px-4 w-[180px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Name"
+                    sortField="name"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('name')}
+                  />
+                </th>
+                <th className="px-4 w-[110px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Code"
+                    sortField="code"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('code')}
+                  />
+                </th>
+                <th className="px-4 w-[140px] relative bg-slate-50 text-left">
+                  <TableHeaderFilter
+                    type="class"
+                    title={
+                      <span className="py-4 text-[10px] font-black uppercase text-slate-400 tracking-wider">Class</span>
+                    }
+                    activeFilter={classFilter}
+                    isOpen={activeHeaderFilterDropdown === 'class'}
+                    onToggle={() => toggleFilterDropdown('class')}
+                    onClose={() => setActiveHeaderFilterDropdown(null)}
+                    onSelect={(val) => { setClassFilter(val); setPage(1); }}
+                    options={classes}
+                  />
+                </th>
+                <th className="px-4 w-[210px] relative bg-slate-50 text-left">
+                  <TableHeaderFilter
+                    type="teacher"
+                    title={
+                      <span className="py-4 text-[10px] font-black uppercase text-slate-400 tracking-wider">Assigned Teacher</span>
+                    }
+                    activeFilter={teacherFilter}
+                    isOpen={activeHeaderFilterDropdown === 'teacher'}
+                    onToggle={() => toggleFilterDropdown('teacher')}
+                    onClose={() => setActiveHeaderFilterDropdown(null)}
+                    onSelect={(val) => { setTeacherFilter(val); setPage(1); }}
+                    options={teachers.map(t => ({ _id: t._id, name: `${t.firstName || ''} ${t.lastName || ''}`.trim() }))}
+                  />
+                </th>
+                <th className="px-4 w-[130px] bg-slate-50 text-left">
+                  <TableHeadSort
+                    title="Periods/Week"
+                    sortField="periodsPerWeek"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSort('periodsPerWeek')}
+                  />
+                </th>
+                <th className="px-4 w-[130px] relative bg-slate-50 text-left">
+                  <TableHeaderFilter
+                    type="status"
+                    title={
+                      <TableHeadSort
+                        title="Status"
+                        sortField="status"
+                        currentSortField={sortField}
+                        sortOrder={sortOrder}
+                        onClick={() => handleSort('status')}
+                      />
+                    }
+                    activeFilter={statusFilter}
+                    isOpen={activeHeaderFilterDropdown === 'status'}
+                    onToggle={() => toggleFilterDropdown('status')}
+                    onClose={() => setActiveHeaderFilterDropdown(null)}
+                    onSelect={(val) => { setStatusFilter(val); setPage(1); }}
+                    options={['Active', 'Inactive']}
+                  />
+                </th>
+                <th className="pr-6 text-right w-[80px] bg-slate-50">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100/50 text-[11px] font-bold text-slate-600">
+            <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
               {loading ? (
-                <tr>
-                  <td colSpan="12" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading subjects data...</span>
-                    </div>
-                  </td>
-                </tr>
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="h-[78px] animate-pulse">
+                    <td className="pl-6 py-4.5">
+                      <div className="h-4 w-4 bg-slate-100 rounded" />
+                    </td>
+                    <td className="px-4 py-4.5">
+                      <div className="h-4 w-4 rounded-full bg-slate-100" />
+                    </td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-12 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-32 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-16 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-slate-100 rounded-full" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-28 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-10 bg-slate-100 rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-slate-100 rounded-full" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-slate-100 rounded-full ml-auto" /></td>
+                  </tr>
+                ))
               ) : subjects.length === 0 ? (
                 <tr>
-                  <td colSpan="12" className="py-24 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                      <div className="h-14 w-14 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200/50 text-slate-300">
-                        <BookOpen className="h-7 w-7" />
-                      </div>
-                      <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">No Subjects Found</h4>
-                      <p className="text-[10px] text-slate-400 leading-normal">
-                        We couldn't find any subjects matching your filters. Try adding a new subject or resetting search attributes.
-                      </p>
-                    </div>
+                  <td colSpan="10" className="text-center py-24 text-slate-400 font-bold">
+                    <BookOpen className="h-12 w-12 text-slate-300 mx-auto mb-3" />
+                    <span className="text-[14px] text-slate-500 font-extrabold block">No subjects found</span>
+                    <span className="text-xs text-slate-400 block mt-1 font-semibold">Try modifying your search or filters</span>
                   </td>
                 </tr>
               ) : (
                 subjects.map((subject) => {
                   const isSelected = selectedSubjects.some(s => s._id === subject._id)
-                  const teacherName = subject.assignedTeacher 
+                  const teacherName = subject.assignedTeacher
                     ? `${subject.assignedTeacher.firstName || ''} ${subject.assignedTeacher.lastName || ''}`.trim()
                     : 'Unassigned'
-                  const stream = getDerivedStream(subject.class || '')
 
                   return (
-                    <tr 
+                    <motion.tr
                       key={subject._id}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "h-[68px] hover:bg-slate-50/50 transition-colors group",
-                        isSelected && "bg-blue-50/20 hover:bg-blue-50/30"
+                        "h-[78px] hover:bg-slate-50/40 transition-colors",
+                        isSelected && "bg-blue-50/15 hover:bg-blue-50/20"
                       )}
                     >
-                      <td className="pl-6">
+                      <td className="pl-6 py-3">
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -1146,96 +1190,107 @@ export default function Subjects() {
                         />
                       </td>
 
-                      <td className="px-4">
-                        <span 
-                          className="h-4.5 w-4.5 rounded-full border border-slate-200 shadow-sm block" 
-                          style={{ backgroundColor: subject.color || '#3b82f6' }} 
+                      <td className="px-4 py-3">
+                        <span
+                          className="h-4.5 w-4.5 rounded-full border border-slate-200 shadow-sm block"
+                          style={{ backgroundColor: subject.color || '#3b82f6' }}
                         />
                       </td>
 
-                      <td className="px-4 font-extrabold text-slate-800 tracking-tight">
+                      <td className="px-4 py-3 text-slate-800 font-bold">
                         {subject.subjectId}
                       </td>
 
-                      <td className="px-4 text-xs font-black text-slate-800 truncate max-w-[180px]">
-                        {subject.name}
+                      <td className="px-4 py-3">
+                        <span className="text-[14px] font-bold text-slate-800 block">
+                          {subject.name}
+                        </span>
                       </td>
 
-                      <td className="px-4 font-mono font-extrabold text-slate-500">
+                      <td className="px-4 py-3 font-mono text-slate-400 font-bold">
                         {subject.code}
                       </td>
 
-                      <td className="px-4 font-extrabold text-slate-800">
-                        {subject.class}
+                      <td className="px-4 py-3">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                          {subject.class}
+                        </span>
                       </td>
 
-                      <td className="px-4">
-                        {stream !== 'General' ? (
-                          <span className={cn(
-                            "px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider",
-                            stream === 'Science' ? 'bg-cyan-50 text-cyan-700 border border-cyan-100' : 'bg-purple-50 text-purple-700 border border-purple-100'
-                          )}>
-                            {stream}
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 font-semibold">-</span>
-                        )}
-                      </td>
-
-                      <td className="px-4 text-xs font-black text-slate-700 truncate max-w-[150px]">
+                      <td className="px-4 py-3 font-bold text-slate-800 text-xs">
                         {teacherName}
                       </td>
 
-                      <td className="px-4 pl-8 text-xs font-extrabold text-slate-700">
+                      <td className="px-4 py-3 pl-8 text-slate-400 font-bold">
                         {subject.periodsPerWeek}
                       </td>
 
-                      <td className="px-4">
+                      <td className="px-4 py-3">
                         <span className={cn(
-                          "px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-wider",
-                          subject.subjectType === 'Practical' ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 'bg-slate-50 text-slate-600 border border-slate-100'
+                          "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
+                          subject.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-100' : 'bg-red-50 text-red-700 border-red-100'
                         )}>
-                          {subject.subjectType || 'Theory'}
+                          {subject.status || 'Active'}
                         </span>
                       </td>
 
-                      <td className="px-4">
-                        <span className={cn(
-                          "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border",
-                          subject.status === 'Active'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                            : 'bg-slate-100 text-slate-400 border-slate-200'
-                        )}>
-                          {subject.status}
-                        </span>
-                      </td>
+                      <td className="pr-6 py-3 text-right">
+                        <div className="flex justify-end relative">
+                          <button
+                            onClick={(e) => handleDropdownClick(e, subject._id)}
+                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-colors select-none"
+                            title="Actions"
+                          >
+                            <MoreVertical className="h-4.5 w-4.5" />
+                          </button>
 
-                      <td className="px-6 text-right">
-                        <div className="flex items-center justify-end gap-1.5 opacity-100 transition-opacity">
-                          <button
-                            onClick={() => handleOpenView(subject)}
-                            className="h-8 w-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200/50 flex items-center justify-center text-slate-500 hover:text-slate-800 transition-colors shadow-sm cursor-pointer"
-                            title="View Subject Details"
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleOpenEdit(subject)}
-                            className="h-8 w-8 rounded-full bg-white hover:bg-slate-50 border border-slate-200/50 flex items-center justify-center text-slate-500 hover:text-blue-600 transition-colors shadow-sm cursor-pointer"
-                            title="Edit Subject"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleOpenDelete(subject)}
-                            className="h-8 w-8 rounded-full bg-white hover:bg-red-50 border border-slate-200/50 flex items-center justify-center text-slate-400 hover:text-red-600 transition-colors shadow-sm cursor-pointer"
-                            title="Delete Subject"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
+                          {openRowMenuId === subject._id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-10"
+                                onClick={() => setOpenRowMenuId(null)}
+                              />
+                              <div className={cn(
+                                "absolute right-0 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-left select-none",
+                                openDropdownDirection === 'up' ? "bottom-full mb-2 z-[60]" : "top-full mt-2 z-[60]"
+                              )}>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleOpenView(subject);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition-colors"
+                                >
+                                  <Eye className="h-4 w-4 text-blue-500" />
+                                  <span>View Details</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleOpenEdit(subject);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer transition-colors"
+                                >
+                                  <Edit3 className="h-4 w-4 text-slate-500" />
+                                  <span>Edit Subject</span>
+                                </button>
+                                <div className="border-t border-slate-100 my-1" />
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleOpenDelete(subject);
+                                  }}
+                                  className="w-full px-4 py-2 text-xs font-semibold text-red-650 hover:bg-red-50 flex items-center gap-2 cursor-pointer transition-colors"
+                                >
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                  <span>Delete Subject</span>
+                                </button>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </td>
-                    </tr>
+                    </motion.tr>
                   )
                 })
               )}
@@ -1244,287 +1299,280 @@ export default function Subjects() {
         </div>
 
         {/* 4. Modern Pagination Controls */}
-        {!loading && !error && subjects.length > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-4 select-none flex-none">
-            <span className="text-[11px] text-slate-400 font-black">
-              Page {page} of {totalPages}
-            </span>
-            <div className="flex gap-2">
-              <button 
-                disabled={page === 1}
-                onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-                <span>Previous</span>
-              </button>
-              <button 
-                disabled={page === totalPages}
-                onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
-                className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-              >
-                <span>Next</span>
-                <ChevronRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        <TablePagination
+          page={page}
+          totalPages={totalPages}
+          total={total}
+          onPrev={() => setPage(prev => Math.max(prev - 1, 1))}
+          onNext={() => setPage(prev => Math.min(prev + 1, totalPages))}
+        />
 
       </div>
 
-      {/* 5. ADD / EDIT SUBJECT MODAL (Redesigned with sections) */}
+      {/* 5. ADD / EDIT SUBJECT MODAL */}
       <AnimatePresence>
         {isAddEditModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+            <motion.form
+              onSubmit={handleSaveSubject}
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-xl shadow-premium-4 flex flex-col relative max-h-[90vh]"
               style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
-              {/* Modal Header */}
-              <div className="p-8 border-b border-slate-100 flex items-center justify-between shrink-0">
-                <div className="text-left">
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none">
-                    {currentSubject ? 'Edit Subject Details' : 'Add New Subject'}
-                  </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
-                    Please provide required subject parameters below
-                  </p>
+              {/* Close trigger */}
+              <button
+                type="button"
+                onClick={() => { if (!submitting) setIsAddEditModalOpen(false); }}
+                disabled={submitting}
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <X className="h-5 w-5" />
+              </button>
+
+              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
+                {currentSubject ? 'Edit Subject Profile' : 'Register New Subject'}
+              </h3>
+              <p className="text-[11px] font-bold text-slate-400 mb-6">
+                Fill in the academic details, color tag, description, and status to document the subject file
+              </p>
+
+              <div className="space-y-6">
+                {/* SECTION 1: ACADEMIC DETAILS */}
+                <div className="space-y-4">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <BookOpen className="h-4.5 w-4.5" />
+                    <span>Academic Details</span>
+                  </h4>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Subject Name */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subject Name *</label>
+                      <input
+                        type="text"
+                        required
+                        disabled={submitting}
+                        value={formFields.name}
+                        onChange={(e) => setFormFields({ ...formFields, name: e.target.value })}
+                        className={cn(
+                          "w-full h-10 px-4 rounded-xl border text-xs font-semibold focus:border-blue-500 outline-none",
+                          validationErrors.name ? "border-red-500 focus:border-red-500" : "border-slate-200"
+                        )}
+                        placeholder="e.g. Theoretical Physics"
+                      />
+                      {validationErrors.name && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.name}</p>
+                      )}
+                    </div>
+
+                    {/* Subject Code */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subject Code *</label>
+                      <input
+                        type="text"
+                        required
+                        disabled={submitting}
+                        value={formFields.code}
+                        onChange={(e) => setFormFields({ ...formFields, code: e.target.value.toUpperCase() })}
+                        className={cn(
+                          "w-full h-10 px-4 rounded-xl border text-xs font-semibold focus:border-blue-500 outline-none font-mono",
+                          validationErrors.code ? "border-red-500 focus:border-red-500" : "border-slate-200"
+                        )}
+                        placeholder="e.g. C10-PHY"
+                      />
+                      {validationErrors.code && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.code}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Class */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Class *</label>
+                      <select
+                        required
+                        disabled={submitting}
+                        value={formFields.class}
+                        onChange={(e) => setFormFields({ ...formFields, class: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                      >
+                        {classes.map(c => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    </div>
+
+                    {/* Assigned Teacher */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Assigned Teacher</label>
+                      <select
+                        disabled={submitting}
+                        value={formFields.assignedTeacher}
+                        onChange={(e) => setFormFields({ ...formFields, assignedTeacher: e.target.value })}
+                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                      >
+                        <option value="">Unassigned</option>
+                        {teachers.map(t => (
+                          <option key={t._id} value={t._id}>
+                            {`${t.firstName || ''} ${t.lastName || ''} (${t.teacherId})`.trim()}
+                          </option>
+                        ))}
+                      </select>
+                      {validationErrors.assignedTeacher && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.assignedTeacher}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Periods Per Week */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Periods Per Week *</label>
+                      <input
+                        type="number"
+                        required
+                        disabled={submitting}
+                        min="1"
+                        max="24"
+                        value={formFields.periodsPerWeek}
+                        onChange={(e) => setFormFields({ ...formFields, periodsPerWeek: e.target.value })}
+                        className={cn(
+                          "w-full h-10 px-4 rounded-xl border text-xs font-semibold focus:border-blue-500 outline-none",
+                          validationErrors.periodsPerWeek ? "border-red-500 focus:border-red-500" : "border-slate-200"
+                        )}
+                        placeholder="e.g. 5"
+                      />
+                      {validationErrors.periodsPerWeek && (
+                        <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.periodsPerWeek}</p>
+                      )}
+                    </div>
+
+                    {/* Subject Type */}
+                    <div className="space-y-1.5">
+                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subject Type</label>
+                      <div className="flex items-center gap-4 h-10">
+                        <label className="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="subjectType"
+                            value="Theory"
+                            checked={formFields.subjectType === 'Theory'}
+                            onChange={() => setFormFields({ ...formFields, subjectType: 'Theory' })}
+                            className="h-4.5 w-4.5 rounded-full border-slate-350 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          />
+                          Theory
+                        </label>
+                        <label className="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                          <input
+                            type="radio"
+                            name="subjectType"
+                            value="Practical"
+                            checked={formFields.subjectType === 'Practical'}
+                            onChange={() => setFormFields({ ...formFields, subjectType: 'Practical' })}
+                            className="h-4.5 w-4.5 rounded-full border-slate-350 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          />
+                          Practical
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Color Tag */}
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subject Color Tag</label>
+                    <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                      {colorsList.map(c => (
+                        <button
+                          key={c}
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => setFormFields({ ...formFields, color: c })}
+                          className={cn(
+                            "h-7 w-7 rounded-full transition-all border",
+                            formFields.color === c ? "scale-110 ring-2 ring-slate-800 ring-offset-2 border-slate-800 shadow" : "border-slate-200"
+                          )}
+                          style={{ backgroundColor: c }}
+                        />
+                      ))}
+                    </div>
+                  </div>
                 </div>
-                <button
-                  disabled={submitting}
-                  onClick={() => setIsAddEditModalOpen(false)}
-                  className="h-9 w-9 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
-                >
-                  <X className="h-4.5 w-4.5" />
-                </button>
+
+                {/* SECTION 2: DESCRIPTION */}
+                <div className="space-y-4">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <FileText className="h-4.5 w-4.5" />
+                    <span>Description</span>
+                  </h4>
+
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Subject Description / Syllabus</label>
+                    <textarea
+                      disabled={submitting}
+                      value={formFields.description}
+                      onChange={(e) => setFormFields({ ...formFields, description: e.target.value })}
+                      className="w-full h-24 p-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none resize-none"
+                      placeholder="Add brief details about the syllabus or goals..."
+                    />
+                  </div>
+                </div>
+
+                {/* SECTION 3: STATUS */}
+                <div className="space-y-4">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                    <Check className="h-4.5 w-4.5" />
+                    <span>Status</span>
+                  </h4>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-4 h-10">
+                      <label className="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="status"
+                          value="Active"
+                          checked={formFields.status === 'Active'}
+                          onChange={() => setFormFields({ ...formFields, status: 'Active' })}
+                          className="h-4.5 w-4.5 rounded-full border-slate-350 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        Active
+                      </label>
+                      <label className="flex items-center gap-2 text-xs font-bold text-slate-600 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="status"
+                          value="Inactive"
+                          checked={formFields.status === 'Inactive'}
+                          onChange={() => setFormFields({ ...formFields, status: 'Inactive' })}
+                          className="h-4.5 w-4.5 rounded-full border-slate-350 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        Inactive
+                      </label>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              {/* Scrollable Form Body */}
-              <form onSubmit={handleSaveSubject} className="flex-1 overflow-y-auto p-8 space-y-6 min-h-0 text-left">
-                <fieldset disabled={submitting} className="contents">
-                  
-                  {/* SECTION 1: ACADEMIC DETAILS */}
-                  <div className="space-y-4">
-                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-slate-100">
-                      ACADEMIC DETAILS
-                    </h4>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Subject Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.name}
-                          onChange={(e) => setFormFields({ ...formFields, name: e.target.value })}
-                          className={cn(
-                            "w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500",
-                            validationErrors.name ? "border-red-500 focus:border-red-500" : "border-slate-200/80"
-                          )}
-                          placeholder="e.g. Theoretical Physics"
-                        />
-                        {validationErrors.name && (
-                          <p className="text-[9px] font-bold text-red-500 mt-0.5">{validationErrors.name}</p>
-                        )}
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Subject Code *</label>
-                        <input
-                          type="text"
-                          required
-                          value={formFields.code}
-                          onChange={(e) => setFormFields({ ...formFields, code: e.target.value.toUpperCase() })}
-                          className={cn(
-                            "w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500 font-mono",
-                            validationErrors.code ? "border-red-500 focus:border-red-500" : "border-slate-200/80"
-                          )}
-                          placeholder="e.g. C10-PHY"
-                        />
-                        {validationErrors.code && (
-                          <p className="text-[9px] font-bold text-red-500 mt-0.5">{validationErrors.code}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Class *</label>
-                        <select
-                          required
-                          value={formFields.class}
-                          onChange={(e) => setFormFields({ ...formFields, class: e.target.value })}
-                          className="w-full h-11 px-4 border border-slate-200/80 rounded-[16px] text-xs font-semibold text-slate-550 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-500 cursor-pointer transition-all"
-                        >
-                          {classes.map(c => <option key={c} value={c}>{c}</option>)}
-                        </select>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Assigned Teacher *</label>
-                        <select
-                          required
-                          value={formFields.assignedTeacher}
-                          onChange={(e) => setFormFields({ ...formFields, assignedTeacher: e.target.value })}
-                          className="w-full h-11 px-4 border border-slate-200/80 rounded-[16px] text-xs font-semibold text-slate-550 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-500 cursor-pointer transition-all"
-                        >
-                          <option value="" disabled>Select assigned teacher</option>
-                          {teachers.map(t => (
-                            <option key={t._id} value={t._id}>
-                              {`${t.firstName || ''} ${t.lastName || ''} (${t.teacherId})`.trim()}
-                            </option>
-                          ))}
-                        </select>
-                        {validationErrors.assignedTeacher && (
-                          <p className="text-[9px] font-bold text-red-500 mt-0.5">{validationErrors.assignedTeacher}</p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Periods Per Week *</label>
-                        <input
-                          type="number"
-                          required
-                          min="1"
-                          max="24"
-                          value={formFields.periodsPerWeek}
-                          onChange={(e) => setFormFields({ ...formFields, periodsPerWeek: e.target.value })}
-                          className="w-full h-11 px-4 border border-slate-200/80 rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500"
-                          placeholder="e.g. 5"
-                        />
-                        {validationErrors.periodsPerWeek && (
-                          <p className="text-[9px] font-bold text-red-500 mt-0.5">{validationErrors.periodsPerWeek}</p>
-                        )}
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Subject Type</label>
-                        <div className="flex items-center gap-4 h-11">
-                          <label className="flex items-center gap-2 text-xs font-semibold text-slate-650 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="subjectType"
-                              value="Theory"
-                              checked={formFields.subjectType === 'Theory'}
-                              onChange={() => setFormFields({ ...formFields, subjectType: 'Theory' })}
-                              className="h-4.5 w-4.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                            />
-                            Theory
-                          </label>
-                          <label className="flex items-center gap-2 text-xs font-semibold text-slate-650 cursor-pointer">
-                            <input
-                              type="radio"
-                              name="subjectType"
-                              value="Practical"
-                              checked={formFields.subjectType === 'Practical'}
-                              onChange={() => setFormFields({ ...formFields, subjectType: 'Practical' })}
-                              className="h-4.5 w-4.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                            />
-                            Practical
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider block">Subject Color Tag</label>
-                      <div className="flex items-center gap-2.5 h-11">
-                        {colorsList.map(c => (
-                          <button
-                            key={c}
-                            type="button"
-                            onClick={() => setFormFields({ ...formFields, color: c })}
-                            className={cn(
-                              "h-7 w-7 rounded-full transition-all border",
-                              formFields.color === c ? "scale-110 ring-2 ring-slate-800 ring-offset-2 border-slate-800 shadow" : "border-slate-200"
-                            )}
-                            style={{ backgroundColor: c }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* SECTION 2: DESCRIPTION */}
-                  <div className="space-y-4">
-                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-slate-100">
-                      DESCRIPTION
-                    </h4>
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase text-slate-400 tracking-wider">Subject Description / Syllabus</label>
-                      <textarea
-                        value={formFields.description}
-                        onChange={(e) => setFormFields({ ...formFields, description: e.target.value })}
-                        className="w-full h-20 p-4 border border-slate-200/80 rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500 resize-none"
-                        placeholder="Add brief details about the syllabus or goals..."
-                      />
-                    </div>
-                  </div>
-
-                  {/* SECTION 3: STATUS */}
-                  <div className="space-y-4">
-                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-slate-100">
-                      STATUS
-                    </h4>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-4 h-11">
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-650 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="status"
-                            value="Active"
-                            checked={formFields.status === 'Active'}
-                            onChange={() => setFormFields({ ...formFields, status: 'Active' })}
-                            className="h-4.5 w-4.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                          Active
-                        </label>
-                        <label className="flex items-center gap-2 text-xs font-semibold text-slate-650 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="status"
-                            value="Inactive"
-                            checked={formFields.status === 'Inactive'}
-                            onChange={() => setFormFields({ ...formFields, status: 'Inactive' })}
-                            className="h-4.5 w-4.5 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                          Inactive
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                </fieldset>
-              </form>
-
-              {/* Modal Footer */}
-              <div className="p-6 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
+              {/* Footer Buttons */}
+              <div className="flex justify-end gap-3 pt-5 border-t border-slate-100 mt-8">
                 <button
                   type="button"
-                  disabled={submitting}
                   onClick={() => setIsAddEditModalOpen(false)}
-                  className="h-11 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
+                  className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors active:scale-95"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  onClick={handleSaveSubject}
-                  disabled={submitting}
-                  className="h-11 px-6 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all active:scale-95 animate-none"
+                  className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                 >
-                  {submitting && <RefreshCw className="h-4 w-4 animate-spin" />}
-                  <span>{currentSubject ? 'Save Changes' : 'Create Subject'}</span>
+                  {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
+                  <span>{submitting ? (currentSubject ? 'Saving...' : 'Creating...') : (currentSubject ? 'Save Changes' : 'Register Subject')}</span>
                 </button>
               </div>
-
-            </motion.div>
+            </motion.form>
           </div>
         )}
       </AnimatePresence>
@@ -1542,11 +1590,11 @@ export default function Subjects() {
               style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
             >
               {/* Profile Top Color Bar */}
-              <div 
-                className="h-3.5 w-full shrink-0" 
-                style={{ backgroundColor: currentSubject.color || '#3b82f6' }} 
+              <div
+                className="h-3.5 w-full shrink-0"
+                style={{ backgroundColor: currentSubject.color || '#3b82f6' }}
               />
-              
+
               {/* Header Title Section */}
               <div className="px-7 pt-6 pb-5 border-b border-slate-100 flex items-center justify-between shrink-0 text-left">
                 <div className="flex items-center gap-3">
@@ -1582,27 +1630,12 @@ export default function Subjects() {
 
               {/* Scrollable details */}
               <div className="flex-1 overflow-y-auto p-7 space-y-6 text-left min-h-0">
-                
+
                 {/* Academic Context Row */}
-                <div className="grid grid-cols-2 gap-6 bg-slate-50/50 p-5 rounded-[22px] border border-slate-100">
+                <div className="bg-slate-50/50 p-5 rounded-[22px] border border-slate-100">
                   <div className="space-y-0.5">
                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Class Level</span>
                     <span className="text-xs font-black text-slate-800 block mt-0.5">{currentSubject.class}</span>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Academic Stream</span>
-                    <span className="text-xs font-black text-slate-800 block mt-0.5">
-                      {getDerivedStream(currentSubject.class || '') !== 'General' ? (
-                        <span className={cn(
-                          "px-2.5 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider inline-block",
-                          getDerivedStream(currentSubject.class || '') === 'Science' ? 'bg-cyan-50 text-cyan-700 border border-cyan-100' : 'bg-purple-50 text-purple-700 border border-purple-100'
-                        )}>
-                          {getDerivedStream(currentSubject.class || '')}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400 italic">N/A (General)</span>
-                      )}
-                    </span>
                   </div>
                 </div>
 
@@ -1642,12 +1675,6 @@ export default function Subjects() {
                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Periods Per Week</span>
                     <span className="text-xs font-black text-slate-850 block mt-0.5">
                       {currentSubject.periodsPerWeek} Lectures
-                    </span>
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Subject Type</span>
-                    <span className="text-xs font-black text-slate-850 block mt-0.5">
-                      {currentSubject.subjectType || 'Theory'}
                     </span>
                   </div>
                 </div>
@@ -1706,7 +1733,7 @@ export default function Subjects() {
                 </button>
               </div>
 
-              <button 
+              <button
                 onClick={() => setIsTeacherViewModalOpen(false)}
                 className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
               >
@@ -1715,10 +1742,10 @@ export default function Subjects() {
 
               <div className="flex flex-col sm:flex-row gap-6 items-start pb-6 border-b border-slate-100">
                 {teacherToView.photo?.secure_url ? (
-                  <img 
-                    src={teacherToView.photo.secure_url} 
-                    alt={teacherToView.firstName} 
-                    className="h-24 w-24 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0" 
+                  <img
+                    src={teacherToView.photo.secure_url}
+                    alt={teacherToView.firstName}
+                    className="h-24 w-24 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0"
                   />
                 ) : (
                   <div className="h-24 w-24 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-white flex items-center justify-center font-extrabold text-2xl shadow-sm select-none shrink-0">

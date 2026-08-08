@@ -2418,7 +2418,7 @@ export default function Students() {
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Blood Group</label>
                       <input
                         type="text"
-                        placeholder="e.g. A+, O-"
+                        placeholder="e.g. A+, O-, AB+"
                         value={formFields.bloodGroup}
                         onChange={(e) => setFormFields({ ...formFields, bloodGroup: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
@@ -2453,7 +2453,7 @@ export default function Students() {
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Religion</label>
                       <input
                         type="text"
-                        placeholder="e.g. Hinduism"
+                        placeholder="e.g. Hinduism, Islam..."
                         value={formFields.religion}
                         onChange={(e) => setFormFields({ ...formFields, religion: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
@@ -2468,7 +2468,7 @@ export default function Students() {
                       <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Aadhaar Number</label>
                       <input
                         type="text"
-                        placeholder="12-digit Aadhaar number"
+                        placeholder="XXXX XXXX XXXX"
                         value={formFields.aadhaarNumber || ''}
                         onChange={(e) => setFormFields({ ...formFields, aadhaarNumber: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
@@ -2586,7 +2586,7 @@ export default function Students() {
                           value={formFields.parentPhone}
                           onChange={(e) => setFormFields({ ...formFields, parentPhone: e.target.value })}
                           className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                          placeholder="Primary parent phone"
+                          placeholder="Primary parent number"
                         />
                         <button
                           type="button"
@@ -2617,7 +2617,7 @@ export default function Students() {
                               setFormFields({ ...formFields, additionalParentPhones: updated })
                             }}
                             className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                            placeholder={`Additional phone ${idx + 2}`}
+                            placeholder={`Alt phone ${idx + 2}`}
                           />
                           <button
                             type="button"
@@ -2738,7 +2738,6 @@ export default function Students() {
                           emergencyContact: { ...(formFields.emergencyContact || {}), name: e.target.value }
                         })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        placeholder="e.g. Richard Doe"
                       />
                     </div>
 
@@ -2753,7 +2752,7 @@ export default function Students() {
                           emergencyContact: { ...(formFields.emergencyContact || {}), relation: e.target.value }
                         })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        placeholder="e.g. Uncle, Neighbor"
+                        placeholder="e.g. Spouse, Father..."
                       />
                     </div>
 
@@ -2768,7 +2767,6 @@ export default function Students() {
                           emergencyContact: { ...(formFields.emergencyContact || {}), phone: e.target.value }
                         })}
                         className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
-                        placeholder="10-digit phone number"
                       />
                     </div>
                   </div>
@@ -3078,7 +3076,7 @@ export default function Students() {
                             value={docName}
                             onChange={(e) => setDocName(e.target.value)}
                             className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
-                            placeholder="e.g. Identity Document"
+                            placeholder="e.g. Resume, Certificate"
                           />
                         </div>
                         <div className="space-y-1">

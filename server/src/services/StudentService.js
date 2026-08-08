@@ -81,7 +81,7 @@ class StudentService {
 
     // Fetch class history (PromotionHistory)
     const PromotionHistory = require('../models/PromotionHistory')
-    const classHistory = await PromotionHistory.find({ studentId: student.studentId, tenantId }).sort({ promotionDate: -1 }).lean()
+    const classHistory = await PromotionHistory.find({ studentId: student._id, tenantId }).sort({ promotionDate: -1 }).lean()
     studentObj.classHistory = classHistory || []
 
     return studentObj
@@ -492,7 +492,7 @@ class StudentService {
       // Record logs
       await PromotionHistory.create({
         tenantId,
-        studentId: student.studentId,
+        studentId: student._id,
         studentName: `${student.firstName} ${student.lastName}`,
         oldClass,
         newClass,

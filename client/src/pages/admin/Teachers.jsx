@@ -1354,27 +1354,7 @@ export default function Teachers() {
                     className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
                   >
                     <Download className="h-4 w-4 text-slate-500" />
-                    <span>Export CSV</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsSecondaryMenuOpen(false);
-                      handleExportExcel();
-                    }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-                  >
-                    <Upload className="h-4 w-4 text-emerald-600" />
-                    <span>Export Excel</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsSecondaryMenuOpen(false);
-                      handleExportPDF();
-                    }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
-                  >
-                    <FileText className="h-4 w-4 text-rose-500" />
-                    <span>Export PDF Report</span>
+                    <span>Export Teachers</span>
                   </button>
                 </div>
               </>
@@ -1409,7 +1389,7 @@ export default function Teachers() {
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active Teachers</span>
             <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.active || 0}</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1425,7 +1405,7 @@ export default function Teachers() {
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive</span>
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive Teachers</span>
             <span className="text-xl font-black text-slate-500 leading-tight block mt-0.5">{stats?.inactive || 0}</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1469,7 +1449,7 @@ export default function Teachers() {
                     className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                   />
                 </th>
-                <th className="px-4 w-[80px] bg-slate-50">Photo</th>
+                <th className="px-4 w-[80px] hidden sm:table-cell bg-slate-50">Photo</th>
                 <th className="px-4 w-[130px] bg-slate-50 text-left">
                   <TableHeadSort
                     title="Teacher ID"
@@ -1479,7 +1459,7 @@ export default function Teachers() {
                     onClick={() => handleSort('teacherId')}
                   />
                 </th>
-                <th className="px-4 w-[220px] bg-slate-50 text-left">
+                <th className="px-4 w-[240px] bg-slate-50 text-left">
                   <TableHeadSort
                     title="Full Name"
                     sortField="firstName"
@@ -1488,7 +1468,7 @@ export default function Teachers() {
                     onClick={() => handleSort('firstName')}
                   />
                 </th>
-                <th className="px-4 w-[160px] bg-slate-50 text-left">
+                <th className="px-4 w-[140px] bg-slate-50 text-left">
                   <TableHeadSort
                     title="Qualification"
                     sortField="qualification"
@@ -1497,7 +1477,7 @@ export default function Teachers() {
                     onClick={() => handleSort('qualification')}
                   />
                 </th>
-                <th className="px-4 w-[140px] bg-slate-50 text-left">
+                <th className="px-4 w-[130px] bg-slate-50 text-left">
                   <TableHeadSort
                     title="Experience"
                     sortField="experience"
@@ -1506,7 +1486,7 @@ export default function Teachers() {
                     onClick={() => handleSort('experience')}
                   />
                 </th>
-                <th className="px-4 w-[180px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[160px] relative bg-slate-50 text-left">
                   <TableHeaderFilter
                     type="subject"
                     title={
@@ -1520,7 +1500,7 @@ export default function Teachers() {
                     options={dbSubjects.map(s => s.name)}
                   />
                 </th>
-                <th className="px-4 w-[130px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[120px] relative bg-slate-50 text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -1549,9 +1529,9 @@ export default function Teachers() {
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="h-[78px] animate-pulse">
                     <td className="pl-6 py-4.5">
-                      <div className="h-4.5 w-4.5 rounded bg-slate-100" />
+                      <div className="h-4 w-4 bg-slate-100 rounded" />
                     </td>
-                    <td className="px-4 py-4.5">
+                    <td className="px-4 py-4.5 hidden sm:table-cell">
                       <div className="h-12 w-12 rounded-full bg-slate-100" />
                     </td>
                     <td className="px-4 py-4.5"><div className="h-4 w-20 bg-slate-100 rounded" /></td>
@@ -1592,7 +1572,7 @@ export default function Teachers() {
                         isChecked && "bg-blue-50/15 hover:bg-blue-50/20"
                       )}
                     >
-                      <td className="pl-6">
+                      <td className="pl-6 py-3">
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -1600,7 +1580,7 @@ export default function Teachers() {
                           className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                         />
                       </td>
-                      <td className="px-4">
+                      <td className="px-4 py-3 hidden sm:table-cell">
                         {teacher.photo?.secure_url ? (
                           <img
                             src={teacher.photo.secure_url}
@@ -1613,16 +1593,20 @@ export default function Teachers() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 font-extrabold text-slate-800 tracking-tight">{teacher.teacherId || 'N/A'}</td>
-                      <td className="px-4">
-                        <div className="text-slate-800 font-extrabold text-xs">
+                      <td className="px-4 py-3 text-slate-800 font-bold">{teacher.teacherId || 'N/A'}</td>
+                      <td className="px-4 py-3">
+                        <span className="text-[14px] font-bold text-slate-800 block">
                           {teacher.firstName} {teacher.middleName ? teacher.middleName + ' ' : ''}{teacher.lastName}
-                        </div>
-                        <div className="text-[10px] text-slate-400 font-bold mt-0.5">{teacher.email}</div>
+                        </span>
+                        <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">{teacher.email}</span>
                       </td>
-                      <td className="px-4 font-bold text-slate-600">{teacher.qualification || 'N/A'}</td>
-                      <td className="px-4 font-bold text-slate-600">{teacher.experience || 0} Years</td>
-                      <td className="px-4">
+                      <td className="px-4 py-3">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                          {teacher.qualification || 'N/A'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-slate-400 font-bold">{teacher.experience || 0} Years</td>
+                      <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1 max-w-[170px]">
                           {(teacher.subjects || []).slice(0, 2).map((sub, index) => (
                             <span key={index} className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
@@ -1636,7 +1620,7 @@ export default function Teachers() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4">
+                      <td className="px-4 py-3">
                         <span className={cn(
                           "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
                           teacher.status === 'Active' && "bg-emerald-50 text-emerald-700 border-emerald-100",
@@ -1645,7 +1629,7 @@ export default function Teachers() {
                           {teacher.status || 'Active'}
                         </span>
                       </td>
-                      <td className="pr-6 text-right">
+                      <td className="pr-6 py-3 text-right">
                         <div className="flex justify-end relative">
                           <button
                             onClick={(e) => handleDropdownClick(e, teacher._id)}
@@ -1719,13 +1703,35 @@ export default function Teachers() {
           </table>
         </div>
 
-        <TablePagination
-          page={page}
-          totalPages={pages}
-          total={total}
-          onPrev={() => setPage(p => Math.max(p - 1, 1))}
-          onNext={() => setPage(p => Math.min(p + 1, pages))}
-        />
+        {!loading && !error && teachers.length > 0 && (() => {
+          const startIndex = total === 0 ? 0 : (page - 1) * limit + 1;
+          const endIndex = Math.min(page * limit, total);
+          return (
+            <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-4 select-none">
+              <span className="text-[11px] text-slate-400 font-black">
+                Showing {startIndex}–{endIndex} of {total} teachers
+              </span>
+              <div className="flex gap-2">
+                <button 
+                  disabled={page === 1}
+                  onClick={() => setPage(prev => Math.max(prev - 1, 1))}
+                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Previous</span>
+                </button>
+                <button 
+                  disabled={page === pages}
+                  onClick={() => setPage(prev => Math.min(prev + 1, pages))}
+                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )
+        })()}
       </div>
 
       {/* ADD / EDIT TEACHER MODAL */}
@@ -1744,15 +1750,19 @@ export default function Teachers() {
               {/* Close trigger */}
               <button
                 type="button"
-                onClick={() => setIsAddEditModalOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
+                onClick={() => { if (!submitting) setIsAddEditModalOpen(false); }}
+                disabled={submitting}
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-6">
-                {currentTeacher ? 'Edit Teacher' : 'Add Teacher'}
+              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
+                {currentTeacher ? 'Edit Teacher Profile' : 'Register New Teacher'}
               </h3>
+              <p className="text-[11px] font-bold text-slate-400 mb-6">
+                Fill in the professional, personal, contact, and upload info to document the teacher file
+              </p>
 
               <div className="space-y-6">
                 {/* SECTION 1: PERSONAL DETAILS */}
@@ -2243,21 +2253,21 @@ export default function Teachers() {
                 </div>
               </div>
 
-              {/* Form Bottom Actions */}
-              <div className="flex justify-end gap-2.5 pt-6 mt-8 border-t border-slate-100">
+              {/* Footer Buttons */}
+              <div className="flex justify-end gap-3 pt-5 border-t border-slate-100 mt-8">
                 <button
                   type="button"
                   onClick={() => setIsAddEditModalOpen(false)}
-                  className="h-10 px-5 rounded-full border border-slate-200 text-xs font-extrabold text-slate-600 hover:bg-slate-50 cursor-pointer transition active:scale-95"
+                  className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors active:scale-95"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="h-10 px-6 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white cursor-pointer shadow-md transition disabled:opacity-50 active:scale-95"
+                  className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                 >
-                  {submitting ? 'Saving...' : 'Save Profile'}
+                  {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
+                  <span>{submitting ? (currentTeacher ? 'Saving...' : 'Creating...') : (currentTeacher ? 'Save Changes' : 'Register Teacher')}</span>
                 </button>
               </div>
             </motion.form>

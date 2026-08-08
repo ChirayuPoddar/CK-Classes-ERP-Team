@@ -28,10 +28,6 @@ const subjectSchema = new mongoose.Schema({
     required: [true, 'Class selection is required'],
     trim: true
   },
-  stream: {
-    type: String,
-    default: ''
-  },
   assignedTeacher: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Teacher',
@@ -54,6 +50,11 @@ const subjectSchema = new mongoose.Schema({
     type: String,
     enum: ['Active', 'Inactive'],
     default: 'Active'
+  },
+  subjectType: {
+    type: String,
+    enum: ['Theory', 'Practical'],
+    default: 'Theory'
   },
   // ── Subject Planning Extensions ──
   lectureType: {
@@ -90,15 +91,6 @@ const subjectSchema = new mongoose.Schema({
 
 // Auto-derive stream and auto-generate subjectId on pre-save hook in format SUB20260001 if not explicitly provided
 subjectSchema.pre('save', async function(next) {
-  // 1. Derive stream based on class name
-  if (this.class.includes('Science')) {
-    this.stream = 'Science'
-  } else if (this.class.includes('Commerce')) {
-    this.stream = 'Commerce'
-  } else {
-    this.stream = ''
-  }
-
   // 2. Generate subjectId if not explicitly provided
   if (!this.isNew || Boolean(this.subjectId)) {
     return next()

@@ -10,7 +10,8 @@ const promotionHistorySchema = new mongoose.Schema({
   studentId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Student',
-    required: true
+    required: true,
+    index: true
   },
   studentName: {
     type: String,

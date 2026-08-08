@@ -24,9 +24,7 @@ const validateCreateSubject = [
     .withMessage('Class must be a valid string'),
 
   body('assignedTeacher')
-    .trim()
-    .notEmpty()
-    .withMessage('Assigned teacher is required')
+    .optional({ nullable: true, checkFalsy: true })
     .isMongoId()
     .withMessage('Assigned teacher must be a valid Mongo ID'),
 
@@ -51,6 +49,12 @@ const validateCreateSubject = [
     .trim()
     .isIn(['Active', 'Inactive'])
     .withMessage('Status must be either Active or Inactive'),
+
+  body('subjectType')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isIn(['Theory', 'Practical'])
+    .withMessage('Subject type must be either Theory or Practical'),
 
   handleValidationErrors
 ]
@@ -81,10 +85,7 @@ const validateUpdateSubject = [
     .withMessage('Class must be a valid string'),
 
   body('assignedTeacher')
-    .optional()
-    .trim()
-    .notEmpty()
-    .withMessage('Assigned teacher cannot be empty')
+    .optional({ nullable: true, checkFalsy: true })
     .isMongoId()
     .withMessage('Assigned teacher must be a valid Mongo ID'),
 
@@ -108,6 +109,12 @@ const validateUpdateSubject = [
     .trim()
     .isIn(['Active', 'Inactive'])
     .withMessage('Status must be either Active or Inactive'),
+
+  body('subjectType')
+    .optional()
+    .trim()
+    .isIn(['Theory', 'Practical'])
+    .withMessage('Subject type must be either Theory or Practical'),
 
   handleValidationErrors
 ]

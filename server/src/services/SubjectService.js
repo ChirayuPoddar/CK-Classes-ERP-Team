@@ -28,6 +28,10 @@ class SubjectService {
       }
     }
 
+    if (!subjectData.assignedTeacher || subjectData.assignedTeacher === '') {
+      subjectData.assignedTeacher = null
+    }
+
     const subject = new Subject(subjectData)
     await subject.save()
     
@@ -61,6 +65,7 @@ class SubjectService {
     const skip = (page - 1) * limit
 
     const filter = { tenantId: queryParams.tenantId }
+    const andClauses = []
 
     // Search by name, code, class, or assigned teacher name
     if (queryParams.search) {
@@ -76,37 +81,45 @@ class SubjectService {
       }).select('_id')
       const teacherIds = matchingTeachers.map(t => t._id)
 
-      filter.$or = [
-        { name: searchRegex },
-        { code: searchRegex },
-        { class: searchRegex },
-        { assignedTeacher: { $in: teacherIds } }
-      ]
+      andClauses.push({
+        $or: [
+          { name: searchRegex },
+          { code: searchRegex },
+          { class: searchRegex },
+          { assignedTeacher: { $in: teacherIds } }
+        ]
+      })
     }
 
     // Filters
     if (queryParams.class) {
-      filter.class = queryParams.class
+      andClauses.push({ class: queryParams.class })
     }
     if (queryParams.assignedTeacher) {
       if (queryParams.assignedTeacher === 'assigned') {
         const activeTeachers = await Teacher.find({ tenantId: queryParams.tenantId }).select('_id')
         const activeTeacherIds = activeTeachers.map(t => t._id)
-        filter.assignedTeacher = { $in: activeTeacherIds }
+        andClauses.push({ assignedTeacher: { $in: activeTeacherIds } })
       } else if (queryParams.assignedTeacher === 'unassigned') {
         const activeTeachers = await Teacher.find({ tenantId: queryParams.tenantId }).select('_id')
         const activeTeacherIds = activeTeachers.map(t => t._id)
-        filter.$or = [
-          { assignedTeacher: null },
-          { assignedTeacher: { $exists: false } },
-          { assignedTeacher: { $nin: activeTeacherIds } }
-        ]
+        andClauses.push({
+          $or: [
+            { assignedTeacher: null },
+            { assignedTeacher: { $exists: false } },
+            { assignedTeacher: { $nin: activeTeacherIds } }
+          ]
+        })
       } else {
-        filter.assignedTeacher = queryParams.assignedTeacher
+        andClauses.push({ assignedTeacher: queryParams.assignedTeacher })
       }
     }
     if (queryParams.status) {
-      filter.status = queryParams.status
+      andClauses.push({ status: queryParams.status })
+    }
+
+    if (andClauses.length > 0) {
+      filter.$and = andClauses
     }
 
     // Sort setup
@@ -136,7 +149,9 @@ class SubjectService {
 
     const total = await Subject.countDocuments(filter)
 
-    const totalSubjects = await Subject.countDocuments({ tenantId: queryParams.tenantId });
+    const totalSubjects = await Subject.countDocuments({ tenantId: queryParams.tenantId })
+    const theorySubjects = await Subject.countDocuments({ tenantId: queryParams.tenantId, subjectType: 'Theory' })
+    const practicalSubjects = await Subject.countDocuments({ tenantId: queryParams.tenantId, subjectType: 'Practical' })
     const activeTeachers = await Teacher.find({ tenantId: queryParams.tenantId }).select('_id')
     const activeTeacherIds = activeTeachers.map(t => t._id)
     const unassignedSubjects = await Subject.countDocuments({
@@ -146,7 +161,7 @@ class SubjectService {
         { assignedTeacher: { $exists: false } },
         { assignedTeacher: { $nin: activeTeacherIds } }
       ]
-    });
+    })
 
     return {
       subjects: subjects.map(s => s.toObject()),
@@ -158,6 +173,8 @@ class SubjectService {
       },
       stats: {
         total: totalSubjects,
+        theory: theorySubjects,
+        practical: practicalSubjects,
         unassigned: unassignedSubjects
       }
     }
@@ -196,6 +213,10 @@ class SubjectService {
       if (nameExists) {
         throw new Error(`A subject with the name "${checkName}" already exists for class ${checkClass}`)
       }
+    }
+
+    if (updateData.hasOwnProperty('assignedTeacher') && (!updateData.assignedTeacher || updateData.assignedTeacher === '')) {
+      updateData.assignedTeacher = null
     }
 
     Object.keys(updateData).forEach(key => {

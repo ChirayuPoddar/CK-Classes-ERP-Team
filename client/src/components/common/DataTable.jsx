@@ -147,7 +147,7 @@ export const TablePagination = ({ page, totalPages, total, onPrev, onNext }) => 
         <button 
           disabled={page === 1}
           onClick={onPrev}
-          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-55 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           <span>Previous</span>
@@ -155,7 +155,7 @@ export const TablePagination = ({ page, totalPages, total, onPrev, onNext }) => 
         <button 
           disabled={page === totalPages}
           onClick={onNext}
-          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-55 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
         >
           <span>Next</span>
           <ChevronRight className="h-3.5 w-3.5" />

@@ -1,4 +1,5 @@
 const Teacher = require('../models/Teacher')
+const Subject = require('../models/Subject')
 const cloudinary = require('../config/cloudinary')
 
 const uploadToCloudinary = (fileBuffer) => {
@@ -50,7 +51,6 @@ class TeacherService {
     await teacher.save()
 
     if (Array.isArray(subjectsToAssign) && subjectsToAssign.length > 0) {
-      const Subject = require('../models/Subject')
       await Subject.updateMany(
         { tenantId: teacher.tenantId, name: { $in: subjectsToAssign } },
         { assignedTeacher: teacher._id }
@@ -73,7 +73,6 @@ class TeacherService {
     }
     const teacherObj = teacher.toObject()
 
-    const Subject = require('../models/Subject')
     const assignedSubjects = await Subject.find({ tenantId, assignedTeacher: teacher._id }).lean()
     teacherObj.subjects = assignedSubjects.map(s => s.name)
     teacherObj.classesTeaching = [...new Set(assignedSubjects.map(s => s.class))]
@@ -118,9 +117,28 @@ class TeacherService {
       filter.gender = queryParams.gender
     }
 
-    // Subject taught regex filter
-    if (queryParams.subject) {
-      filter.subjects = { $regex: new RegExp(queryParams.subject, 'i') }
+    const mongoose = require('mongoose')
+
+    let teacherIdsFromSubjects = null
+
+    if (queryParams.class || queryParams.subject) {
+      const subjectQuery = { tenantId: queryParams.tenantId }
+      if (queryParams.class) {
+        subjectQuery.class = queryParams.class
+      }
+      if (queryParams.subject) {
+        subjectQuery.name = { $regex: new RegExp(queryParams.subject, 'i') }
+      }
+      const matchedSubjects = await Subject.find(subjectQuery).select('assignedTeacher').lean()
+      const teacherIds = matchedSubjects
+        .map(s => s.assignedTeacher)
+        .filter(id => id && mongoose.Types.ObjectId.isValid(id.toString()))
+      
+      teacherIdsFromSubjects = teacherIds
+    }
+
+    if (teacherIdsFromSubjects !== null) {
+      filter._id = { $in: teacherIdsFromSubjects }
     }
 
     // Minimum experience filter
@@ -141,11 +159,6 @@ class TeacherService {
     // Employment Type filter
     if (queryParams.employmentType) {
       filter.employmentType = queryParams.employmentType
-    }
-
-    // Classes Teaching / Class filter
-    if (queryParams.class) {
-      filter.classesTeaching = queryParams.class
     }
 
     // Sort setup
@@ -175,15 +188,16 @@ class TeacherService {
     const total = await Teacher.countDocuments(filter)
 
     const teacherIds = teachers.map(t => t._id)
-    const Subject = require('../models/Subject')
     const allAssignedSubjects = await Subject.find({ tenantId: queryParams.tenantId, assignedTeacher: { $in: teacherIds } }).lean()
     const subjectsByTeacher = {}
     allAssignedSubjects.forEach(sub => {
-      const tId = sub.assignedTeacher.toString()
-      if (!subjectsByTeacher[tId]) {
-        subjectsByTeacher[tId] = []
+      const tId = sub.assignedTeacher ? sub.assignedTeacher.toString() : ''
+      if (tId) {
+        if (!subjectsByTeacher[tId]) {
+          subjectsByTeacher[tId] = []
+        }
+        subjectsByTeacher[tId].push(sub)
       }
-      subjectsByTeacher[tId].push(sub)
     })
 
     const teachersList = teachers.map(t => {
@@ -258,14 +272,20 @@ class TeacherService {
 
     // Update subject assignments in Subject collection
     if (Array.isArray(subjectsToAssign)) {
-      const Subject = require('../models/Subject')
-      // Unassign from all subjects first
-      await Subject.updateMany({ tenantId, assignedTeacher: teacher._id }, { $unset: { assignedTeacher: "" } })
-      if (subjectsToAssign.length > 0) {
-        await Subject.updateMany(
-          { tenantId, name: { $in: subjectsToAssign } },
-          { assignedTeacher: teacher._id }
-        )
+      const currentSubjects = await Subject.find({ tenantId, assignedTeacher: teacher._id }).distinct('name')
+      const hasChanges = 
+        currentSubjects.length !== subjectsToAssign.length ||
+        !currentSubjects.every(name => subjectsToAssign.includes(name))
+
+      if (hasChanges) {
+        // Unassign from all subjects first
+        await Subject.updateMany({ tenantId, assignedTeacher: teacher._id }, { $unset: { assignedTeacher: "" } })
+        if (subjectsToAssign.length > 0) {
+          await Subject.updateMany(
+            { tenantId, name: { $in: subjectsToAssign } },
+            { assignedTeacher: teacher._id }
+          )
+        }
       }
     }
 
@@ -303,7 +323,6 @@ class TeacherService {
       }
     }
 
-    const Subject = require('../models/Subject')
     await Subject.updateMany({ assignedTeacher: id, tenantId }, { $set: { assignedTeacher: null } })
 
     await Teacher.findOneAndDelete({ _id: id, tenantId })
