@@ -590,7 +590,7 @@ export default function Homework() {
           {isTeacherOrAdmin && (
             <button
               onClick={(e) => { e.stopPropagation(); handleOpenCreate(); }}
-              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
             >
               <Plus className="h-4 w-4" />
               <span>Add Homework</span>

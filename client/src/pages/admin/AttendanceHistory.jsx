@@ -907,7 +907,7 @@ export default function AttendanceHistoryPage() {
                       className={cn(
                         "h-8.5 w-8.5 rounded-full text-xs font-black cursor-pointer transition-all border",
                         page === pNum 
-                          ? "bg-brand-blue-500 border-brand-blue-500 text-white shadow-sm" 
+                          ? "bg-brand-blue-500 border-brand-blue-500 text-[#061826] shadow-sm" 
                           : "border-[#284A68] hover:bg-[#0A2238] text-slate-550"
                       )}
                     >
@@ -1147,7 +1147,7 @@ export default function AttendanceHistoryPage() {
                     setIsViewOpen(false)
                     handleOpenEditModal(selectedSessionForView.session)
                   }}
-                  className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md"
+                  className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md"
                 >
                   Edit / Override
                 </button>
@@ -1319,7 +1319,7 @@ export default function AttendanceHistoryPage() {
                             className={cn(
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Late' 
-                                ? "bg-amber-500 border-amber-500 text-white shadow-sm" 
+                                ? "bg-amber-500 border-amber-500 text-[#061826] shadow-sm" 
                                 : "bg-[#102B45] border-[#284A68] text-slate-455 hover:bg-[#0A2238]"
                             )}
                           >
@@ -1331,7 +1331,7 @@ export default function AttendanceHistoryPage() {
                             className={cn(
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Leave' 
-                                ? "bg-[#F4B400] border-[#F4B400] text-white shadow-sm" 
+                                ? "bg-[#F4B400] border-[#F4B400] text-[#061826] shadow-sm" 
                                 : "bg-[#102B45] border-[#284A68] text-slate-455 hover:bg-[#0A2238]"
                             )}
                           >
@@ -1372,7 +1372,7 @@ export default function AttendanceHistoryPage() {
                   type="submit"
                   onClick={handleSaveSaveTrigger}
                   disabled={submitting || students.length === 0}
-                  className="h-10 px-6 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all active:scale-95"
+                  className="h-10 px-6 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all active:scale-95"
                 >
                   {submitting && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Attendance</span>
@@ -1427,7 +1427,7 @@ export default function AttendanceHistoryPage() {
                     type="button"
                     disabled={!overrideReasonText.trim() || submitting}
                     onClick={() => executeSaveAttendance(overrideReasonText)}
-                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 disabled:opacity-45 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md transition-colors"
+                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 disabled:opacity-45 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md transition-colors"
                   >
                     Confirm Override
                   </button>

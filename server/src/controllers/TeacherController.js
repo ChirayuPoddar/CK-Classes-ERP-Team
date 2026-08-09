@@ -1,4 +1,5 @@
 const TeacherService = require('../services/TeacherService')
+const { notifyTeachersUpdated, notifyDashboardUpdated, notifyTeacherCreated, notifyTeacherUpdated, notifyTeacherDeleted } = require('../utils/socketEmitter')
 
 class TeacherController {
   /**
@@ -7,6 +8,7 @@ class TeacherController {
   async createTeacher(req, res, next) {
     try {
       const teacher = await TeacherService.createTeacher({ ...req.body, tenantId: req.tenantId })
+      notifyTeacherCreated({ id: teacher._id })
       res.status(201).json({
         success: true,
         message: 'Teacher profile created successfully',
@@ -53,6 +55,7 @@ class TeacherController {
   async updateTeacher(req, res, next) {
     try {
       const teacher = await TeacherService.updateTeacher(req.params.id, req.body, req.tenantId)
+      notifyTeacherUpdated({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Teacher profile updated successfully',
@@ -69,6 +72,7 @@ class TeacherController {
   async deleteTeacher(req, res, next) {
     try {
       await TeacherService.deleteTeacher(req.params.id, req.tenantId)
+      notifyTeacherDeleted({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Teacher deleted successfully'
@@ -96,6 +100,7 @@ class TeacherController {
           console.warn(`Failed to delete teacher with ID ${id} in bulk operation:`, e)
         }
       }
+      notifyTeacherDeleted({ ids })
       res.status(200).json({
         success: true,
         message: `Successfully deleted ${deletedTeachers.length} teachers`,

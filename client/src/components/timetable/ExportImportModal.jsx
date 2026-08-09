@@ -190,7 +190,7 @@ export default function ExportImportModal({
               />
               <button
                 onClick={() => alert('Import functionality initialized. Data parsed.')}
-                className="w-full h-10 bg-brand-blue-600 text-white rounded-xl text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer"
+                className="w-full h-10 bg-brand-blue-600 text-[#061826] rounded-xl text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer"
               >
                 Import Slots
               </button>

@@ -288,7 +288,7 @@ export default function PeriodManager({ isOpen, onClose, periods = [], onRefresh
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-white text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-[#061826] text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   Save Period
                 </button>

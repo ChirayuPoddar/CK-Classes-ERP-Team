@@ -1783,7 +1783,7 @@ export default function Students() {
               </button>
               <button
                 onClick={() => setIsBulkStatusModalOpen(true)}
-                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
               >
                 <span>Change Status</span>
               </button>
@@ -1799,7 +1799,7 @@ export default function Students() {
           <button
             onClick={handleOpenCreate}
             id="add-student-btn"
-            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
+            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>Add Student</span>
@@ -2835,7 +2835,7 @@ export default function Students() {
                   </button>
                   <button
                     type="submit"
-                    className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
+                    className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                   >
                     {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                     <span>{submitting ? (currentStudent ? 'Saving...' : 'Creating...') : (currentStudent ? 'Save Changes' : 'Register Student')}</span>
@@ -3104,7 +3104,7 @@ export default function Students() {
                         <button
                           type="submit"
                           disabled={uploadingDoc}
-                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-[#061826] rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
                         >
                           {uploadingDoc ? 'Uploading...' : 'Upload'}
                         </button>
@@ -3442,7 +3442,7 @@ export default function Students() {
                 <button
                   onClick={handleBulkStatusChangeSubmit}
                   disabled={bulkStatusUpdating}
-                  className="flex-1 h-10 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="flex-1 h-10 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {bulkStatusUpdating && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>Apply Change</span>
@@ -3531,7 +3531,7 @@ export default function Students() {
                   type="button"
                   onClick={handlePromoteStudents}
                   disabled={promoting || selectedStudents.length === 0 || selectedStudents.some(s => s.class === 'Class 12 Science' || s.class === 'Class 12 Commerce')}
-                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {promoting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>Promote Students</span>

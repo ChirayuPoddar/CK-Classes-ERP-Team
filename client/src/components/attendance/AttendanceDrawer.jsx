@@ -298,7 +298,7 @@ export default function AttendanceDrawer({
                       className={cn(
                         "h-7 px-2.5 rounded-lg text-[10.5px] font-black transition-all cursor-pointer border",
                         currentStatus === 'Late'
-                          ? "bg-amber-500 border-amber-500 text-white shadow-2xs"
+                          ? "bg-amber-500 border-amber-500 text-[#061826] shadow-2xs"
                           : "bg-[#0A2238] border-[#284A68] text-[#B6C5D6] hover:bg-amber-50 hover:text-amber-700"
                       )}
                     >
@@ -311,7 +311,7 @@ export default function AttendanceDrawer({
                       className={cn(
                         "h-7 px-2.5 rounded-lg text-[10.5px] font-black transition-all cursor-pointer border",
                         currentStatus === 'Leave'
-                          ? "bg-[#F4B400] border-blue-600 text-white shadow-2xs"
+                          ? "bg-[#F4B400] border-blue-600 text-[#061826] shadow-2xs"
                           : "bg-[#0A2238] border-[#284A68] text-[#B6C5D6] hover:bg-[#F4B400]/10 hover:text-[#F4B400]"
                       )}
                     >
@@ -339,7 +339,7 @@ export default function AttendanceDrawer({
               type="button"
               onClick={onSubmit}
               disabled={submitting}
-              className="h-9 px-5 bg-brand-blue-600 hover:bg-brand-blue-700 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
+              className="h-9 px-5 bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50 active:scale-95"
             >
               {submitting ? (
                 <div className="h-3.5 w-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />

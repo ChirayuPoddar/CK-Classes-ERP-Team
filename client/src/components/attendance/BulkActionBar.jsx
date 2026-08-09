@@ -66,7 +66,7 @@ export default function BulkActionBar({
       >
         {/* Selection Count Badge & Select All */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <span className="h-7 px-3 rounded-full bg-brand-blue-600 text-white text-xs font-black flex items-center gap-1.5 shadow-xs">
+          <span className="h-7 px-3 rounded-full bg-brand-blue-600 text-[#061826] text-xs font-black flex items-center gap-1.5 shadow-xs">
             <span>{selectedIds.length}</span>
             <span>Selected</span>
           </span>

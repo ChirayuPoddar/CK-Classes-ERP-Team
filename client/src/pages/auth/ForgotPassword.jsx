@@ -218,7 +218,7 @@ export default function ForgotPassword() {
           <Button
             type="submit"
             disabled={loading || !email}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -267,7 +267,7 @@ export default function ForgotPassword() {
           <Button
             type="submit"
             disabled={loading || otp.join('').length !== 6}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -364,7 +364,7 @@ export default function ForgotPassword() {
           <Button
             type="submit"
             disabled={loading || !isPasswordValid}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -387,7 +387,7 @@ export default function ForgotPassword() {
 
           <Button
             onClick={() => navigate('/auth/login')}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826]"
           >
             Proceed to Sign In
           </Button>

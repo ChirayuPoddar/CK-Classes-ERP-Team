@@ -223,7 +223,7 @@ export default function Activate() {
             <div className="flex items-center gap-2 pt-1">
               <Link 
                 to="/auth/login"
-                className="px-3 py-1.5 rounded-lg bg-brand-blue-500 text-white font-extrabold text-[11px] hover:bg-brand-blue-600 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-brand-blue-500 text-[#061826] font-extrabold text-[11px] hover:bg-brand-blue-600 transition-colors"
               >
                 Go to Sign In
               </Link>
@@ -241,7 +241,7 @@ export default function Activate() {
               <button 
                 type="button"
                 onClick={() => { setStep(1); setErrorMsg(null); setErrorCode(null); }}
-                className="px-3 py-1.5 rounded-lg bg-brand-blue-500 text-white font-extrabold text-[11px] hover:bg-brand-blue-600 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-brand-blue-500 text-[#061826] font-extrabold text-[11px] hover:bg-brand-blue-600 transition-colors"
               >
                 Restart Activation
               </button>
@@ -303,7 +303,7 @@ export default function Activate() {
           <Button
             type="submit"
             disabled={loading || !institutionId.trim()}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -356,7 +356,7 @@ export default function Activate() {
           <Button
             type="submit"
             disabled={loading || otp.join('').length !== 6}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -453,7 +453,7 @@ export default function Activate() {
           <Button
             type="submit"
             disabled={loading || !isPasswordValid}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white flex items-center justify-center gap-2"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
@@ -476,7 +476,7 @@ export default function Activate() {
 
           <Button
             onClick={() => navigate('/auth/login')}
-            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-white"
+            className="w-full h-10 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826]"
           >
             Proceed to Sign In
           </Button>

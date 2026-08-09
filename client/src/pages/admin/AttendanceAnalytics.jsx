@@ -86,8 +86,8 @@ const getCalendarDayColor = (status) => {
   switch (status) {
     case 'Present': return 'bg-emerald-500 text-white'
     case 'Absent': return 'bg-rose-500 text-white'
-    case 'Late': return 'bg-amber-500 text-white'
-    case 'Leave': return 'bg-[#F4B400] text-white'
+    case 'Late': return 'bg-amber-500 text-[#061826]'
+    case 'Leave': return 'bg-[#F4B400] text-[#061826]'
     default: return 'bg-[#163554] text-[#7F94AA]'
   }
 }
@@ -1166,7 +1166,7 @@ export default function AttendanceAnalytics() {
                     className={cn(
                       "h-8.5 w-8.5 rounded-full text-xs font-black cursor-pointer transition-all border",
                       page === pNum 
-                        ? "bg-brand-blue-500 border-brand-blue-500 text-white shadow-sm" 
+                        ? "bg-brand-blue-500 border-brand-blue-500 text-[#061826] shadow-sm" 
                         : "border-[#284A68] hover:bg-[#0A2238] text-slate-550"
                     )}
                   >
@@ -1236,7 +1236,7 @@ export default function AttendanceAnalytics() {
                           className="h-16 w-16 rounded-full object-cover shrink-0 select-none border-2 border-white shadow-sm"
                         />
                       ) : (
-                        <div className="h-16 w-16 rounded-full bg-brand-blue-500 text-white flex items-center justify-center font-black text-lg shrink-0 select-none shadow-sm">
+                        <div className="h-16 w-16 rounded-full bg-brand-blue-500 text-[#061826] flex items-center justify-center font-black text-lg shrink-0 select-none shadow-sm">
                           {profileData.student.firstName?.charAt(0) || 'S'}
                         </div>
                       )}

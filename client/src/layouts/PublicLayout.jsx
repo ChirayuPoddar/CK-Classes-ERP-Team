@@ -23,7 +23,7 @@ export const PublicLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#102B45] flex flex-col selection:bg-brand-blue-500 selection:text-white">
+    <div className="min-h-screen bg-[#102B45] flex flex-col selection:bg-brand-blue-500 selection:text-[#061826]">
       {/* Sticky Premium Navbar */}
       <motion.header
         initial={{ y: -20, opacity: 0 }}
@@ -39,7 +39,7 @@ export const PublicLayout = () => {
         <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
           {/* Brand Logo Placeholder */}
           <Link to="/" className="flex items-center gap-3 group">
-            <div className="h-9 w-9 rounded-premium-md bg-brand-blue-500 flex items-center justify-center text-white font-bold text-lg shadow-premium-1 group-hover:scale-105 transition-transform duration-200">
+            <div className="h-9 w-9 rounded-premium-md bg-brand-blue-500 flex items-center justify-center text-[#061826] font-bold text-lg shadow-premium-1 group-hover:scale-105 transition-transform duration-200">
               {user?.tenantName ? user.tenantName.substring(0, 2).toUpperCase() : 'ERP'}
             </div>
             <span className="font-bold text-sm tracking-tight text-[var(--text-primary)]">{user?.tenantName || 'Institutional ERP Platform'}</span>
@@ -65,7 +65,7 @@ export const PublicLayout = () => {
             </Link>
             <a 
               href="#contact" 
-              className="px-4 py-2 rounded-premium-md bg-brand-blue-500 text-white hover:bg-brand-blue-600 shadow-premium-1 hover:shadow-premium-2 active:scale-95 transition-all text-xs font-semibold"
+              className="px-4 py-2 rounded-premium-md bg-brand-blue-500 text-[#061826] hover:bg-brand-blue-600 shadow-premium-1 hover:shadow-premium-2 active:scale-95 transition-all text-xs font-semibold"
             >
               Get Admission
             </a>

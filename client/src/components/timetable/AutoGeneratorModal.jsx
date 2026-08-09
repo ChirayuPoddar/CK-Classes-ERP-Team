@@ -122,7 +122,7 @@ export default function AutoGeneratorModal({
                 <button
                   onClick={handleRunGenerator}
                   disabled={generating}
-                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-white text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-[#061826] text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm flex items-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {generating && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
                   <span>Run Auto Generator</span>

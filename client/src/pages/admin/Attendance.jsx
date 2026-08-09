@@ -817,7 +817,7 @@ export default function Attendance() {
           {/* Primary CTA: Take Attendance */}
           <button
             onClick={handleOpenLectureSelect}
-            className="h-8 px-3.5 bg-brand-blue-600 hover:bg-brand-blue-700 text-white rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95 shrink-0"
+            className="h-8 px-3.5 bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] rounded-full text-xs font-black flex items-center gap-1.5 shadow-sm transition-all cursor-pointer active:scale-95 shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Take Attendance</span>
@@ -1079,7 +1079,7 @@ export default function Attendance() {
               className="flex flex-wrap items-center justify-between gap-2"
             >
               <div className="flex items-center gap-3">
-                <span className="h-7 px-3 rounded-full bg-brand-blue-600 text-white text-xs font-black flex items-center gap-1.5 shadow-2xs">
+                <span className="h-7 px-3 rounded-full bg-brand-blue-600 text-[#061826] text-xs font-black flex items-center gap-1.5 shadow-2xs">
                   <span>{selectedSessionIds.length}</span>
                   <span>Selected</span>
                 </span>
@@ -1182,7 +1182,7 @@ export default function Attendance() {
                       <SlidersHorizontal className="h-3.5 w-3.5 text-brand-blue-600" />
                       <span>Filters</span>
                       {advancedFilterCount > 0 && (
-                        <span className="h-4 px-1.5 rounded-full bg-brand-blue-600 text-white text-[9px] font-black flex items-center justify-center ml-0.5">
+                        <span className="h-4 px-1.5 rounded-full bg-brand-blue-600 text-[#061826] text-[9px] font-black flex items-center justify-center ml-0.5">
                           {advancedFilterCount}
                         </span>
                       )}
@@ -1313,7 +1313,7 @@ export default function Attendance() {
       <div className="hidden print:flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-[#061826] text-xs font-black">
               CK
             </div>
             <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
@@ -1618,7 +1618,7 @@ export default function Attendance() {
                               ) : (
                                 <button
                                   onClick={() => handleSelectSlot(slot)}
-                                  className="h-8.5 px-4 bg-brand-blue-500 hover:bg-brand-blue-600 text-[10px] font-black uppercase text-white rounded-full flex items-center justify-center cursor-pointer transition-colors shadow-sm active:scale-95"
+                                  className="h-8.5 px-4 bg-brand-blue-500 hover:bg-brand-blue-600 text-[10px] font-black uppercase text-[#061826] rounded-full flex items-center justify-center cursor-pointer transition-colors shadow-sm active:scale-95"
                                 >
                                   <span>Take Attendance</span>
                                 </button>
@@ -1840,7 +1840,7 @@ export default function Attendance() {
                     setIsViewModalOpen(false)
                     handleTriggerEdit(selectedSessionForView.session)
                   }}
-                  className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md"
+                  className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md"
                 >
                   Edit Attendance
                 </button>
@@ -1978,7 +1978,7 @@ export default function Attendance() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md"
+                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md"
                   >
                     Save Config
                   </button>

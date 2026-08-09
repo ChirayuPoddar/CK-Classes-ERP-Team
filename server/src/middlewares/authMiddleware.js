@@ -61,6 +61,14 @@ const verifyToken = async (req, res, next) => {
           error: { message: 'Your login session has been revoked or expired.' }
         })
       }
+
+      // Update session last active timestamp
+      activeSession.lastActiveAt = now
+      activeSession.lastActivity = now
+      User.updateOne(
+        { _id: user._id, 'sessions.sessionId': decoded.sessionId },
+        { $set: { 'sessions.$.lastActiveAt': now, 'sessions.$.lastActivity': now } }
+      ).catch(() => {})
     }
 
     // Attach trusted user context from database

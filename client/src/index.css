@@ -129,12 +129,17 @@ html, body, #root {
   background-color: #0a2238 !important;
 }
 
-/* Primary Buttons (Gold Background, Dark Navy Text) */
+/* Primary Buttons & Yellow Background Contrast Enforcement */
 button.bg-brand-blue-500, 
 button.bg-blue-600, 
+button.bg-brand-blue-600, 
 a.bg-brand-blue-500, 
 a.bg-blue-600,
-.btn-primary {
+a.bg-brand-blue-600,
+.btn-primary,
+.bg-\[\#F4B400\],
+.bg-\[\#f4b400\],
+.bg-\[\#FFD54F\] {
   background-color: #f4b400 !important;
   color: #061826 !important;
   border-color: #f4b400 !important;
@@ -143,18 +148,28 @@ a.bg-blue-600,
 
 button.bg-brand-blue-500:hover, 
 button.bg-blue-600:hover, 
+button.bg-brand-blue-600:hover, 
 a.bg-brand-blue-500:hover, 
 a.bg-blue-600:hover,
-.btn-primary:hover {
+a.bg-brand-blue-600:hover,
+.btn-primary:hover,
+.bg-\[\#F4B400\]:hover,
+.bg-\[\#f4b400\]:hover,
+.bg-\[\#FFD54F\]:hover {
   background-color: #ffd54f !important;
   color: #061826 !important;
 }
 
 button.bg-brand-blue-500 svg, 
 button.bg-blue-600 svg, 
+button.bg-brand-blue-600 svg, 
 a.bg-brand-blue-500 svg, 
 a.bg-blue-600 svg,
-.btn-primary svg {
+a.bg-brand-blue-600 svg,
+.btn-primary svg,
+.bg-\[\#F4B400\] svg,
+.bg-\[\#f4b400\] svg,
+.bg-\[\#FFD54F\] svg {
   color: #061826 !important;
 }
 

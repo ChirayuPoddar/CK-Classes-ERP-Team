@@ -44,7 +44,7 @@ export default function QuickEditPopup({
         </button>
         <button
           onClick={onEditFull}
-          className="px-3 py-1.5 rounded-lg bg-brand-blue-600 text-white text-[11px] font-black flex items-center gap-1 cursor-pointer"
+          className="px-3 py-1.5 rounded-lg bg-brand-blue-600 text-[#061826] text-[11px] font-black flex items-center gap-1 cursor-pointer"
         >
           <Edit3 className="h-3 w-3" />
           <span>Full Edit</span>

@@ -105,8 +105,11 @@ class UserService {
     const now = new Date()
     const processedUsers = users.map(u => {
       const activeSessionsCount = (u.sessions || []).filter(s => new Date(s.expiresAt) > now).length
+      const maxActiveSessions = u.maxActiveSessions || u.maxSessions || (u.role === 'admin' ? 5 : (u.role === 'student' ? 1 : 2))
       return {
         ...u,
+        maxActiveSessions,
+        maxSessions: maxActiveSessions,
         activeSessionsCount
       }
     })
@@ -179,6 +182,145 @@ class UserService {
   }
 
   /**
+   * Automatically link existing profile by matching Email & Phone
+   */
+  async linkProfile({ role, email, phone, tenantId }) {
+    if (!email || !this.validateEmail(email)) {
+      throw new ApiError('Please enter a valid email address.', 400, 'INVALID_EMAIL')
+    }
+    const cleanEmail = email.toLowerCase().trim()
+
+    const normalizedPhone = this.normalizePhone(phone)
+    if (!normalizedPhone || !this.validatePhone(normalizedPhone)) {
+      throw new ApiError('Please enter a valid 10-digit Indian mobile number.', 400, 'INVALID_PHONE')
+    }
+
+    const cleanRole = (role || '').toLowerCase().trim()
+    if (!['admin', 'teacher', 'student', 'parent', 'receptionist', 'accountant'].includes(cleanRole)) {
+      throw new ApiError('Invalid account role selected.', 400, 'INVALID_ROLE')
+    }
+
+    // 1. Check if User account already exists
+    const existingEmailUser = await User.findOne({ email: cleanEmail, tenantId })
+    if (existingEmailUser) {
+      throw new ApiError('An account with this email address already exists.', 409, 'EMAIL_ALREADY_EXISTS')
+    }
+
+    const existingPhoneUser = await User.findOne({ phone: normalizedPhone, tenantId })
+    if (existingPhoneUser) {
+      throw new ApiError('An account with this phone number already exists.', 409, 'PHONE_ALREADY_EXISTS')
+    }
+
+    // Standalone roles (admin, receptionist, accountant)
+    if (['admin', 'receptionist', 'accountant'].includes(cleanRole)) {
+      return {
+        success: true,
+        matched: false,
+        isStandalone: true,
+        role: cleanRole,
+        message: 'Identity verified. Standalone administrative account.'
+      }
+    }
+
+    // 2. Profile collection lookup for Student / Parent
+    if (cleanRole === 'student' || cleanRole === 'parent') {
+      const allStudents = await Student.find({ tenantId }).lean()
+
+      const emailMatches = allStudents.filter(s => s.email && s.email.toLowerCase().trim() === cleanEmail)
+      const phoneMatches = allStudents.filter(s => {
+        const normP = this.normalizePhone(s.phone)
+        const normParent = this.normalizePhone(s.parentPhone || s.fatherPhone || s.motherPhone)
+        return normP === normalizedPhone || normParent === normalizedPhone
+      })
+
+      if (emailMatches.length > 0 && phoneMatches.length > 0) {
+        const sameStudent = emailMatches.find(em => phoneMatches.some(pm => pm._id.toString() === em._id.toString()))
+        if (!sameStudent) {
+          throw new ApiError('Email and phone belong to different users. Please verify the information.', 400, 'PROFILE_MISMATCH')
+        }
+        
+        // Check if already linked
+        const alreadyLinked = await User.findOne({
+          $or: [{ linkedStudent: sameStudent._id }, { linkedChildren: sameStudent._id }],
+          tenantId
+        })
+        if (alreadyLinked) {
+          throw new ApiError('This student profile is already linked to another user account.', 409, 'PROFILE_ALREADY_LINKED')
+        }
+
+        return {
+          success: true,
+          matched: true,
+          role: cleanRole,
+          profile: sameStudent
+        }
+      }
+
+      if (emailMatches.length > 0 && phoneMatches.length === 0) {
+        throw new ApiError('Email belongs to another profile.', 400, 'EMAIL_PROFILE_MISMATCH')
+      }
+
+      if (phoneMatches.length > 0 && emailMatches.length === 0) {
+        throw new ApiError('Phone number belongs to another profile.', 400, 'PHONE_PROFILE_MISMATCH')
+      }
+
+      return {
+        success: false,
+        code: 'NO_PROFILE_MATCH',
+        message: `No existing ${cleanRole.charAt(0).toUpperCase() + cleanRole.slice(1)} Profile matches this Email and Phone Number.`
+      }
+    }
+
+    // 3. Profile collection lookup for Teacher
+    if (cleanRole === 'teacher') {
+      const allTeachers = await Teacher.find({ tenantId }).lean()
+
+      const emailMatches = allTeachers.filter(t => t.email && t.email.toLowerCase().trim() === cleanEmail)
+      const phoneMatches = allTeachers.filter(t => this.normalizePhone(t.phone) === normalizedPhone)
+
+      if (emailMatches.length > 0 && phoneMatches.length > 0) {
+        const sameTeacher = emailMatches.find(em => phoneMatches.some(pm => pm._id.toString() === em._id.toString()))
+        if (!sameTeacher) {
+          throw new ApiError('Email and phone belong to different users. Please verify the information.', 400, 'PROFILE_MISMATCH')
+        }
+
+        // Check if already linked
+        const alreadyLinked = await User.findOne({ linkedTeacher: sameTeacher._id, tenantId })
+        if (alreadyLinked) {
+          throw new ApiError('This teacher profile is already linked to another user account.', 409, 'PROFILE_ALREADY_LINKED')
+        }
+
+        return {
+          success: true,
+          matched: true,
+          role: cleanRole,
+          profile: sameTeacher
+        }
+      }
+
+      if (emailMatches.length > 0 && phoneMatches.length === 0) {
+        throw new ApiError('Email belongs to another profile.', 400, 'EMAIL_PROFILE_MISMATCH')
+      }
+
+      if (phoneMatches.length > 0 && emailMatches.length === 0) {
+        throw new ApiError('Phone number belongs to another profile.', 400, 'PHONE_PROFILE_MISMATCH')
+      }
+
+      return {
+        success: false,
+        code: 'NO_PROFILE_MATCH',
+        message: 'No existing Teacher Profile matches this Email and Phone Number.'
+      }
+    }
+
+    return {
+      success: false,
+      code: 'NO_PROFILE_MATCH',
+      message: 'No matching profile found.'
+    }
+  }
+
+  /**
    * Fetch single user details with populated linked profiles
    */
   async getUserById(id, tenantId) {
@@ -200,6 +342,8 @@ class UserService {
     const now = new Date()
     userObj.activeSessions = (userObj.sessions || []).filter(s => new Date(s.expiresAt) > now)
     userObj.activeSessionsCount = userObj.activeSessions.length
+    userObj.maxActiveSessions = userObj.maxActiveSessions || userObj.maxSessions || (userObj.role === 'admin' ? 5 : (userObj.role === 'student' ? 1 : 2))
+    userObj.maxSessions = userObj.maxActiveSessions
     return userObj
   }
 
@@ -213,10 +357,11 @@ class UserService {
     if (!email || !this.validateEmail(email)) {
       throw new ApiError('Please enter a valid email address.', 400, 'INVALID_EMAIL')
     }
-    const cleanEmail = email.toLowerCase().trim()
+    const cleanEmail = email.trim()
+    const lowerEmail = cleanEmail.toLowerCase()
 
-    // Duplicate email check
-    const existingEmail = await User.findOne({ email: cleanEmail, tenantId })
+    // Duplicate email check (case-insensitive)
+    const existingEmail = await User.findOne({ email: { $regex: new RegExp('^' + lowerEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }, tenantId })
     if (existingEmail) {
       throw new ApiError('An account with this email address already exists.', 409, 'EMAIL_ALREADY_EXISTS')
     }
@@ -250,9 +395,11 @@ class UserService {
       }
     }
 
-    // Role default max sessions rule
-    const { getMaxSessionsForRole } = require('../config/permissions')
-    const maxSessions = data.maxSessions || getMaxSessionsForRole(normalizedRole)
+    // Max sessions configuration
+    const defaultMax = normalizedRole === 'admin' ? 5 : (normalizedRole === 'student' ? 1 : 2)
+    const rawMax = data.maxActiveSessions !== undefined ? data.maxActiveSessions : data.maxSessions
+    const parsedMax = parseInt(rawMax, 10)
+    const maxActiveSessions = (!isNaN(parsedMax) && parsedMax >= 1 && parsedMax <= 10) ? parsedMax : defaultMax
 
     // Hash password
     const salt = await bcrypt.genSalt(10)
@@ -265,7 +412,8 @@ class UserService {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
       phone: normalizedPhone,
-      maxSessions,
+      maxActiveSessions,
+      maxSessions: maxActiveSessions,
       isActive: true,
       tenantId
     }
@@ -331,13 +479,14 @@ class UserService {
       }
     }
 
-    // Email validation & duplicate check
-    if (email && email.toLowerCase().trim() !== user.email) {
+    // Email validation & duplicate check (case-insensitive comparison, preserve original casing)
+    if (email && email.trim() !== user.email) {
       if (!this.validateEmail(email)) {
         throw new ApiError('Please enter a valid email address.', 400, 'INVALID_EMAIL')
       }
-      const cleanEmail = email.toLowerCase().trim()
-      const existingEmail = await User.findOne({ email: cleanEmail, _id: { $ne: id }, tenantId })
+      const cleanEmail = email.trim()
+      const lowerEmail = cleanEmail.toLowerCase()
+      const existingEmail = await User.findOne({ email: { $regex: new RegExp('^' + lowerEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') }, _id: { $ne: id }, tenantId })
       if (existingEmail) {
         throw new ApiError('An account with this email address already exists.', 409, 'EMAIL_ALREADY_EXISTS')
       }
@@ -364,7 +513,15 @@ class UserService {
 
     if (role && ['admin', 'teacher', 'student', 'parent', 'receptionist', 'accountant'].includes(role.toLowerCase().trim())) {
       user.role = role.toLowerCase().trim()
-      user.maxSessions = user.role === 'student' ? 1 : 2
+    }
+
+    const rawMax = data.maxActiveSessions !== undefined ? data.maxActiveSessions : data.maxSessions
+    if (rawMax !== undefined) {
+      const parsedMax = parseInt(rawMax, 10)
+      if (!isNaN(parsedMax) && parsedMax >= 1 && parsedMax <= 10) {
+        user.maxActiveSessions = parsedMax
+        user.maxSessions = parsedMax
+      }
     }
 
     // Profile linking checks
@@ -503,9 +660,9 @@ class UserService {
   }
 
   /**
-   * Revoke all active sessions for a user
+   * Revoke active sessions for a user (Optionally keep currentSessionIdToKeep)
    */
-  async revokeAllSessions(userId, tenantId) {
+  async revokeAllSessions(userId, currentSessionIdToKeep, tenantId) {
     if (!mongoose.Types.ObjectId.isValid(userId)) {
       throw new ApiError('Invalid user ID format.', 400, 'INVALID_ID')
     }
@@ -513,7 +670,11 @@ class UserService {
     const user = await User.findOne({ _id: userId, tenantId })
     if (!user) throw new ApiError('User account not found.', 404, 'USER_NOT_FOUND')
 
-    user.sessions = []
+    if (currentSessionIdToKeep) {
+      user.sessions = (user.sessions || []).filter(s => s.sessionId === currentSessionIdToKeep)
+    } else {
+      user.sessions = []
+    }
     await user.save()
     return this.getUserById(userId, tenantId)
   }

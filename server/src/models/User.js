@@ -67,11 +67,22 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
+  maxActiveSessions: {
+    type: Number,
+    min: 1,
+    max: 10,
+    default: function() {
+      if (this.role === 'admin') return 5
+      if (this.role === 'teacher') return 2
+      if (this.role === 'student') return 1
+      if (this.role === 'parent') return 2
+      return 2
+    }
+  },
   maxSessions: {
     type: Number,
     default: function() {
-      const { getMaxSessionsForRole } = require('../config/permissions')
-      return getMaxSessionsForRole(this.role)
+      return this.maxActiveSessions || 2
     }
   },
   sessions: [{

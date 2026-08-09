@@ -3,11 +3,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
 import { useAuth } from '@/contexts/AuthContext'
-import { Input } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, Building2, RefreshCw } from 'lucide-react'
 
 const loginSchema = z.object({
   slug: z.string().min(1, { message: "Institution slug is required" }),
@@ -36,113 +34,142 @@ export default function Login() {
   const onSubmit = async (data) => {
     try {
       setErrorMsg(null)
-      await login(data.email, data.password, data.slug)
-      navigate('/dashboard')
+      const res = await login(data.email, data.password, data.slug)
+      if (res?.replacedSession) {
+        sessionStorage.setItem('ck_toast_msg', 'Previous device was signed out automatically.')
+      }
+      navigate('/dashboard', { state: { replacedSession: res?.replacedSession } })
     } catch (err) {
       setErrorMsg(err.message || 'Login failed. Please double-check credentials.')
     }
   }
 
   return (
-    <motion.div 
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="w-full space-y-4"
-    >
+    <div className="w-full space-y-5 select-none">
+      {/* Session Expired Banner */}
       {isSessionExpired && (
-        <div className="p-3 text-xs font-semibold text-[var(--warning-text)] bg-[var(--warning-bg)] border border-amber-200 rounded-premium-md text-center">
+        <div className="p-3.5 text-xs font-bold text-amber-200 bg-amber-950/80 border border-amber-800/80 rounded-2xl text-center">
           Your active session expired. Please sign in again.
         </div>
       )}
 
+      {/* Error Message Banner */}
       {errorMsg && (
-        <div className="p-3 text-xs font-semibold text-[var(--danger-text)] bg-[var(--danger-bg)] border border-red-200 rounded-premium-md text-left">
+        <div className="p-3.5 text-xs font-bold text-red-200 bg-red-950/80 border border-red-800/80 rounded-2xl text-left">
           {errorMsg}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Institution Slug */}
-        <div className="relative">
-          <Input
-            label="Institution Slug"
-            type="text"
-            placeholder="e.g. ck-classes-main"
-            error={errors.slug?.message}
-            className="pl-3"
-            {...register('slug')}
-          />
+        <div>
+          <label className="text-[10px] font-black text-[#7F94AA] tracking-widest uppercase mb-1.5 block">
+            Institution Slug
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="e.g. ck-classes-main"
+              {...register('slug')}
+              className="h-[54px] w-full pl-11 pr-4 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
+            />
+            <Building2 className="absolute left-4 top-[18px] h-4 w-4 text-[#7F94AA]" />
+          </div>
+          {errors.slug && (
+            <span className="text-[11px] text-red-400 font-bold mt-1 block">{errors.slug.message}</span>
+          )}
         </div>
 
         {/* Email or Username input with icon wrapper */}
-        <div className="relative">
-          <Input
-            label="Email or Username"
-            type="text"
-            placeholder="keerthi@ckclasses.com or keerthi"
-            error={errors.email?.message}
-            className="pl-9"
-            {...register('email')}
-          />
-          <Mail className="absolute left-3 top-[34px] h-4 w-4 text-[var(--text-tertiary)]" />
+        <div>
+          <label className="text-[10px] font-black text-[#7F94AA] tracking-widest uppercase mb-1.5 block">
+            Email or Username
+          </label>
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="keerthi@ckclasses.com or keerthi"
+              {...register('email')}
+              className="h-[54px] w-full pl-11 pr-4 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
+            />
+            <Mail className="absolute left-4 top-[18px] h-4 w-4 text-[#7F94AA]" />
+          </div>
+          {errors.email && (
+            <span className="text-[11px] text-red-400 font-bold mt-1 block">{errors.email.message}</span>
+          )}
         </div>
 
         {/* Password input with icon wrapper & visibility toggle */}
-        <div className="relative">
-          <Input
-            label="Password"
-            type={showPassword ? 'text' : 'password'}
-            placeholder="••••••••"
-            error={errors.password?.message}
-            className="pl-9 pr-10"
-            {...register('password')}
-          />
-          <Lock className="absolute left-3 top-[34px] h-4 w-4 text-[var(--text-tertiary)]" />
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-[32px] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors focus:outline-none"
-            tabIndex="-1"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </button>
+        <div>
+          <label className="text-[10px] font-black text-[#7F94AA] tracking-widest uppercase mb-1.5 block">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              placeholder="••••••••"
+              {...register('password')}
+              className="h-[54px] w-full pl-11 pr-11 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
+            />
+            <Lock className="absolute left-4 top-[18px] h-4 w-4 text-[#7F94AA]" />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-4 top-[18px] text-[#7F94AA] hover:text-[#F8FAFC] transition-colors focus:outline-none"
+              tabIndex="-1"
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+          {errors.password && (
+            <span className="text-[11px] text-red-400 font-bold mt-1 block">{errors.password.message}</span>
+          )}
         </div>
 
         {/* Remember Me and Forgot Password Group */}
         <div className="flex items-center justify-between text-xs pt-1 select-none">
-          <label className="flex items-center gap-2 cursor-pointer font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+          <label className="flex items-center gap-2 cursor-pointer font-bold text-[#B6C5D6] hover:text-[#F8FAFC] transition-colors">
             <input
               type="checkbox"
-              className="h-4.5 w-4.5 rounded border-[var(--border-strong)] text-brand-blue-500 focus:ring-brand-blue-100 cursor-pointer shadow-premium-1"
+              className="h-4.5 w-4.5 rounded border-[#284A68] bg-[#0A2238] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
               {...register('rememberMe')}
             />
             Remember me
           </label>
           <Link 
             to="/auth/forgot-password" 
-            className="font-semibold text-brand-blue-500 hover:text-brand-blue-600 transition-colors"
+            className="font-extrabold text-[#F4B400] hover:underline transition-colors text-xs"
           >
             Forgot password?
           </Link>
         </div>
 
-        <Button 
+        {/* Golden Yellow Submit Button */}
+        <motion.button 
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
           type="submit" 
-          variant="primary" 
-          className="w-full mt-2 h-11" 
-          isLoading={isSubmitting}
+          disabled={isSubmitting}
+          className="w-full mt-3 h-[56px] rounded-[14px] bg-[#F4B400] hover:bg-[#FFD54F] text-[#061826] font-black text-base shadow-lg shadow-[#F4B400]/20 flex items-center justify-center transition-all cursor-pointer disabled:opacity-50"
         >
-          Sign In
-        </Button>
+          {isSubmitting ? (
+            <div className="flex items-center gap-2">
+              <RefreshCw className="h-4 w-4 animate-spin text-[#061826]" />
+              <span>Signing in...</span>
+            </div>
+          ) : (
+            <span>Sign In</span>
+          )}
+        </motion.button>
 
-        <div className="pt-3 border-t border-[var(--border-light)] text-center text-xs font-semibold text-[#B6C5D6]">
+        {/* Footer Activation Link */}
+        <div className="pt-4 border-t border-[#284A68] text-center text-xs font-bold text-[#B6C5D6]">
           Received an activation code?{' '}
-          <Link to="/auth/activate" className="font-bold text-brand-blue-500 hover:text-brand-blue-600 transition-colors">
+          <Link to="/auth/activate" className="font-extrabold text-[#F4B400] hover:underline transition-colors">
             Activate your account
           </Link>
         </div>
       </form>
-    </motion.div>
+    </div>
   )
 }

@@ -1,5 +1,6 @@
 const StudentService = require('../services/StudentService')
 const User = require('../models/User')
+const { notifyStudentCreated, notifyStudentUpdated, notifyStudentDeleted } = require('../utils/socketEmitter')
 
 class StudentController {
   /**
@@ -10,6 +11,7 @@ class StudentController {
     try {
       const performedByStr = req.user ? `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() || req.user.email : 'Admin'
       const student = await StudentService.createStudent({ ...req.body, performedBy: performedByStr, tenantId: req.tenantId })
+      notifyStudentCreated({ id: student._id })
       res.status(201).json({
         success: true,
         message: 'Student profile created successfully',
@@ -62,6 +64,7 @@ class StudentController {
     try {
       const performedByStr = req.user ? `${req.user.firstName || ''} ${req.user.lastName || ''}`.trim() || req.user.email : 'Admin'
       const student = await StudentService.updateStudent(req.params.id, { ...req.body, performedBy: performedByStr }, req.tenantId)
+      notifyStudentUpdated({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Student profile updated successfully',
@@ -79,6 +82,7 @@ class StudentController {
   async deleteStudent(req, res, next) {
     try {
       const student = await StudentService.deleteStudent(req.params.id, req.tenantId)
+      notifyStudentDeleted({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Student deleted successfully',
@@ -107,6 +111,7 @@ class StudentController {
           console.warn(`Failed to delete student with ID ${id} in bulk operation:`, e)
         }
       }
+      notifyStudentDeleted({ ids })
       res.status(200).json({
         success: true,
         message: `Successfully deleted ${deletedStudents.length} students`,

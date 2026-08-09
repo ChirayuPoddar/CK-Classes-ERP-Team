@@ -12,6 +12,7 @@ router.get('/stats', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next)
 router.get('/unlinked-profiles', requirePermission(PERMISSIONS.USERS_CREATE), (req, res, next) => userController.getUnlinkedProfiles(req, res, next))
 router.get('/:id', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next) => userController.getUserById(req, res, next))
 
+router.post('/link-profile', requirePermission(PERMISSIONS.USERS_CREATE), (req, res, next) => userController.linkProfile(req, res, next))
 router.post('/', requirePermission(PERMISSIONS.USERS_CREATE), validateCreateUser, (req, res, next) => userController.createUser(req, res, next))
 router.patch('/:id', requirePermission(PERMISSIONS.USERS_UPDATE), validateUpdateUser, (req, res, next) => userController.updateUser(req, res, next))
 router.patch('/:id/block', requirePermission(PERMISSIONS.USERS_BLOCK), (req, res, next) => userController.blockUser(req, res, next))

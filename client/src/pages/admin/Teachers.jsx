@@ -1275,7 +1275,7 @@ export default function Teachers() {
             <>
               <button
                 onClick={() => setIsBulkStatusModalOpen(true)}
-                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
               >
                 <span>Change Status</span>
               </button>
@@ -1291,7 +1291,7 @@ export default function Teachers() {
           <button
             onClick={handleOpenCreate}
             id="add-teacher-btn"
-            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
+            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
           >
             <Plus className="h-4 w-4" />
             <span>Add Teacher</span>
@@ -2264,7 +2264,7 @@ export default function Teachers() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
+                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                 >
                   {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>{submitting ? (currentTeacher ? 'Saving...' : 'Creating...') : (currentTeacher ? 'Save Changes' : 'Register Teacher')}</span>
@@ -2544,7 +2544,7 @@ export default function Teachers() {
                         <button
                           type="submit"
                           disabled={uploadingDoc}
-                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-[#061826] rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
                         >
                           {uploadingDoc ? 'Uploading...' : 'Upload'}
                         </button>
@@ -2795,7 +2795,7 @@ export default function Teachers() {
                 <button
                   onClick={handleBulkStatusUpdate}
                   disabled={bulkStatusUpdating}
-                  className="flex-1 h-9.5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-bold text-white cursor-pointer shadow-sm text-center disabled:opacity-50"
+                  className="flex-1 h-9.5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-bold text-[#061826] cursor-pointer shadow-sm text-center disabled:opacity-50"
                 >
                   {bulkStatusUpdating ? 'Updating...' : 'Update Status'}
                 </button>

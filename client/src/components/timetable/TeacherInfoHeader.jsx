@@ -112,7 +112,7 @@ export default function TeacherInfoHeader({
                   className={cn(
                     "h-8 px-3 rounded-full text-xs font-extrabold flex items-center gap-2 cursor-pointer transition-all border",
                     isActive
-                      ? "bg-brand-blue-600 border-brand-blue-600 text-white shadow-xs"
+                      ? "bg-brand-blue-600 border-brand-blue-600 text-[#061826] shadow-xs"
                       : "bg-[#0A2238] hover:bg-[#163554] border-[#284A68] text-[#F8FAFC]"
                   )}
                 >

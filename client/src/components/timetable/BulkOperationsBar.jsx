@@ -20,7 +20,7 @@ export default function BulkOperationsBar({
         exit={{ y: 50, opacity: 0 }}
         className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-slate-900 text-white rounded-full px-6 py-3 shadow-2xl border border-slate-700 flex items-center gap-4 select-none"
       >
-        <span className="text-xs font-black bg-brand-blue-600 px-2.5 py-1 rounded-full text-white">
+        <span className="text-xs font-black bg-brand-blue-600 px-2.5 py-1 rounded-full text-[#061826]">
           {selectedCount} Selected
         </span>
 

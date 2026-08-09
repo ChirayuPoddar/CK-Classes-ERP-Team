@@ -126,12 +126,14 @@ router.post('/login', async (req, res, next) => {
       })
     }
 
-    const cleanInput = email.toLowerCase().trim()
+    const cleanInput = email.trim()
+    const escapedInput = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const emailRegex = new RegExp('^' + escapedInput + '$', 'i')
     const user = await User.findOne({
       tenantId: tenant._id,
       $or: [
-        { email: cleanInput },
-        { email: `${cleanInput}@example.com` }
+        { email: emailRegex },
+        { email: `${cleanInput.toLowerCase()}@example.com` }
       ]
     })
     if (!user) {
@@ -177,16 +179,23 @@ router.post('/login', async (req, res, next) => {
       }
     }
 
-    // Session Tracking & Oldest Session Replacement
+    // Session Tracking & Automatic Session Replacement (FIFO Eviction)
     const now = new Date()
     user.sessions = (user.sessions || []).filter(s => new Date(s.expiresAt) > now)
-    user.sessions.sort((a, b) => new Date(a.createdAt || a.lastActiveAt) - new Date(b.createdAt || b.lastActiveAt))
 
-    const { getMaxSessionsForRole } = require('../config/permissions')
-    const maxSessions = user.maxSessions || getMaxSessionsForRole(user.role)
+    const maxActiveSessions = user.maxActiveSessions || user.maxSessions || (user.role === 'admin' ? 5 : (user.role === 'student' ? 1 : 2))
 
-    while (user.sessions.length >= maxSessions) {
-      user.sessions.shift()
+    let replacedSession = false
+
+    if (user.sessions.length >= maxActiveSessions) {
+      // Sort active sessions by oldest lastActiveAt or createdAt
+      user.sessions.sort((a, b) => new Date(a.lastActiveAt || a.lastActivity || a.createdAt) - new Date(b.lastActiveAt || b.lastActivity || b.createdAt))
+
+      // Evict oldest session(s) until below max limit
+      while (user.sessions.length >= maxActiveSessions) {
+        user.sessions.shift()
+      }
+      replacedSession = true
     }
 
     const sessionId = crypto.randomUUID()
@@ -209,21 +218,29 @@ router.post('/login', async (req, res, next) => {
       refreshTokenHash,
       device,
       browser,
+      userAgent: ua,
       ip: req.ip || req.headers['x-forwarded-for'] || '',
       createdAt: now,
       lastActiveAt: now,
+      lastActivity: now,
       expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
     }
 
     user.sessions.push(newSession)
     user.lastLogin = now
-    await User.updateOne({ _id: user._id }, { $set: { sessions: user.sessions, lastLogin: now } })
-
+    await user.save()
+    const { notifySessionCreated, notifySessionReplaced } = require('../utils/socketEmitter')
+    if (replacedSession) {
+      notifySessionReplaced({ userId: user._id.toString(), sessionId })
+    } else {
+      notifySessionCreated({ userId: user._id.toString(), sessionId })
+    }
 
     setCookies(res, accessToken, refreshToken)
 
     res.status(200).json({
       success: true,
+      replacedSession,
       accessToken,
       refreshToken,
       user: {
@@ -362,7 +379,9 @@ router.post('/logout', async (req, res, next) => {
         const user = await User.findById(decoded.id)
         if (user && decoded.sessionId) {
           user.sessions = (user.sessions || []).filter(s => s.sessionId !== decoded.sessionId)
-          await User.updateOne({ _id: user._id }, { $set: { sessions: user.sessions } })
+          await user.save()
+          const { notifySessionEnded } = require('../utils/socketEmitter')
+          notifySessionEnded({ userId: user._id.toString(), sessionId: decoded.sessionId })
         }
       } catch {
         // Suppress decode error
@@ -424,14 +443,16 @@ router.post('/forgot-password', async (req, res, next) => {
       })
     }
 
-    const cleanEmail = email.toLowerCase().trim()
+    const cleanEmail = email.trim()
+    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const emailRegex = new RegExp('^' + escapedEmail + '$', 'i')
     const genericSuccessResponse = {
       success: true,
       message: 'If an account exists for this email, a verification code has been sent.'
     }
 
-    // Check if an active account exists
-    const user = await User.findOne({ email: cleanEmail, isActive: true })
+    // Check if an active account exists (case-insensitive)
+    const user = await User.findOne({ email: emailRegex, isActive: true })
 
     if (user) {
       // Request OTP via Centralized OTP Infrastructure
@@ -463,17 +484,19 @@ router.post('/verify-reset-otp', async (req, res, next) => {
       })
     }
 
-    const cleanEmail = email.toLowerCase().trim()
+    const cleanEmail = email.trim()
+    const escapedEmail = cleanEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const emailRegex = new RegExp('^' + escapedEmail + '$', 'i')
 
     // 1. Verify OTP with central service
     await otpService.verifyOtp({
-      identifier: cleanEmail,
+      identifier: cleanEmail.toLowerCase(),
       purpose: 'password_reset',
       otp
     })
 
-    // 2. Find user account
-    const user = await User.findOne({ email: cleanEmail, isActive: true })
+    // 2. Find user account (case-insensitive)
+    const user = await User.findOne({ email: emailRegex, isActive: true })
     if (!user) {
       throw new ApiError('User account not found or is blocked.', 404, 'USER_NOT_FOUND')
     }

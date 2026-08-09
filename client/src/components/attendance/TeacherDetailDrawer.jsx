@@ -77,7 +77,7 @@ export default function TeacherDetailDrawer({
         <div className="p-4 border-b border-[#284A68] bg-[#0A2238]/70 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-brand-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="h-10 w-10 rounded-full bg-brand-blue-600 text-[#061826] font-black text-sm flex items-center justify-center shrink-0 shadow-2xs">
                 {teacher.firstName ? teacher.firstName[0].toUpperCase() : 'T'}
               </div>
               <div>
@@ -193,7 +193,7 @@ export default function TeacherDetailDrawer({
             <button
               type="button"
               onClick={() => onSendReminder(teacher)}
-              className="h-9 px-4 bg-brand-blue-600 hover:bg-brand-blue-700 text-white text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              className="h-9 px-4 bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] text-xs font-black rounded-xl shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Send className="h-3.5 w-3.5" />
               <span>Send Attendance Reminder</span>

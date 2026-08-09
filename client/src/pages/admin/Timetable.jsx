@@ -1025,7 +1025,7 @@ export default function Timetable() {
 
           <button
             onClick={() => setIsAutoGeneratorOpen(true)}
-            className="h-8 px-3.5 bg-brand-blue-600 hover:bg-brand-blue-700 text-white rounded-full text-xs font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            className="h-8 px-3.5 bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] rounded-full text-xs font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
           >
             <Cpu className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Generate</span>
@@ -1162,7 +1162,7 @@ export default function Timetable() {
       <div className="hidden print:print-class-view flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-[#061826] text-xs font-black">
               CK
             </div>
             <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
@@ -1180,7 +1180,7 @@ export default function Timetable() {
       <div className="hidden print:print-teacher-view flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-[#061826] text-xs font-black">
               CK
             </div>
             <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
@@ -1422,7 +1422,7 @@ export default function Timetable() {
                   type="submit"
                   onClick={handleSaveSlot}
                   disabled={submitting || !!conflictError}
-                  className="h-10 px-6 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all active:scale-95"
+                  className="h-10 px-6 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50 transition-all active:scale-95"
                 >
                   {submitting && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
                   <span>Save Slot</span>
@@ -1558,7 +1558,7 @@ export default function Timetable() {
                   <button
                     type="button"
                     onClick={handleTriggerEdit}
-                    className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-95"
+                    className="h-10 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-95"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                     <span>Edit Slot</span>
@@ -1652,7 +1652,7 @@ export default function Timetable() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-white rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-50"
+                    className="h-9.5 px-5 bg-brand-blue-500 hover:bg-brand-blue-600 text-xs font-extrabold text-[#061826] rounded-full cursor-pointer shadow-md flex items-center justify-center gap-1.5 transition-all active:scale-95 disabled:opacity-50"
                   >
                     {submitting && <RefreshCw className="h-3.5 w-3.5 animate-spin" />}
                     <span>Add Period</span>

@@ -79,7 +79,7 @@ export default function UnscheduledPool({
         <button
           onClick={onAutoScheduleRemaining}
           disabled={totalRemaining === 0}
-          className="h-7.5 px-3 rounded-full bg-brand-blue-600 hover:bg-brand-blue-700 text-white text-[11px] font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-40"
+          className="h-7.5 px-3 rounded-full bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] text-[11px] font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer disabled:opacity-40"
           title="Automatically place remaining lectures into open slots"
         >
           <Sparkles className="h-3 w-3" />

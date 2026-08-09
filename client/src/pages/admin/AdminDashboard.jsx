@@ -50,6 +50,7 @@ import {
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
 import { useAuth } from '@/contexts/AuthContext'
+import api from '@/services/api'
 
 // Recharts imports for premium SaaS charts
 import {
@@ -692,25 +693,47 @@ export default function AdminDashboard() {
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const fetchKPIs = async () => {
+    const fetchKPIs = async (silent = false) => {
+      if (!silent) setIsLoading(true)
       try {
-        const token = localStorage.getItem('ck_access_token')
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/dashboard/kpis`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        })
-        const data = await response.json()
-        if (data.success) {
+        const data = await api.get('/dashboard/kpis')
+        if (data && data.success) {
           setDashboardData(data.data)
         }
       } catch (err) {
         console.error('Error fetching KPIs:', err)
       } finally {
-        setIsLoading(false)
+        if (!silent) setIsLoading(false)
       }
     }
     fetchKPIs()
+
+    const handleSocketUpdate = () => {
+      fetchKPIs(true)
+    }
+
+    window.addEventListener('socket:dashboard', handleSocketUpdate)
+    window.addEventListener('socket:users', handleSocketUpdate)
+    window.addEventListener('socket:sessions', handleSocketUpdate)
+    window.addEventListener('socket:students', handleSocketUpdate)
+    window.addEventListener('socket:teachers', handleSocketUpdate)
+    window.addEventListener('socket:subjects', handleSocketUpdate)
+    window.addEventListener('socket:fees', handleSocketUpdate)
+
+    const intervalId = setInterval(() => {
+      fetchKPIs(true)
+    }, 25000)
+
+    return () => {
+      window.removeEventListener('socket:dashboard', handleSocketUpdate)
+      window.removeEventListener('socket:users', handleSocketUpdate)
+      window.removeEventListener('socket:sessions', handleSocketUpdate)
+      window.removeEventListener('socket:students', handleSocketUpdate)
+      window.removeEventListener('socket:teachers', handleSocketUpdate)
+      window.removeEventListener('socket:subjects', handleSocketUpdate)
+      window.removeEventListener('socket:fees', handleSocketUpdate)
+      clearInterval(intervalId)
+    }
   }, [])
 
   // Calculate dynamic greeting based on time of day
@@ -1492,7 +1515,7 @@ export default function AdminDashboard() {
                           "h-8.5 rounded-premium-md flex flex-col items-center justify-center relative text-xs font-bold focus:outline-none transition-all duration-200 cursor-pointer",
                           !d.currentMonth && "text-[var(--text-tertiary)] opacity-30 cursor-default",
                           d.currentMonth && !isSelected && "hover:bg-[#0A2238] text-[var(--text-primary)]",
-                          isSelected && "bg-brand-blue-500 text-white shadow-premium-2 scale-105"
+                          isSelected && "bg-brand-blue-500 text-[#061826] shadow-premium-2 scale-105"
                         )}
                       >
                         <span>{d.day}</span>

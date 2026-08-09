@@ -2,34 +2,46 @@ import React from 'react'
 import { Outlet } from 'react-router-dom'
 import { GraduationCap } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
+import { motion } from 'framer-motion'
 
 export const AuthLayout = () => {
   const { user } = useAuth()
   
   return (
-    <div className="relative min-h-screen w-screen flex items-center justify-center bg-[var(--bg-secondary)] overflow-hidden">
-      {/* Decorative gradient blur rings */}
-      <div className="absolute top-[-10%] left-[-10%] h-[50%] w-[50%] rounded-full bg-brand-blue-50/50 filter blur-[100px]" />
-      <div className="absolute bottom-[-10%] right-[-10%] h-[50%] w-[50%] rounded-full bg-brand-orange-50/30 filter blur-[120px]" />
+    <div className="relative min-h-screen w-screen flex items-center justify-center bg-[#071826] overflow-hidden select-none">
+      {/* Top Left: Navy + Blue Glow */}
+      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-blue-600/10 filter blur-[120px] pointer-events-none" />
       
-      {/* Modern line matrix pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:24px_24px] z-0" />
+      {/* Bottom Right: Golden Glow */}
+      <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-[#F4B400]/10 filter blur-[120px] pointer-events-none" />
+      
+      {/* Subtle Line Matrix Grid Pattern */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
 
-      {/* Main card box container */}
-      <div className="relative z-10 w-full max-w-[420px] mx-4 px-8 py-10 bg-white/95 border border-[var(--border-light)] rounded-premium-xl shadow-premium-3 flex flex-col items-center backdrop-blur-sm">
+      {/* Main Glassmorphic Card Container */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-10 w-full max-w-[460px] mx-4 p-10 bg-[#0F2A44]/80 backdrop-blur-xl border border-[#284A68] rounded-[28px] shadow-[0_20px_50px_rgba(0,0,0,0.5)] flex flex-col items-center text-left"
+      >
         {/* Brand Logo Header */}
-        <div className="h-11 w-11 rounded-premium-md bg-brand-blue-500 text-white flex items-center justify-center shadow-premium-2 mb-4 hover:rotate-6 transition-transform duration-300">
-          <GraduationCap className="h-6 w-6" />
+        <div className="h-14 w-14 rounded-2xl bg-[#F4B400] text-[#061826] flex items-center justify-center shadow-lg shadow-[#F4B400]/20 mb-4 transition-transform hover:scale-105 duration-300">
+          <GraduationCap className="h-8 w-8 text-[#061826]" />
         </div>
         
-        <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">{user?.tenantName || 'Institutional ERP'}</h2>
-        <p className="text-xs text-[var(--text-tertiary)] font-semibold mt-1 mb-8 uppercase tracking-wider">Management Portal</p>
+        <h2 className="text-2xl font-black tracking-tight text-[#F8FAFC] text-center">
+          {user?.tenantName || 'C.K. Classes ERP'}
+        </h2>
+        <p className="text-[10px] font-black text-[#7F94AA] uppercase tracking-widest mt-1 mb-8 text-center">
+          Institution Management Portal
+        </p>
 
-        {/* Dynamic portal contents */}
+        {/* Dynamic Portal Contents (Login / Forgot / Reset / Activate) */}
         <div className="w-full">
           <Outlet />
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

@@ -1,32 +1,25 @@
 import React from 'react'
-import { ChevronLeft, ChevronRight, Filter, MoreVertical } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Filter, MoreVertical, ArrowUpDown } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
-export const TableHeadSort = ({ title, sortField, currentSortField, sortOrder, onClick }) => {
+export const TableHeadSort = ({ title, sortField, currentSortField, sortOrder, sortDirection, onClick }) => {
   const isActive = currentSortField === sortField
-  const isAsc = isActive && sortOrder === 'asc'
-  const isDesc = isActive && sortOrder === 'desc'
+  const effectiveDirection = sortOrder || sortDirection || 'desc'
 
   return (
     <span 
-      onClick={onClick} 
-      className="cursor-pointer hover:text-slate-800 transition-colors select-none inline-flex items-center gap-1.5 py-4"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick && onClick()
+      }} 
+      className="cursor-pointer hover:text-[#F4B400] transition-colors select-none inline-flex items-center gap-1.5 py-3 text-[#7F94AA]"
     >
-      <span>{title}</span>
-      <span className="w-4 h-4 relative inline-flex items-center justify-center shrink-0 select-none">
-        <span className={cn(
-          "absolute inset-0 flex items-center justify-center text-slate-400 font-extrabold font-mono text-[12px] transition-opacity duration-150",
-          isAsc ? "opacity-100" : "opacity-0"
-        )}>
-          ↑
-        </span>
-        <span className={cn(
-          "absolute inset-0 flex items-center justify-center text-slate-400 font-extrabold font-mono text-[12px] transition-opacity duration-150",
-          isDesc ? "opacity-100" : "opacity-0"
-        )}>
-          ↓
-        </span>
-      </span>
+      <span className="text-[10px] font-black uppercase tracking-wider">{title}</span>
+      <ArrowUpDown className={cn(
+        "h-3.5 w-3.5 transition-transform duration-200 shrink-0",
+        isActive ? "text-[#F4B400]" : "text-[#7F94AA] hover:text-[#B6C5D6]",
+        isActive && effectiveDirection === 'desc' && "rotate-180"
+      )} />
     </span>
   )
 }
@@ -42,16 +35,16 @@ export const TableHeaderFilter = ({
   options = [] 
 }) => {
   return (
-    <div className="inline-flex items-center gap-1.5 justify-start relative">
+    <div className="inline-flex items-center gap-1 justify-start relative">
       {title}
       <button
         onClick={(e) => { e.stopPropagation(); onToggle(); }}
         className={cn(
-          "p-1 rounded-full hover:bg-[#163554] text-[#B6C5D6] hover:text-[#F4B400] transition-colors cursor-pointer shrink-0",
-          activeFilter && "text-[#061826] bg-[#F4B400]"
+          "p-0.5 transition-colors cursor-pointer shrink-0 bg-transparent border-0 outline-none text-slate-400 hover:text-white"
         )}
+        title="Filter column"
       >
-        <Filter className="h-3 w-3" />
+        <Filter className="h-3.5 w-3.5 text-slate-400 hover:text-white transition-colors" />
       </button>
 
       {isOpen && (

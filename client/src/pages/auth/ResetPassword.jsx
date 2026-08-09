@@ -57,7 +57,7 @@ export default function ResetPassword() {
 
         <Link 
           to="/auth/login" 
-          className="inline-flex items-center justify-center gap-2 w-full h-10 px-4 rounded-premium-md bg-brand-blue-500 text-white hover:bg-brand-blue-600 transition-colors font-semibold text-xs"
+          className="inline-flex items-center justify-center gap-2 w-full h-10 px-4 rounded-premium-md bg-brand-blue-500 text-[#061826] hover:bg-brand-blue-600 transition-colors font-semibold text-xs"
         >
           Proceed to Sign In
           <ArrowRight className="h-3.5 w-3.5" />

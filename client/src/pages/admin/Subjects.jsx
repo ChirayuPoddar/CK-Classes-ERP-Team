@@ -204,6 +204,18 @@ export default function Subjects() {
     fetchSubjects()
   }, [page, classFilter, teacherFilter, statusFilter, typeFilter, sortField, sortOrder, search])
 
+  useEffect(() => {
+    const handleSocketUpdate = () => {
+      fetchSubjects()
+    }
+    window.addEventListener('socket:subjects', handleSocketUpdate)
+    window.addEventListener('socket:dashboard', handleSocketUpdate)
+    return () => {
+      window.removeEventListener('socket:subjects', handleSocketUpdate)
+      window.removeEventListener('socket:dashboard', handleSocketUpdate)
+    }
+  }, [page, classFilter, teacherFilter, statusFilter, typeFilter, sortField, sortOrder, search])
+
   // Trigger search on submit form
   const handleSearchSubmit = (e) => {
     e.preventDefault()
@@ -896,7 +908,7 @@ export default function Subjects() {
           <button
             onClick={handleOpenCreate}
             id="add-subject-btn"
-            className="h-10 px-5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+            className="h-10 px-5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
           >
             <Plus className="h-4 w-4" />
             <span>Add Subject</span>
@@ -1566,7 +1578,7 @@ export default function Subjects() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
+                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                 >
                   {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>{submitting ? (currentSubject ? 'Saving...' : 'Creating...') : (currentSubject ? 'Save Changes' : 'Register Subject')}</span>

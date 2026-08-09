@@ -196,7 +196,7 @@ export default function LiveSessionDashboard({
                         e.stopPropagation()
                         actionHandler()
                       }}
-                      className="w-full h-7 bg-[#0A2238] hover:bg-brand-blue-600 hover:text-white text-[#F8FAFC] text-[10.5px] font-black rounded-lg border border-[#284A68] flex items-center justify-center gap-1 transition-all cursor-pointer group-hover:bg-brand-blue-600 group-hover:text-white group-hover:border-brand-blue-600"
+                      className="w-full h-7 bg-[#0A2238] hover:bg-brand-blue-600 hover:text-[#061826] text-[#F8FAFC] text-[10.5px] font-black rounded-lg border border-[#284A68] flex items-center justify-center gap-1 transition-all cursor-pointer group-hover:bg-brand-blue-600 group-hover:text-[#061826] group-hover:border-brand-blue-600"
                     >
                       <span>{actionLabel}</span>
                       <ChevronRight className="h-3 w-3" />

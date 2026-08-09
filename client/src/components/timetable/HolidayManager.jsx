@@ -245,7 +245,7 @@ export default function HolidayManager({ isOpen, onClose, onRefresh }) {
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-white text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer"
+                  className="h-9 px-5 rounded-xl bg-brand-blue-600 text-[#061826] text-xs font-black hover:bg-brand-blue-700 transition-colors shadow-sm cursor-pointer"
                 >
                   Save Holiday
                 </button>

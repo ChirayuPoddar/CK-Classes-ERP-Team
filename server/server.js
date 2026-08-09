@@ -33,6 +33,8 @@ if (process.env.REDIS_URL) {
   attachRedisAdapter(io)
 }
 
+const { setIo } = require('./src/utils/socketEmitter')
+setIo(io)
 app.set('io', io)
 
 // Setup base socket connections

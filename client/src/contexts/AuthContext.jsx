@@ -9,6 +9,17 @@ export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true)
 
   const checkSession = async () => {
+    const token = typeof localStorage !== 'undefined' ? (localStorage.getItem('ck_access_token') || localStorage.getItem('ck_token')) : null
+    const refreshToken = typeof localStorage !== 'undefined' ? localStorage.getItem('ck_refresh_token') : null
+
+    // STEP 2: If no token exists, DO NOT call /auth/me
+    if (!token && !refreshToken) {
+      setUser(null)
+      setIsAuthenticated(false)
+      setIsLoading(false)
+      return
+    }
+
     try {
       setIsLoading(true)
       const data = await api.get('/auth/me')
@@ -20,6 +31,12 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(false)
       }
     } catch (error) {
+      // STEP 8: Treat 401 as unauthenticated user state, clear invalid token, do not throw
+      try {
+        localStorage.removeItem('ck_access_token')
+        localStorage.removeItem('ck_refresh_token')
+        localStorage.removeItem('ck_token')
+      } catch {}
       setUser(null)
       setIsAuthenticated(false)
     } finally {
@@ -43,7 +60,7 @@ export const AuthProvider = ({ children }) => {
           if (data.refreshToken) localStorage.setItem('ck_refresh_token', data.refreshToken)
           localStorage.removeItem('ck_token')
         } catch {}
-        return data.user
+        return { user: data.user, replacedSession: Boolean(data.replacedSession) }
       } else {
         throw new Error('Invalid authentication response')
       }

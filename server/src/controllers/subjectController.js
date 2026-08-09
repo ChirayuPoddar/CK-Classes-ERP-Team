@@ -1,4 +1,5 @@
 const SubjectService = require('../services/SubjectService')
+const { notifySubjectCreated, notifySubjectUpdated, notifySubjectDeleted } = require('../utils/socketEmitter')
 
 class SubjectController {
   /**
@@ -7,6 +8,7 @@ class SubjectController {
   async createSubject(req, res, next) {
     try {
       const subject = await SubjectService.createSubject({ ...req.body, tenantId: req.tenantId })
+      notifySubjectCreated({ id: subject._id })
       res.status(201).json({
         success: true,
         message: 'Subject created successfully',
@@ -53,6 +55,7 @@ class SubjectController {
   async updateSubject(req, res, next) {
     try {
       const subject = await SubjectService.updateSubject(req.params.id, req.body, req.tenantId)
+      notifySubjectUpdated({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Subject updated successfully',
@@ -69,6 +72,7 @@ class SubjectController {
   async deleteSubject(req, res, next) {
     try {
       await SubjectService.deleteSubject(req.params.id, req.tenantId)
+      notifySubjectDeleted({ id: req.params.id })
       res.status(200).json({
         success: true,
         message: 'Subject deleted successfully'
@@ -96,6 +100,7 @@ class SubjectController {
           console.warn(`Failed to delete subject with ID ${id} in bulk operation:`, e)
         }
       }
+      notifySubjectDeleted({ ids })
       res.status(200).json({
         success: true,
         message: `Successfully deleted ${deletedSubjects.length} subjects`,
