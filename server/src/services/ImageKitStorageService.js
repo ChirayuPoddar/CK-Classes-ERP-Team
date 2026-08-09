@@ -15,20 +15,29 @@ class ImageKitStorageService {
 
     // 1. Try ImageKit if initialized
     if (imagekit) {
-      const response = await imagekit.upload({
-        file: file.buffer,
-        fileName: filename,
-        folder: folder
-      })
+      try {
+        const response = await imagekit.upload({
+          file: file.buffer,
+          fileName: filename,
+          folder: folder
+        })
 
-      return {
-        fileId: response.fileId,
-        name: response.name,
-        url: response.url,
-        thumbnailUrl: response.thumbnailUrl || '',
-        filePath: response.filePath,
-        size: response.size || size,
-        mimeType: mime
+        return {
+          fileId: response.fileId,
+          name: response.name,
+          url: response.url,
+          thumbnailUrl: response.thumbnailUrl || '',
+          filePath: response.filePath,
+          size: response.size || size,
+          mimeType: mime
+        }
+      } catch (err) {
+        console.error('[Error] ImageKit upload exception:', err)
+        if (!process.env.CLOUDINARY_CLOUD_NAME) {
+          const uploadErr = new Error(`Cloud upload failed: ${err.message || 'ImageKit service error'}`)
+          uploadErr.statusCode = 400
+          throw uploadErr
+        }
       }
     }
 

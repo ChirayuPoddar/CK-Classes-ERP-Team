@@ -1,6 +1,7 @@
 const ResourceService = require('../services/ResourceService')
 const axios = require('axios')
 const archiver = require('archiver')
+const { notifyResourcesUpdated } = require('../utils/socketEmitter')
 
 class ResourceController {
   /**
@@ -9,14 +10,37 @@ class ResourceController {
   async createResource(req, res, next) {
     try {
       const resource = await ResourceService.createResource({ ...req.body, tenantId: req.tenantId }, req.file, req.user.id || req.user._id)
+      notifyResourcesUpdated({ action: 'create', resourceId: resource._id, tenantId: req.tenantId })
       return res.status(201).json({
         success: true,
         message: 'Resource created successfully',
         data: resource
       })
     } catch (error) {
-      console.error('[Error] Create resource failed:', error)
-      return res.status(error.statusCode || 500).json({
+      console.error('[Error] Create resource failed:', error.stack || error)
+
+      if (error.name === 'ValidationError') {
+        const errors = {}
+        for (const field in error.errors) {
+          errors[field] = error.errors[field].message
+        }
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors
+        })
+      }
+
+      if (error.name === 'CastError') {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ID format for field '${error.path}'`,
+          error: error.message
+        })
+      }
+
+      const statusCode = error.statusCode || error.status || (error.code === 'FILE_TOO_LARGE' ? 400 : 500)
+      return res.status(statusCode).json({
         success: false,
         message: error.message || 'Failed to create resource',
         error: error.message
@@ -75,14 +99,37 @@ class ResourceController {
   async updateResource(req, res, next) {
     try {
       const resource = await ResourceService.updateResource(req.params.id, req.body, req.file, req.user.id || req.user._id, req.tenantId)
+      notifyResourcesUpdated({ action: 'update', resourceId: resource._id, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         message: 'Resource updated successfully',
         data: resource
       })
     } catch (error) {
-      console.error('[Error] Update resource failed:', error)
-      return res.status(error.statusCode || 500).json({
+      console.error('[Error] Update resource failed:', error.stack || error)
+
+      if (error.name === 'ValidationError') {
+        const errors = {}
+        for (const field in error.errors) {
+          errors[field] = error.errors[field].message
+        }
+        return res.status(400).json({
+          success: false,
+          message: 'Validation failed',
+          errors
+        })
+      }
+
+      if (error.name === 'CastError') {
+        return res.status(400).json({
+          success: false,
+          message: `Invalid ID format for field '${error.path}'`,
+          error: error.message
+        })
+      }
+
+      const statusCode = error.statusCode || error.status || (error.code === 'FILE_TOO_LARGE' ? 400 : 500)
+      return res.status(statusCode).json({
         success: false,
         message: error.message || 'Failed to update resource',
         error: error.message
@@ -96,6 +143,7 @@ class ResourceController {
   async toggleStar(req, res, next) {
     try {
       const isStarred = await ResourceService.toggleStar(req.params.id, req.tenantId)
+      notifyResourcesUpdated({ action: 'toggleStar', resourceId: req.params.id, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         message: isStarred ? 'Resource marked as starred' : 'Resource removed from starred',
@@ -112,6 +160,7 @@ class ResourceController {
   async duplicateResource(req, res, next) {
     try {
       const resource = await ResourceService.duplicateResource(req.params.id, req.user.id || req.user._id, req.tenantId)
+      notifyResourcesUpdated({ action: 'duplicate', resourceId: resource._id, tenantId: req.tenantId })
       return res.status(201).json({
         success: true,
         message: 'Resource duplicated successfully',
@@ -132,6 +181,7 @@ class ResourceController {
         return res.status(400).json({ success: false, message: 'Invalid resource IDs list' })
       }
       await ResourceService.bulkDelete(ids, req.tenantId)
+      notifyResourcesUpdated({ action: 'bulkDelete', ids, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         message: 'Selected resources deleted successfully'
@@ -151,6 +201,7 @@ class ResourceController {
         return res.status(400).json({ success: false, message: 'Invalid resource IDs list' })
       }
       await ResourceService.bulkUpdate(ids, fields, req.tenantId)
+      notifyResourcesUpdated({ action: 'bulkUpdate', ids, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         message: 'Selected resources updated successfully'
@@ -208,6 +259,7 @@ class ResourceController {
   async deleteResource(req, res, next) {
     try {
       await ResourceService.deleteResource(req.params.id, req.tenantId)
+      notifyResourcesUpdated({ action: 'delete', resourceId: req.params.id, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         message: 'Resource deleted successfully'
@@ -223,6 +275,7 @@ class ResourceController {
   async incrementDownload(req, res, next) {
     try {
       const count = await ResourceService.incrementDownload(req.params.id, req.tenantId)
+      notifyResourcesUpdated({ action: 'incrementDownload', resourceId: req.params.id, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         data: { downloadCount: count }
@@ -238,6 +291,7 @@ class ResourceController {
   async incrementView(req, res, next) {
     try {
       const count = await ResourceService.incrementView(req.params.id, req.user, req.tenantId)
+      notifyResourcesUpdated({ action: 'incrementView', resourceId: req.params.id, tenantId: req.tenantId })
       return res.status(200).json({
         success: true,
         data: { viewCount: count }

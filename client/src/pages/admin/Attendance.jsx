@@ -5,14 +5,11 @@ import {
   Check, 
   RefreshCw, 
   Calendar,
-  FileText,
   Printer,
   Clock,
   X,
   Edit3,
   Trash2,
-  MapPin,
-  User,
   Lock,
   Unlock,
   Download,
@@ -23,7 +20,6 @@ import {
   MoreVertical,
   ChevronDown,
   ChevronUp,
-  Filter,
   SlidersHorizontal
 } from 'lucide-react'
 import api from '@/services/api'
@@ -266,7 +262,6 @@ export default function Attendance() {
   const [remarks, setRemarks] = useState({})
   const [editSessionId, setEditSessionId] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [modalStudentSearch, setModalStudentSearch] = useState('')
 
   const showToast = (type, message) => {
     setToast({ type, message })
@@ -605,40 +600,7 @@ export default function Attendance() {
     }
   }
 
-  // Bulk Actions
-  const handleMarkAllPresent = () => {
-    const nextMarked = { ...markedRecords }
-    students.forEach(st => {
-      nextMarked[st._id] = 'Present'
-    })
-    setMarkedRecords(nextMarked)
-  }
 
-  const handleMarkAllAbsent = () => {
-    const nextMarked = { ...markedRecords }
-    students.forEach(st => {
-      nextMarked[st._id] = 'Absent'
-    })
-    setMarkedRecords(nextMarked)
-  }
-
-  const handleClearAll = () => {
-    const nextMarked = {}
-    students.forEach(st => {
-      nextMarked[st._id] = ''
-    })
-    setMarkedRecords(nextMarked)
-  }
-
-  const handleMarkRemainingPresent = () => {
-    const nextMarked = { ...markedRecords }
-    students.forEach(st => {
-      if (!nextMarked[st._id]) {
-        nextMarked[st._id] = 'Present'
-      }
-    })
-    setMarkedRecords(nextMarked)
-  }
 
   // Export reports to Excel (CSV format)
   const handleExportExcel = () => {

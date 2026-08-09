@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { 
   Plus, 
@@ -9,10 +9,8 @@ import {
   Check, 
   RefreshCw, 
   BookOpen,
-  Info,
   FileText,
   Download,
-  Copy,
   Paperclip,
   Video as VideoIcon,
   Link as LinkIcon,
@@ -21,7 +19,11 @@ import {
   Database,
   Layers,
   Sparkles,
-  Archive
+  Eye,
+  MoreVertical,
+  X,
+  Clock,
+  Calendar
 } from 'lucide-react'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
@@ -30,8 +32,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
-import DashboardStatCard from '@/components/common/DashboardStatCard'
-import { TableHeadSort, TableHeaderFilter, TablePagination, TableRowActions } from '@/components/common/DataTable'
+import { TableHeadSort, TableHeaderFilter, TablePagination } from '@/components/common/DataTable'
 import AIQuizGeneratorModal from '@/components/common/AIQuizGeneratorModal'
 
 const classes = [
@@ -64,6 +65,8 @@ export default function Resources() {
   const isTeacher = user?.role === 'teacher'
   const isTeacherOrAdmin = isAdmin || isTeacher
 
+  const headerCheckboxRef = useRef(null)
+
   // Resources list states
   const [resources, setResources] = useState([])
   const [loading, setLoading] = useState(false)
@@ -84,8 +87,8 @@ export default function Resources() {
   const [subjectFilter, setSubjectFilter] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
 
-  const [sortField, setSortField] = useState('')
-  const [sortOrder, setSortOrder] = useState('')
+  const [sortField, setSortField] = useState('createdAt')
+  const [sortOrder, setSortOrder] = useState('desc')
 
   // Pagination states
   const [page, setPage] = useState(1)
@@ -94,18 +97,12 @@ export default function Resources() {
 
   // Header Dropdowns
   const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
+  const [openRowMenuId, setOpenRowMenuId] = useState(null)
 
-  const clearFilters = () => {
-    setSearch('')
-    setStatusFilter('')
-    setVisibilityFilter('')
-    setClassFilter('')
-    setSubjectFilter('')
-    setCategoryFilter('')
-    setSortField('')
-    setSortOrder('')
-    setPage(1)
-  }
+  // Multi-select state
+  const [selectedResources, setSelectedResources] = useState([])
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false)
+  const [bulkDeleting, setBulkDeleting] = useState(false)
 
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
@@ -140,15 +137,34 @@ export default function Resources() {
     setTimeout(() => setToast(null), 4000)
   }
 
-  // Extract YouTube ID helper (supports Shorts, Watch, Embed, and short links)
-  const extractYoutubeId = (url) => {
-    if (!url) return null
-    const regExp = /^.*(?:youtu\.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|&v=)([^#&?]*).*/
-    const match = url.match(regExp)
-    return (match && match[1].length === 11) ? match[1] : null
+  // Calculate file upload limits based on type
+  const getFileLimitForUpload = (file) => {
+    if (!file) return { maxBytes: 2 * 1024 * 1024 * 1024, label: '2 GB' }
+    const mime = file.type || ''
+    const name = file.name || ''
+    const isVideo = mime.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(name)
+    const isImage = mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(name)
+    const isPdfOrDoc = mime === 'application/pdf' || /\.(pdf|doc|docx|ppt|pptx|xls|xlsx)$/i.test(name)
+
+    if (isImage) return { maxBytes: 100 * 1024 * 1024, label: '100 MB' }
+    if (isPdfOrDoc) return { maxBytes: 500 * 1024 * 1024, label: '500 MB' }
+    if (isVideo) return { maxBytes: 2 * 1024 * 1024 * 1024, label: '2 GB' }
+    return { maxBytes: 2 * 1024 * 1024 * 1024, label: '2 GB' }
   }
 
-  // Load Class Specific Subjects
+  // Fetch Stats Overview
+  const fetchStats = useCallback(async () => {
+    try {
+      const res = await api.get('/resources/dashboard-stats')
+      if (res && res.success) {
+        setStats(res.data)
+      }
+    } catch (err) {
+      console.error('Failed to fetch resource stats:', err)
+    }
+  }, [])
+
+  // Load Subjects for Class
   const loadClassSubjects = async (className) => {
     if (!className) {
       setClassSubjects([])
@@ -156,124 +172,123 @@ export default function Resources() {
     }
     setClassSubjectsLoading(true)
     try {
-      const res = await api.get('/subjects', { 
-        params: { 
-          class: className, 
-          status: 'Active', 
-          page: 1, 
-          limit: 1000 
-        } 
+      const res = await api.get('/subjects', {
+        params: { class: className, limit: 1000, status: 'Active' }
       })
-      if (res && res.success) {
+      if (res && res.success && res.data) {
         setClassSubjects(res.data.subjects || [])
-      } else {
-        setClassSubjects([])
       }
-    } catch {
-      setClassSubjects([])
+    } catch (err) {
+      console.error('Failed to fetch class subjects:', err)
     } finally {
       setClassSubjectsLoading(false)
     }
   }
 
-  // Fetch Resources listing
+  // Fetch resources matching page/search/filters parameters
   const fetchResources = useCallback(async () => {
     setLoading(true)
     setError(null)
     try {
-      const params = {
-        page,
-        limit: 10,
-        search: search.trim() || undefined,
-        status: statusFilter || undefined,
-        visibility: visibilityFilter || undefined,
-        class: classFilter || undefined,
-        subject: subjectFilter || undefined,
-        category: categoryFilter || undefined,
-        sortField: sortField || undefined,
-        sortOrder: sortOrder || undefined
-      }
-      const res = await api.get('/resources', { params })
-      if (res && res.success && res.data) {
+      const res = await api.get('/resources', {
+        params: {
+          page,
+          limit: 10,
+          search,
+          class: classFilter,
+          subject: subjectFilter,
+          category: categoryFilter,
+          visibility: visibilityFilter,
+          status: statusFilter,
+          sortField,
+          sortOrder
+        }
+      })
+
+      if (res && res.success) {
         setResources(res.data.resources || [])
-        setTotalPages(res.data.totalPages || 1)
-        setTotal(res.data.total || 0)
+        setTotal(res.data.pagination?.total || 0)
+        setTotalPages(res.data.pagination?.pages || 1)
+      } else {
+        setError('Failed to fetch learning resources list')
       }
-    } catch {
-      setError('Failed to load resources.')
+    } catch (err) {
+      console.error('Fetch resources error:', err)
+      setError(err.message || 'Server error occurred')
     } finally {
       setLoading(false)
     }
-  }, [page, search, statusFilter, visibilityFilter, classFilter, subjectFilter, categoryFilter, sortField, sortOrder])
-
-  // Fetch KPI Stats
-  const fetchStats = useCallback(async () => {
-    try {
-      const res = await api.get('/resources/dashboard-stats')
-      if (res && res.success && res.data) {
-        setStats(res.data)
-      }
-    } catch {
-      // Catch silently
-    }
-  }, [])
-
-  useEffect(() => {
-    fetchResources()
-  }, [fetchResources])
+  }, [page, search, classFilter, subjectFilter, categoryFilter, visibilityFilter, statusFilter, sortField, sortOrder])
 
   useEffect(() => {
     fetchStats()
   }, [fetchStats])
 
-  // Share link auto-opening when query parameter `id` is present
   useEffect(() => {
-    if (queryId) {
-      const fetchQueryResource = async () => {
-        try {
-          const res = await api.get(`/resources/${queryId}`)
-          if (res && res.success && res.data) {
-            handleOpenView(res.data)
-          }
-        } catch {
-          // Catch silently
-        }
-      }
-      fetchQueryResource()
-    }
-  }, [queryId])
+    fetchResources()
+  }, [fetchResources])
 
-  // Filter dropdown state toggler
-  const toggleFilterDropdown = (type) => {
-    setActiveHeaderFilterDropdown(prev => prev === type ? null : type)
+  // Real-Time Socket Synchronization & Polling
+  useEffect(() => {
+    const handleSocketUpdate = () => {
+      fetchResources()
+      fetchStats()
+    }
+
+    window.addEventListener('socket:resources', handleSocketUpdate)
+    window.addEventListener('socket:resources:updated', handleSocketUpdate)
+    window.addEventListener('socket:resource:updated', handleSocketUpdate)
+    window.addEventListener('socket:dashboard', handleSocketUpdate)
+
+    return () => {
+      window.removeEventListener('socket:resources', handleSocketUpdate)
+      window.removeEventListener('socket:resources:updated', handleSocketUpdate)
+      window.removeEventListener('socket:resource:updated', handleSocketUpdate)
+      window.removeEventListener('socket:dashboard', handleSocketUpdate)
+    }
+  }, [fetchResources, fetchStats])
+
+  // Open resource by query ID parameter if navigated from notifications
+  useEffect(() => {
+    if (queryId && resources.length > 0) {
+      const target = resources.find(r => r._id === queryId)
+      if (target) {
+        setCurrentResource(target)
+        setIsViewModalOpen(true)
+      }
+    }
+  }, [queryId, resources])
+
+  // Header sort toggle
+  const handleSort = (field) => {
+    if (sortField === field) {
+      setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'))
+    } else {
+      setSortField(field)
+      setSortOrder('desc')
+    }
   }
 
-  // Active filters count calculation
-  const activeFiltersCount = useMemo(() => {
-    let count = 0
-    if (statusFilter) count++
-    if (visibilityFilter) count++
-    if (classFilter) count++
-    if (subjectFilter) count++
-    if (categoryFilter) count++
-    return count
-  }, [statusFilter, visibilityFilter, classFilter, subjectFilter, categoryFilter])
+  const toggleFilterDropdown = (field) => {
+    setActiveHeaderFilterDropdown(prev => (prev === field ? null : field))
+  }
 
-  // Column header sorting
-  const handleSortClick = (field) => {
-    if (sortField !== field) {
-      setSortField(field)
-      setSortOrder('asc')
-    } else {
-      if (sortOrder === 'asc') {
-        setSortOrder('desc')
-      } else if (sortOrder === 'desc') {
-        setSortOrder('')
-        setSortField('')
-      } else {
-        setSortOrder('asc')
-      }
-    }
+  const handleSearchSubmit = (e) => {
+    e.preventDefault()
+    setPage(1)
+    fetchResources()
+  }
+
+  const clearFilters = () => {
+    setSearch('')
+    setStatusFilter('')
+    setVisibilityFilter('')
+    setClassFilter('')
+    setSubjectFilter('')
+    setCategoryFilter('')
+    setSortField('createdAt')
+    setSortOrder('desc')
+    setPage(1)
   }
 
   const getLocalISOString = () => {
@@ -338,62 +353,82 @@ export default function Resources() {
     setIsAddEditModalOpen(true)
   }
 
-  const handleOpenDuplicate = async (res) => {
-    try {
-      showToast('info', 'Copying resource...')
-      const response = await api.post(`/resources/${res._id}/duplicate`)
-      if (response && response.success) {
-        showToast('success', 'Resource duplicated.')
-        fetchResources()
-        fetchStats()
-      }
-    } catch {
-      showToast('error', 'Failed to duplicate resource.')
+  // Indeterminate state handler for header checkbox
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = selectedResources.length > 0 && selectedResources.length < total
     }
-  }
+  }, [selectedResources, total])
 
-  const handleCopyLink = (res) => {
-    const shareLink = `${window.location.origin}${window.location.pathname}?id=${res._id}`
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(shareLink)
-        .then(() => {
-          showToast('success', 'Resource link copied to clipboard.')
-        })
-        .catch(() => {
-          fallbackCopyTextToClipboard(shareLink)
-        })
-    } else {
-      fallbackCopyTextToClipboard(shareLink)
-    }
-  }
-
-  const fallbackCopyTextToClipboard = (text) => {
-    try {
-      const textArea = document.createElement('textarea')
-      textArea.value = text
-      textArea.style.position = 'fixed'
-      textArea.style.top = '0'
-      textArea.style.left = '0'
-      textArea.style.width = '2em'
-      textArea.style.height = '2em'
-      textArea.style.padding = '0'
-      textArea.style.border = 'none'
-      textArea.style.outline = 'none'
-      textArea.style.boxShadow = 'none'
-      textArea.style.background = 'transparent'
-      document.body.appendChild(textArea)
-      textArea.focus()
-      textArea.select()
-      const successful = document.execCommand('copy')
-      document.body.removeChild(textArea)
-      if (successful) {
-        showToast('success', 'Resource link copied to clipboard.')
+  const toggleSelectRow = (resItem) => {
+    setSelectedResources(prev => {
+      const exists = prev.some(r => r._id === resItem._id)
+      if (exists) {
+        return prev.filter(r => r._id !== resItem._id)
       } else {
-        showToast('error', 'Failed to copy resource link.')
+        return [...prev, resItem]
       }
-    } catch {
-      showToast('error', 'Failed to copy resource link.')
+    })
+  }
+
+  const handleHeaderCheckboxClick = async () => {
+    if (selectedResources.length > 0) {
+      setSelectedResources([])
+    } else {
+      await handleSelectAllMatching()
     }
+  }
+
+  const handleSelectAllMatching = async () => {
+    try {
+      const response = await api.get('/resources', {
+        params: {
+          page: 1,
+          limit: total || 9999,
+          search,
+          class: classFilter,
+          subject: subjectFilter,
+          category: categoryFilter,
+          visibility: visibilityFilter,
+          status: statusFilter,
+          sortField,
+          sortOrder
+        }
+      })
+      if (response && response.success) {
+        setSelectedResources(response.data.resources || [])
+      }
+    } catch (err) {
+      console.error('Failed to select all resources:', err)
+      showToast('error', 'Failed to select all matching resources.')
+    }
+  }
+
+  const handleBulkDelete = async () => {
+    if (selectedResources.length === 0) return
+    setBulkDeleting(true)
+    try {
+      const ids = selectedResources.map(r => r._id)
+      await api.post('/resources/bulk-delete', { ids })
+      showToast('success', `${ids.length} resources deleted successfully.`)
+      setSelectedResources([])
+      setIsBulkDeleteConfirmOpen(false)
+      fetchResources()
+      fetchStats()
+    } catch (err) {
+      console.error('Bulk delete failed:', err)
+      showToast('error', err.message || 'Failed to bulk delete resources.')
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
+
+  const formatBytes = (bytes) => {
+    if (!bytes || bytes === 0) return '0 B'
+    const k = 1024
+    const sizes = ['B', 'KB', 'MB', 'GB', 'TB']
+    const i = Math.floor(Math.log(bytes) / Math.log(k))
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i]
   }
 
   const handleOpenView = async (res) => {
@@ -402,8 +437,9 @@ export default function Resources() {
     try {
       await api.post(`/resources/${res._id}/view`)
       setResources(prev => prev.map(r => r._id === res._id ? { ...r, viewCount: (r.viewCount || 0) + 1 } : r))
+      fetchStats()
     } catch {
-      // Ignore exception
+      // Catch silently
     }
   }
 
@@ -412,20 +448,12 @@ export default function Resources() {
       showToast('error', 'Download link is invalid.')
       return
     }
-    
-    // Large file warning check (100MB)
-    if (res.fileSize > 100 * 1024 * 1024) {
-      const confirmVal = window.confirm(`This file is large (${formatFileSize(res.fileSize)}). Continue downloading?`)
-      if (!confirmVal) return
-    }
 
     try {
-      // Track Download count in backend
       await api.post(`/resources/${res._id}/download`)
       setResources(prev => prev.map(r => r._id === res._id ? { ...r, downloadCount: (r.downloadCount || 0) + 1 } : r))
       fetchStats()
 
-      // Trigger download
       const response = await fetch(`${res.resourceUrl}?ik-attachment=true`)
       if (!response.ok) throw new Error('Download failed')
       const blob = await response.blob()
@@ -437,9 +465,8 @@ export default function Resources() {
       link.click()
       document.body.removeChild(link)
       window.URL.revokeObjectURL(blobUrl)
-      showToast('success', 'Download initiated.')
+      showToast('success', 'Download started.')
     } catch {
-      // Fallback redirection link
       window.open(res.resourceUrl, '_blank')
     }
   }
@@ -462,6 +489,20 @@ export default function Resources() {
     }
   }
 
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const { maxBytes, label } = getFileLimitForUpload(file)
+    if (file.size > maxBytes) {
+      showToast('error', `File exceeds maximum supported upload limit of ${label} for this file type.`)
+      e.target.value = ''
+      return
+    }
+    setSelectedFile(file)
+    setRemoveFile(false)
+    setFormFields(prev => ({ ...prev, externalUrl: '' }))
+  }
+
   const handleSaveResource = async (e) => {
     e.preventDefault()
     if (submitting) return
@@ -480,7 +521,6 @@ export default function Resources() {
       errors.subject = 'Target subject is required'
     }
 
-    // Validation for content source availability
     const hasExistingFile = currentResource?.cloudPublicId || (currentResource?.resourceUrl && !currentResource?.externalUrl && !currentResource?.youtubeId)
     const hasExistingUrl = currentResource?.externalUrl || currentResource?.youtubeId
     const willHaveFile = selectedFile || (hasExistingFile && !removeFile)
@@ -498,6 +538,13 @@ export default function Resources() {
         if (!isPublishedStatus && new Date(formFields.publishAt) < new Date(Date.now() - 60000)) {
           errors.publishAt = 'Publish date cannot be in the past'
         }
+      }
+    }
+
+    if (selectedFile) {
+      const { maxBytes, label } = getFileLimitForUpload(selectedFile)
+      if (selectedFile.size > maxBytes) {
+        errors.file = `File size exceeds maximum supported limit of ${label}.`
       }
     }
 
@@ -524,16 +571,10 @@ export default function Resources() {
         formData.append('publishAt', new Date(formFields.publishAt).toISOString())
       }
 
-      // Format tags array
       const tagsArray = formFields.tags.split(',').map(t => t.trim()).filter(Boolean)
       formData.append('tags', JSON.stringify(tagsArray))
 
       if (selectedFile) {
-        if (selectedFile.size > 4 * 1024 * 1024) {
-          showToast('error', 'File size exceeds maximum supported upload limit of 4MB. Please compress the file or provide an external link.')
-          setSubmitting(false)
-          return
-        }
         formData.append('file', selectedFile)
       }
 
@@ -555,7 +596,7 @@ export default function Resources() {
     } catch (err) {
       const data = err.response?.data
       if (data?.code === 'FILE_TOO_LARGE') {
-        showToast('error', 'File exceeds maximum supported upload limit of 4MB.')
+        showToast('error', data.message || 'File size exceeds maximum upload limit.')
       } else if (data?.errors) {
         setValidationErrors(data.errors)
         const firstErr = Object.values(data.errors)[0]
@@ -568,7 +609,6 @@ export default function Resources() {
     }
   }
 
-  // Format Dates to DD/MM/YYYY
   const formatDateDisplay = (dateStr) => {
     if (!dateStr) return '—'
     const d = new Date(dateStr)
@@ -579,7 +619,6 @@ export default function Resources() {
     return `${day}/${month}/${year}`
   }
 
-  // Humanize File Sizes
   const formatFileSize = (bytes) => {
     if (!bytes) return '—'
     if (bytes < 1024) return `${bytes} B`
@@ -591,123 +630,95 @@ export default function Resources() {
     return `${gb.toFixed(1)} GB`
   }
 
-  // Storage Used Display Formatter
-  const formatStorageDisplay = (bytes) => {
-    if (!bytes) return '0.0 GB / 10 GB'
-    const gb = bytes / (1024 * 1024 * 1024)
-    return `${gb.toFixed(2)} GB / 10 GB`
+  const renderResourceTypeIcon = (type, fileName = '') => {
+    const isVideo = type === 'Video' || type === 'Cloud Video' || type === 'YouTube Video' || /\.(mp4|mov|webm)$/i.test(fileName)
+    const isImage = type === 'Image' || /\.(jpg|jpeg|png|webp|gif)$/i.test(fileName)
+    const isPdf = type === 'PDF' || /\.pdf$/i.test(fileName)
+    const isSpreadsheet = type === 'Spreadsheet' || /\.(xls|xlsx)$/i.test(fileName)
+
+    if (isPdf) {
+      return (
+        <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-rose-400 shrink-0 shadow-sm">
+          <FileText className="h-5 w-5" />
+        </div>
+      )
+    }
+    if (isImage) {
+      return (
+        <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-pink-400 shrink-0 shadow-sm">
+          <FileImage className="h-5 w-5" />
+        </div>
+      )
+    }
+    if (isVideo) {
+      return (
+        <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-purple-400 shrink-0 shadow-sm">
+          <VideoIcon className="h-5 w-5" />
+        </div>
+      )
+    }
+    if (isSpreadsheet) {
+      return (
+        <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-emerald-400 shrink-0 shadow-sm">
+          <FileSpreadsheet className="h-5 w-5" />
+        </div>
+      )
+    }
+    if (type === 'External Link' || type === 'YouTube Video') {
+      return (
+        <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-cyan-400 shrink-0 shadow-sm">
+          <LinkIcon className="h-5 w-5" />
+        </div>
+      )
+    }
+    return (
+      <div className="h-12 w-12 rounded-2xl bg-[#163554] border border-[#284A68]/50 flex items-center justify-center text-[#F4B400] shrink-0 shadow-sm">
+        <BookOpen className="h-5 w-5" />
+      </div>
+    )
   }
 
-  // Analytics Class Helper
-  const getMostActiveClass = (analyticsMap) => {
-    if (!analyticsMap || typeof analyticsMap !== 'object' || Object.keys(analyticsMap).length === 0) return 'None'
-    let bestClass = 'None'
-    let maxViews = 0
-    Object.entries(analyticsMap).forEach(([className, count]) => {
-      if (count > maxViews) {
-        maxViews = count
-        bestClass = className
-      }
-    })
-    return maxViews > 0 ? `${bestClass} (${maxViews} views)` : 'None'
+  const renderFormatBadge = (type) => {
+    const t = type || 'Document'
+    return (
+      <span className="inline-flex px-2 py-0.5 rounded text-[10px] font-mono font-bold border border-[#284A68] bg-[#0A2238] text-[#B6C5D6] uppercase tracking-wider">
+        {t}
+      </span>
+    )
   }
 
-  // Render colored file icons
-  const renderResourceTypeIcon = (type) => {
-    switch (type) {
-      case 'PDF':
+  const getVisibilityBadge = (visibility, targetClass) => {
+    switch (visibility) {
+      case 'Teachers Only':
         return (
-          <div className="h-7 w-7 rounded-lg bg-red-50 text-red-500 flex items-center justify-center border border-red-100 shrink-0">
-            <FileText className="h-4 w-4" />
-          </div>
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border bg-purple-950/80 text-purple-300 border-purple-800/80 select-none">
+            Teachers Only
+          </span>
         )
-      case 'Document':
+      case 'Specific Class':
         return (
-          <div className="h-7 w-7 rounded-lg bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center border border-[#F4B400]/20 shrink-0">
-            <FileText className="h-4 w-4" />
-          </div>
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 select-none">
+            {targetClass || 'Specific Class'}
+          </span>
         )
-      case 'Presentation':
+      case 'Specific Subject':
         return (
-          <div className="h-7 w-7 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center border border-amber-100 shrink-0">
-            <Layers className="h-4 w-4" />
-          </div>
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 select-none">
+            {targetClass || 'Subject'}
+          </span>
         )
-      case 'Spreadsheet':
-        return (
-          <div className="h-7 w-7 rounded-lg bg-cyan-50 text-cyan-500 flex items-center justify-center border border-cyan-100 shrink-0">
-            <FileSpreadsheet className="h-4 w-4" />
-          </div>
-        )
-      case 'Image':
-        return (
-          <div className="h-7 w-7 rounded-lg bg-pink-50 text-pink-500 flex items-center justify-center border border-pink-100 shrink-0">
-            <FileImage className="h-4 w-4" />
-          </div>
-        )
-      case 'Video':
-      case 'Cloud Video':
-        return (
-          <div className="h-7 w-7 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center border border-emerald-100 shrink-0">
-            <VideoIcon className="h-4 w-4" />
-          </div>
-        )
-      case 'ZIP':
-        return (
-          <div className="h-7 w-7 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center border border-purple-100 shrink-0">
-            <Archive className="h-4 w-4" />
-          </div>
-        )
-      case 'YouTube Video':
-        return (
-          <div className="h-7 w-7 rounded-lg bg-red-50 text-red-600 flex items-center justify-center border border-red-200 shrink-0">
-            <VideoIcon className="h-4 w-4" />
-          </div>
-        )
-      case 'External Link':
+      case 'Entire Institute':
       default:
         return (
-          <div className="h-7 w-7 rounded-lg bg-indigo-50 text-indigo-500 flex items-center justify-center border border-indigo-100 shrink-0">
-            <LinkIcon className="h-4 w-4" />
-          </div>
+          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border bg-emerald-950/80 text-emerald-300 border-emerald-800/80 select-none">
+            Entire Institute
+          </span>
         )
     }
-  }
-
-  const getTypeBadgeClass = (type) => {
-    switch (type) {
-      case 'PDF':
-        return 'bg-red-50 border-red-200 text-red-600'
-      case 'Document':
-        return 'bg-[#F4B400]/10 border-[#F4B400]/30 text-[#F4B400]'
-      case 'Presentation':
-        return 'bg-amber-50 border-amber-200 text-amber-600'
-      case 'Spreadsheet':
-        return 'bg-cyan-50 border-cyan-200 text-cyan-600'
-      case 'Image':
-        return 'bg-pink-50 border-pink-200 text-pink-600'
-      case 'Video':
-      case 'Cloud Video':
-        return 'bg-emerald-50 border-emerald-200 text-emerald-600'
-      case 'ZIP':
-        return 'bg-purple-50 border-purple-200 text-purple-600'
-      case 'YouTube Video':
-      case 'External Link':
-      default:
-        return 'bg-indigo-50 border-indigo-200 text-indigo-600'
-    }
-  }
-
-  // Office Web Viewer check
-  const isOfficePreviewable = (res) => {
-    if (!res || !res.resourceUrl) return false
-    const ext = res.fileName?.split('.').pop()?.toLowerCase() || ''
-    return ['docx', 'doc', 'pptx', 'ppt', 'xlsx', 'xls'].includes(ext)
   }
 
   return (
-    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
-      
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
       {/* Toast notifications */}
       <AnimatePresence>
         {toast && (
@@ -731,121 +742,154 @@ export default function Resources() {
         )}
       </AnimatePresence>
 
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+      {/* 1. HEADER & BREADCRUMBS SECTION (Exact 1:1 match with Students.jsx) */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left space-y-1">
+          {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
-            <span>ERP</span>
+            <span>Admin</span>
             <span>/</span>
-            <span className="text-brand-blue-600">Resources</span>
-            {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[9px] font-black leading-none font-sans">
-                Filters ({activeFiltersCount})
-              </span>
-            )}
+            <span className="text-brand-blue-600">Books & Resources</span>
           </div>
-          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
-            Books & Resources
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
+            Books & Learning Resources
           </h2>
-          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
-            Share handouts, worksheets, reference booklets, syllabus files, and lecture videos with students and parents.
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
+            Upload and manage digital study material, lecture notes, video recordings, and external links
           </p>
         </div>
 
-        {/* Top-Right Header controls */}
-        <div className="flex items-center gap-3 select-none">
-          <button
-            onClick={() => { setCurrentResource(null); setIsQuizModalOpen(true); }}
-            className="h-10 px-5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
-          >
-            <Sparkles className="h-4 w-4 text-amber-300 animate-pulse" />
-            <span>AI Quiz Generator</span>
-          </button>
-
-          {isTeacherOrAdmin && (
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {selectedResources.length > 0 && isTeacherOrAdmin && (
             <button
-              onClick={handleOpenCreate}
-              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+              onClick={() => setIsBulkDeleteConfirmOpen(true)}
+              className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
             >
-              <Plus className="h-4 w-4" />
-              <span>Add Resource</span>
+              <Trash2 className="h-4 w-4 text-white" />
+              <span>Delete Selected ({selectedResources.length})</span>
             </button>
           )}
 
-          <form onSubmit={(e) => { e.preventDefault(); setPage(1); }} className="relative w-64">
+          {isTeacherOrAdmin && (
+            <>
+              <button
+                onClick={() => setIsQuizModalOpen(true)}
+                className="h-10 px-4 rounded-full bg-[#102B45] hover:bg-[#163554] border border-[#284A68] text-[#F8FAFC] text-xs font-extrabold flex items-center justify-center gap-2 transition-all shrink-0 cursor-pointer shadow-premium-2"
+              >
+                <Sparkles className="h-4 w-4 text-[#F4B400]" />
+                <span>AI Quiz Generator</span>
+              </button>
+
+              <button
+                onClick={handleOpenCreate}
+                id="add-resource-btn"
+                className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+              >
+                <Plus className="h-4 w-4" />
+                <span>Add Resource</span>
+              </button>
+            </>
+          )}
+
+          {/* SEARCH BAR (Identical to Students.jsx) */}
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64 md:flex-none">
             <input
               type="text"
-              placeholder="Search title, tags, description..."
+              placeholder="Search resources..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
             />
             <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
         </div>
       </div>
 
-      {/* 2. Rebalanced KPI Cards Panel Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
-        <DashboardStatCard
-          title="Total Resources"
-          value={stats?.total || 0}
-          subtitle="Materials uploaded"
-          icon={BookOpen}
-          isPrimary={true}
+      {/* 2. STATS OVERVIEW CARDS (Identical layout to Students.jsx) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+        <div 
           onClick={clearFilters}
-        />
-        <DashboardStatCard
-          title="PDFs & Documents"
-          value={stats?.pdfs || 0}
-          subtitle="Text notes & guides"
-          icon={FileText}
-          iconBgColor="bg-amber-950 text-amber-400"
-          iconColor="text-amber-400"
-          valueColor="text-amber-400"
-          onClick={() => { setCategoryFilter(categoryFilter === 'PDF' ? '' : 'PDF'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Videos & Media"
-          value={stats?.videos || 0}
-          subtitle="Lectures & recordings"
-          icon={VideoIcon}
-          iconBgColor="bg-emerald-950 text-emerald-400"
-          iconColor="text-emerald-400"
-          valueColor="text-emerald-400"
-          onClick={() => { setCategoryFilter(categoryFilter === 'Video' ? '' : 'Video'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Storage Used"
-          value={formatStorageDisplay(stats?.storageBytes)}
-          subtitle="Automatic storage monitor"
-          icon={Database}
-          iconBgColor="bg-blue-950 text-blue-400"
-          iconColor="text-blue-400"
-          valueColor="text-blue-400"
-        />
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-[#F4B400]/30 group active:scale-[0.98]",
+            !categoryFilter && !visibilityFilter && !statusFilter && !search ? "border-[#F4B400] ring-1 ring-blue-500/20 bg-[#F4B400]/10/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">Total Resources</span>
+            <span className="text-xl font-black text-[#F8FAFC] leading-tight block mt-0.5">{stats?.total || total || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <BookOpen className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
+          className="bg-[#102B45] px-5 py-3.5 rounded-2xl border border-[#284A68] transition-all flex items-center justify-between shadow-sm"
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block">Total Storage Used</span>
+            <span className="text-xl font-black text-emerald-400 leading-tight block mt-0.5">{formatBytes(stats?.storageBytes || 0)}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+            <Database className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
+          className="bg-[#102B45] px-5 py-3.5 rounded-2xl border border-[#284A68] transition-all flex items-center justify-between shadow-sm"
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block">Total Downloads</span>
+            <span className="text-xl font-black text-brand-blue-400 leading-tight block mt-0.5">{stats?.downloads || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-brand-blue-500/10 text-brand-blue-400 flex items-center justify-center">
+            <Download className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
+          className="bg-[#102B45] px-5 py-3.5 rounded-2xl border border-[#284A68] transition-all flex items-center justify-between shadow-sm"
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block">Total Views</span>
+            <span className="text-xl font-black text-purple-400 leading-tight block mt-0.5">{stats?.views || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-purple-500/10 text-purple-400 flex items-center justify-center">
+            <Eye className="h-4.5 w-4.5" />
+          </div>
+        </div>
       </div>
 
-      {/* 3. Main Resources Table Panel */}
+      {/* 3. MAIN DATA CARD / TABLE CONTAINER (Identical to Students.jsx) */}
       <div 
         style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
       >
-        <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
-                <th className="pl-6 text-left w-[34%]">
+        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+          <table className="w-full text-left min-w-[900px]">
+            <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+              <tr className="h-14">
+                <th className="w-12 py-3.5 pl-5 text-left bg-[#0A2238]">
+                  <input
+                    type="checkbox"
+                    ref={headerCheckboxRef}
+                    checked={total > 0 && selectedResources.length === total}
+                    onChange={handleHeaderCheckboxClick}
+                    className="h-4 w-4 rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer"
+                  />
+                </th>
+                <th className="px-4 w-[70px] hidden sm:table-cell bg-[#0A2238] text-center">Type</th>
+                <th className="px-4 w-[280px] bg-[#0A2238] text-left">
                   <TableHeadSort
-                    title="Title"
+                    title="Resource Title"
                     sortField="title"
                     currentSortField={sortField}
                     sortOrder={sortOrder}
-                    onClick={() => handleSortClick('title')}
+                    onClick={() => handleSort('title')}
                   />
                 </th>
-
-                <th className="px-4 relative bg-[#0A2238] text-left w-[16%]">
+                <th className="px-4 w-[140px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="category"
                     title={
@@ -854,7 +898,7 @@ export default function Resources() {
                         sortField="category"
                         currentSortField={sortField}
                         sortOrder={sortOrder}
-                        onClick={() => handleSortClick('category')}
+                        onClick={() => handleSort('category')}
                       />
                     }
                     activeFilter={categoryFilter}
@@ -865,51 +909,37 @@ export default function Resources() {
                     options={categories}
                   />
                 </th>
-
-                <th className="px-4 relative bg-[#0A2238] text-left w-[12%]">
+                <th className="px-4 w-[140px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
-                    type="class"
+                    type="visibility"
                     title={
                       <TableHeadSort
-                        title="Class"
-                        sortField="class"
+                        title="Visibility"
+                        sortField="visibility"
                         currentSortField={sortField}
                         sortOrder={sortOrder}
-                        onClick={() => handleSortClick('class')}
+                        onClick={() => handleSort('visibility')}
                       />
                     }
-                    activeFilter={classFilter}
-                    isOpen={activeHeaderFilterDropdown === 'class'}
-                    onToggle={() => toggleFilterDropdown('class')}
+                    activeFilter={visibilityFilter}
+                    isOpen={activeHeaderFilterDropdown === 'visibility'}
+                    onToggle={() => toggleFilterDropdown('visibility')}
                     onClose={() => setActiveHeaderFilterDropdown(null)}
-                    onSelect={(val) => { setClassFilter(val); setPage(1); }}
-                    options={classes}
+                    onSelect={(val) => { setVisibilityFilter(val); setPage(1); }}
+                    options={visibilities}
                   />
                 </th>
-
-                <th className="px-4 relative bg-[#0A2238] text-left w-[18%]">
-                  <TableHeaderFilter
-                    type="subject"
-                    title="Subject"
-                    activeFilter={subjectFilter}
-                    isOpen={activeHeaderFilterDropdown === 'subject'}
-                    onToggle={() => toggleFilterDropdown('subject')}
-                    onClose={() => setActiveHeaderFilterDropdown(null)}
-                    onSelect={(val) => { setSubjectFilter(val); setPage(1); }}
-                    options={classSubjects.map(s => ({ _id: s._id, name: s.name }))}
-                  />
-                </th>
-
-                <th className="px-4 relative bg-[#0A2238] text-left w-[12%]">
+                <th className="px-4 w-[140px] bg-[#0A2238] text-left">Format & Size</th>
+                <th className="px-4 w-[120px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
                       <TableHeadSort
-                        title="Published"
-                        sortField="publishAt"
+                        title="Status"
+                        sortField="status"
                         currentSortField={sortField}
                         sortOrder={sortOrder}
-                        onClick={() => handleSortClick('publishAt')}
+                        onClick={() => handleSort('status')}
                       />
                     }
                     activeFilter={statusFilter}
@@ -920,321 +950,421 @@ export default function Resources() {
                     options={statuses}
                   />
                 </th>
-
-                <th className="px-4 relative bg-[#0A2238] text-left w-[10%]">
-                  <TableHeaderFilter
-                    type="visibility"
-                    title="Visibility"
-                    activeFilter={visibilityFilter}
-                    isOpen={activeHeaderFilterDropdown === 'visibility'}
-                    onToggle={() => toggleFilterDropdown('visibility')}
-                    onClose={() => setActiveHeaderFilterDropdown(null)}
-                    onSelect={(val) => { setVisibilityFilter(val); setPage(1); }}
-                    options={visibilities}
-                  />
-                </th>
-
-                <th className="pr-6 w-12 text-right"></th>
+                <th className="px-4 w-[120px] bg-[#0A2238] text-center">Metrics</th>
+                <th className="pr-6 text-right w-[80px] bg-[#0A2238]">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655">
-              {loading && resources.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                      <span className="text-xs font-bold text-[#7F94AA]">Loading resources catalog...</span>
-                    </div>
-                  </td>
-                </tr>
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC] bg-[#102B45]">
+              {loading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="h-[78px] animate-pulse">
+                    <td className="w-12 py-4.5 pl-5"><div className="h-4 w-4 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5 hidden sm:table-cell">
+                      <div className="h-12 w-12 rounded-2xl bg-[#163554] mx-auto" />
+                    </td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-36 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-24 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-16 bg-[#163554] rounded-full" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-16 bg-[#163554] rounded mx-auto" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-[#163554] rounded-full ml-auto" /></td>
+                  </tr>
+                ))
               ) : error ? (
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2 text-red-500">
-                      <AlertCircle className="h-7 w-7" />
-                      <span className="text-xs font-bold">{error}</span>
-                    </div>
+                  <td colSpan="9" className="text-center py-20 text-red-500 font-bold">
+                    <AlertCircle className="h-10 w-10 text-red-400 mx-auto mb-2" />
+                    <span>{error}</span>
                   </td>
                 </tr>
               ) : resources.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3 text-[#7F94AA] bg-transparent">
-                      <Sparkles className="h-10 w-10 text-[#7F94AA]" />
-                      <div className="space-y-0.5">
-                        <span className="text-xs font-black text-slate-655 block">No resources found</span>
-                        <span className="text-[10px] text-[#7F94AA] font-semibold block">Upload notes, worksheets, manuals, and videos to share.</span>
-                      </div>
-                      {isTeacherOrAdmin && (
-                        <button
-                          onClick={handleOpenCreate}
-                          className="h-9 px-5 rounded-full bg-[#F4B400]/10 border border-[#F4B400]/30 text-[#F4B400] font-extrabold cursor-pointer hover:bg-[#F4B400]/15 transition-colors mt-2"
-                        >
-                          Upload Resource
-                        </button>
-                      )}
-                    </div>
+                  <td colSpan="9" className="text-center py-24 text-[#7F94AA] font-bold">
+                    <BookOpen className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
+                    <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No resources found</span>
+                    <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filter values</span>
                   </td>
                 </tr>
               ) : (
-                resources.map((res) => (
-                  <tr 
-                    key={res._id}
-                    onClick={() => handleOpenView(res)}
-                    className="h-[64px] hover:bg-[#0A2238]/50 transition-colors duration-150 border-b border-[#284A68]/50 last:border-b-0 cursor-pointer"
-                  >
-                    <td className="pl-6 font-extrabold text-[#F8FAFC]">
-                      <div className="flex items-center gap-3">
-                        {renderResourceTypeIcon(res.resourceType)}
-                        
-                        <div className="truncate flex flex-col justify-center min-w-0 pr-2">
-                          <span className="truncate text-xs font-extrabold text-[#F8FAFC]">{res.title}</span>
-                          {res.fileName && (
-                            <span className="text-[9.5px] text-[#7F94AA] font-medium block truncate mt-0.5 font-sans">
-                              {res.fileName}
-                            </span>
+                resources.map((resItem) => {
+                  const typeIcon = renderResourceTypeIcon(resItem.resourceType, resItem.fileName)
+                  const isSelected = selectedResources.some(sel => sel._id === resItem._id)
+
+                  return (
+                    <motion.tr
+                      key={resItem._id}
+                      whileHover={{ backgroundColor: 'rgba(10, 34, 56, 0.4)' }}
+                      transition={{ duration: 0.15 }}
+                      className={cn(
+                        "group transition-colors h-[78px]",
+                        isSelected && "bg-[#163554]/50"
+                      )}
+                    >
+                      {/* CHECKBOX COLUMN */}
+                      <td className="w-12 py-3.5 pl-5 text-left" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleSelectRow(resItem)}
+                          className="h-4 w-4 rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer"
+                        />
+                      </td>
+
+                      {/* TYPE ICON COLUMN */}
+                      <td className="px-4 py-3 hidden sm:table-cell text-center">
+                        <div className="flex justify-center">
+                          {typeIcon}
+                        </div>
+                      </td>
+
+                      {/* TITLE / DESCRIPTION */}
+                      <td className="px-4 py-3 text-left">
+                        <span 
+                          onClick={() => handleOpenView(resItem)}
+                          className="text-[14px] font-bold text-[#F8FAFC] hover:text-[#F4B400] transition-colors block truncate cursor-pointer"
+                        >
+                          {resItem.title}
+                        </span>
+                        <span className="text-[11px] text-[#7F94AA] font-semibold block mt-0.5 truncate">
+                          {resItem.description || resItem.fileName || 'No description provided'}
+                        </span>
+                      </td>
+
+                      {/* CATEGORY */}
+                      <td className="px-4 py-3 select-none">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold border bg-[#102B45] border-[#284A68] text-[#B6C5D6]">
+                          {resItem.category}
+                        </span>
+                      </td>
+
+                      {/* VISIBILITY */}
+                      <td className="px-4 py-3 select-none">
+                        {getVisibilityBadge(resItem.visibility, resItem.class)}
+                      </td>
+
+                      {/* FORMAT & SIZE */}
+                      <td className="px-4 py-3 select-none">
+                        <div className="flex items-center gap-2">
+                          {renderFormatBadge(resItem.resourceType)}
+                          <span className="text-[11px] text-[#7F94AA] font-mono font-bold">
+                            {formatFileSize(resItem.fileSize)}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* STATUS */}
+                      <td className="px-4 py-3 select-none">
+                        {resItem.status === 'Published' ? (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border bg-emerald-950/80 text-emerald-300 border-emerald-800/80 items-center gap-1">
+                            <Check className="h-3 w-3 text-emerald-400" />
+                            <span>Published</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border bg-amber-950/80 text-amber-300 border-amber-800/80 items-center gap-1">
+                            <Clock className="h-3 w-3 text-amber-400" />
+                            <span>Scheduled</span>
+                          </span>
+                        )}
+                      </td>
+
+                      {/* METRICS */}
+                      <td className="px-4 py-3 text-center select-none">
+                        <div className="flex items-center justify-center gap-3 text-[11px] font-extrabold text-[#7F94AA]">
+                          <span className="flex items-center gap-1" title="Views">
+                            <Eye className="h-3.5 w-3.5 text-sky-400" />
+                            <span>{resItem.viewCount || 0}</span>
+                          </span>
+                          <span className="flex items-center gap-1" title="Downloads">
+                            <Download className="h-3.5 w-3.5 text-emerald-400" />
+                            <span>{resItem.downloadCount || 0}</span>
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* ACTIONS MENU */}
+                      <td className="pr-6 py-3 text-right">
+                        <div className="flex justify-end relative">
+                          <button
+                            onClick={() => setOpenRowMenuId(openRowMenuId === resItem._id ? null : resItem._id)}
+                            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] cursor-pointer shadow-sm transition-colors ml-auto"
+                            title="Actions"
+                          >
+                            <MoreVertical className="h-4 w-4" />
+                          </button>
+
+                          {openRowMenuId === resItem._id && (
+                            <>
+                              <div
+                                className="fixed inset-0 z-10"
+                                onClick={() => setOpenRowMenuId(null)}
+                              />
+                              <div className="absolute right-0 top-full mt-2 w-44 bg-[#102B45] rounded-2xl shadow-2xl border border-[#284A68] py-1 text-left z-50 select-none">
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); handleOpenView(resItem); }}
+                                  className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#163554] flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5 text-sky-400" />
+                                  <span>View Details</span>
+                                </button>
+                                {resItem.resourceUrl && (
+                                  <button
+                                    onClick={() => { setOpenRowMenuId(null); handleDownload(resItem); }}
+                                    className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#163554] flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Download className="h-3.5 w-3.5 text-emerald-400" />
+                                    <span>Download</span>
+                                  </button>
+                                )}
+                                {isTeacherOrAdmin && (
+                                  <>
+                                    <button
+                                      onClick={() => { setOpenRowMenuId(null); handleOpenEdit(resItem); }}
+                                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#163554] flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <Edit3 className="h-3.5 w-3.5 text-[#F4B400]" />
+                                      <span>Edit Resource</span>
+                                    </button>
+                                    <div className="my-1 border-t border-[#284A68]" />
+                                    <button
+                                      onClick={() => { setOpenRowMenuId(null); handleOpenDelete(resItem); }}
+                                      className="w-full px-3 py-2 text-xs font-bold text-red-400 hover:bg-red-950/40 flex items-center gap-2 cursor-pointer"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5 text-red-400" />
+                                      <span>Delete</span>
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </>
                           )}
                         </div>
-                      </div>
-                    </td>
-
-                    <td className="px-4 text-[#B6C5D6] font-semibold">
-                      {res.category}
-                    </td>
-
-                    <td className="px-4 text-[#B6C5D6] font-semibold">
-                      {res.class || '—'}
-                    </td>
-
-                    <td className="px-4 text-[#B6C5D6] font-semibold">
-                      {res.subject?.name ? `${res.subject.name}${res.subject.code ? ` (${res.subject.code})` : ''}` : '—'}
-                    </td>
-
-                    <td className="px-4 text-[#B6C5D6] font-semibold">
-                      {formatDateDisplay(res.publishAt)}
-                    </td>
-
-                    <td className="px-4 text-[#B6C5D6]">
-                      <span className="px-2.5 py-1 rounded-md bg-[#163554] text-[#B6C5D6] text-[9.5px] font-extrabold leading-none inline-block">
-                        {res.visibility}
-                      </span>
-                    </td>
-
-                    <td className="pr-6 text-right w-12" onClick={(e) => e.stopPropagation()}>
-                      <TableRowActions 
-                        actions={[
-                          {
-                            label: 'View',
-                            icon: Info,
-                            callback: () => handleOpenView(res)
-                          },
-                          {
-                            label: 'Download',
-                            icon: Download,
-                            visible: res.resourceType !== 'YouTube Video' && res.resourceType !== 'External Link',
-                            callback: () => handleDownload(res)
-                          },
-                          {
-                            label: 'Copy Resource Link',
-                            icon: LinkIcon,
-                            callback: () => handleCopyLink(res)
-                          },
-                          {
-                            label: 'Duplicate',
-                            icon: Copy,
-                            visible: isTeacherOrAdmin,
-                            callback: () => handleOpenDuplicate(res)
-                          },
-                          {
-                            label: 'Edit',
-                            icon: Edit3,
-                            visible: isTeacherOrAdmin,
-                            callback: () => handleOpenEdit(res)
-                          },
-                          {
-                            label: 'Delete',
-                            icon: Trash2,
-                            visible: isTeacherOrAdmin,
-                            danger: true,
-                            callback: () => handleOpenDelete(res)
-                          }
-                        ]}
-                      />
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                    </motion.tr>
+                  )
+                })
               )}
             </tbody>
           </table>
         </div>
 
+        {/* TABLE PAGINATION FOOTER (Matches Students.jsx) */}
         <TablePagination
           page={page}
           totalPages={totalPages}
           total={total}
-          onPrev={() => setPage(prev => Math.max(prev - 1, 1))}
-          onNext={() => setPage(prev => Math.min(prev + 1, totalPages))}
+          onPrev={() => setPage(p => Math.max(1, p - 1))}
+          onNext={() => setPage(p => Math.min(totalPages, p + 1))}
         />
       </div>
 
-      {/* CREATE / EDIT DIALOG MODAL */}
+      {/* ADD / EDIT RESOURCE MODAL */}
       <Modal
         isOpen={isAddEditModalOpen}
         onClose={() => setIsAddEditModalOpen(false)}
-        title={currentResource ? "Edit Resource" : "Upload New Resource"}
+        title={currentResource ? "Edit Learning Resource" : "Upload New Resource"}
         size="lg"
       >
-        <form onSubmit={handleSaveResource} className="space-y-5 text-left text-xs font-bold text-[#F8FAFC] select-none">
-          <Input
-            label="Resource Title *"
-            type="text"
-            placeholder="E.g., Class 10 Trigonometry Formula Book"
-            value={formFields.title}
-            onChange={(e) => setFormFields(prev => ({ ...prev, title: e.target.value }))}
-            error={validationErrors.title}
-            className="text-xs font-semibold"
-          />
-
-          <Input
-            label="Short Description"
-            type="text"
-            placeholder="Provide a brief summary sentence..."
-            value={formFields.description}
-            onChange={(e) => setFormFields(prev => ({ ...prev, description: e.target.value }))}
-            error={validationErrors.description}
-            className="text-xs font-semibold"
-          />
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Category Select */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Category *</label>
-              <select
-                value={formFields.category}
-                onChange={(e) => setFormFields(prev => ({ ...prev, category: e.target.value }))}
-                className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
-              >
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-              {validationErrors.category && (
-                <p className="text-[10px] text-red-500 mt-1 font-bold">{validationErrors.category}</p>
-              )}
+        <form onSubmit={handleSaveResource} className="space-y-6 text-left">
+          {/* Section 1: Basic Information */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-[#284A68] pb-2">
+              <BookOpen className="h-4 w-4 text-[#F4B400]" />
+              <h3 className="text-xs font-black uppercase text-[#F8FAFC] tracking-wider">Basic Details</h3>
             </div>
 
-            {/* Visibility Select */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Visibility Target *</label>
-              <select
-                value={formFields.visibility}
-                onChange={(e) => {
-                  const val = e.target.value
-                  setFormFields(prev => ({ 
-                    ...prev, 
-                    visibility: val,
-                    class: (val === 'Entire Institute' || val === 'Teachers Only') ? '' : prev.class,
-                    subject: (val === 'Entire Institute' || val === 'Teachers Only' || val === 'Specific Class') ? '' : prev.subject
-                  }))
-                }}
-                className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
-              >
-                {visibilities.map(vis => (
-                  <option key={vis} value={vis}>{vis}</option>
-                ))}
-              </select>
-              {validationErrors.visibility && (
-                <p className="text-[10px] text-red-500 mt-1 font-bold">{validationErrors.visibility}</p>
-              )}
+            <Input
+              label="Resource Title *"
+              type="text"
+              placeholder="e.g. Chapter 4 Trigonometry Notes"
+              value={formFields.title}
+              onChange={(e) => setFormFields(prev => ({ ...prev, title: e.target.value }))}
+              error={validationErrors.title}
+              className="text-xs font-semibold"
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                  Category *
+                </label>
+                <select
+                  value={formFields.category}
+                  onChange={(e) => setFormFields(prev => ({ ...prev, category: e.target.value }))}
+                  className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors"
+                >
+                  {categories.map(c => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                  Tags (Comma separated)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. math, exam, formulas"
+                  value={formFields.tags}
+                  onChange={(e) => setFormFields(prev => ({ ...prev, tags: e.target.value }))}
+                  className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                Description / Overview
+              </label>
+              <textarea
+                rows={3}
+                placeholder="Provide details about what is included in this document..."
+                value={formFields.description}
+                onChange={(e) => setFormFields(prev => ({ ...prev, description: e.target.value }))}
+                className="w-full p-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors"
+              />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Target Class Select */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Class</label>
-              <select
-                disabled={formFields.visibility !== 'Specific Class' && formFields.visibility !== 'Specific Subject'}
-                value={formFields.class}
-                onChange={(e) => {
-                  const val = e.target.value
-                  setFormFields(prev => ({ ...prev, class: val, subject: '' }))
-                  loadClassSubjects(val)
-                }}
-                className={cn(
-                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
-                  (formFields.visibility !== 'Specific Class' && formFields.visibility !== 'Specific Subject') && "opacity-40 cursor-not-allowed bg-[#0A2238]"
-                )}
-              >
-                <option value="">Select Target Class...</option>
-                {classes.map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              {validationErrors.class && (
-                <p className="text-[10px] text-red-500 mt-1 font-bold">{validationErrors.class}</p>
-              )}
+          {/* Section 2: Target Audience & Visibility */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-[#284A68] pb-2">
+              <Layers className="h-4 w-4 text-[#F4B400]" />
+              <h3 className="text-xs font-black uppercase text-[#F8FAFC] tracking-wider">Target Audience & Visibility</h3>
             </div>
 
-            {/* Target Subject Select */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Subject</label>
-              <select
-                disabled={formFields.visibility !== 'Specific Subject'}
-                value={formFields.subject}
-                onChange={(e) => setFormFields(prev => ({ ...prev, subject: e.target.value }))}
-                className={cn(
-                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
-                  formFields.visibility !== 'Specific Subject' && "opacity-40 cursor-not-allowed bg-[#0A2238]"
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                  Visibility Scope *
+                </label>
+                <select
+                  value={formFields.visibility}
+                  onChange={(e) => {
+                    const vis = e.target.value
+                    setFormFields(prev => ({ ...prev, visibility: vis }))
+                    if (vis === 'Entire Institute' || vis === 'Teachers Only') {
+                      setFormFields(prev => ({ ...prev, class: '', subject: '' }))
+                      setClassSubjects([])
+                    }
+                  }}
+                  className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors"
+                >
+                  {visibilities.map(v => (
+                    <option key={v} value={v}>{v}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                  Target Class {(formFields.visibility === 'Specific Class' || formFields.visibility === 'Specific Subject') && '*'}
+                </label>
+                <select
+                  disabled={formFields.visibility === 'Entire Institute' || formFields.visibility === 'Teachers Only'}
+                  value={formFields.class}
+                  onChange={(e) => {
+                    const cls = e.target.value
+                    setFormFields(prev => ({ ...prev, class: cls, subject: '' }))
+                    loadClassSubjects(cls)
+                  }}
+                  className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors disabled:opacity-50"
+                >
+                  <option value="">Select Class</option>
+                  {classes.map(c => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+                {validationErrors.class && (
+                  <p className="text-[10px] text-red-400 mt-1 font-bold">{validationErrors.class}</p>
                 )}
-              >
-                <option value="">Select Target Subject...</option>
-                {classSubjectsLoading ? (
-                  <option disabled>Loading subjects...</option>
-                ) : classSubjects.length === 0 ? (
-                  <option disabled>No subjects available for this class</option>
-                ) : (
-                  classSubjects.map(sub => (
-                    <option key={sub._id} value={sub._id}>{sub.name} ({sub.code})</option>
-                  ))
+              </div>
+
+              <div>
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block mb-1.5">
+                  Target Subject {formFields.visibility === 'Specific Subject' && '*'}
+                </label>
+                <select
+                  disabled={!formFields.class || formFields.visibility === 'Entire Institute' || formFields.visibility === 'Teachers Only'}
+                  value={formFields.subject}
+                  onChange={(e) => setFormFields(prev => ({ ...prev, subject: e.target.value }))}
+                  className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors disabled:opacity-50"
+                >
+                  <option value="">Select Subject</option>
+                  {classSubjectsLoading ? (
+                    <option disabled>Loading subjects...</option>
+                  ) : (
+                    classSubjects.map(s => (
+                      <option key={s._id} value={s._id}>{s.name}</option>
+                    ))
+                  )}
+                </select>
+                {validationErrors.subject && (
+                  <p className="text-[10px] text-red-400 mt-1 font-bold">{validationErrors.subject}</p>
                 )}
-              </select>
-              {validationErrors.subject && (
-                <p className="text-[10px] text-red-500 mt-1 font-bold">{validationErrors.subject}</p>
-              )}
+              </div>
             </div>
           </div>
 
-          {/* Resource attachments file selector */}
-          <div className="flex flex-col gap-4 border border-[#284A68] p-4.5 rounded-2xl bg-[#0A2238]/50">
-            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Resource File or External Link</span>
-            
-            {/* Existing File Badge with Remove File Option in Edit Mode */}
+          {/* Section 3: File Upload & External Link Section */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-[#284A68] pb-2">
+              <Paperclip className="h-4 w-4 text-[#F4B400]" />
+              <h3 className="text-xs font-black uppercase text-[#F8FAFC] tracking-wider">File Attachment or External URL</h3>
+            </div>
+
+            {/* Currently Attached File Card (If Editing Existing Resource) */}
             {currentResource && (currentResource.cloudPublicId || (currentResource.resourceUrl && !currentResource.externalUrl && !currentResource.youtubeId)) && (
-              <div className="space-y-1.5">
-                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase tracking-wider block">Currently Attached File</span>
+              <div className="p-4 rounded-2xl bg-[#0A2238] border border-[#284A68] space-y-2">
+                <span className="text-[10px] font-black uppercase text-[#7F94AA] tracking-wider block">
+                  Currently Attached File
+                </span>
                 {!removeFile ? (
                   <div className="flex items-center justify-between bg-[#102B45] border border-[#284A68] p-3 rounded-xl shadow-sm">
-                    <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                      <Paperclip className="h-4 w-4 text-[#F4B400] shrink-0" />
+                    <div className="flex items-center gap-3 min-w-0 pr-2">
+                      <div className="h-8 w-8 rounded-lg bg-[#163554] border border-[#284A68] flex items-center justify-center text-[#F4B400] shrink-0">
+                        <FileText className="h-4 w-4" />
+                      </div>
                       <div className="truncate">
-                        <span className="text-xs font-bold text-[#F8FAFC] block truncate">{currentResource.fileName || 'Attached File'}</span>
-                        <span className="text-[10px] text-[#7F94AA] font-semibold block">{formatFileSize(currentResource.fileSize)}</span>
+                        <span className="text-xs font-extrabold text-[#F8FAFC] block truncate">
+                          {currentResource.fileName || 'Attached File'}
+                        </span>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-[10px] text-[#7F94AA] font-mono font-bold">
+                            {formatFileSize(currentResource.fileSize)}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-[#163554] text-[#B6C5D6] uppercase">
+                            {currentResource.resourceType || 'File'}
+                          </span>
+                        </div>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setRemoveFile(true)}
-                      className="h-7 px-3 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-[10px] font-extrabold flex items-center gap-1 cursor-pointer transition-colors border border-red-100 shrink-0"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Remove File</span>
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {currentResource.resourceUrl && (
+                        <button
+                          type="button"
+                          onClick={() => handleDownload(currentResource)}
+                          className="h-7 px-2.5 rounded-lg bg-[#163554] hover:bg-[#1B436C] text-[#F8FAFC] text-[10px] font-extrabold flex items-center gap-1 cursor-pointer border border-[#284A68]"
+                        >
+                          <Download className="h-3 w-3 text-emerald-400" />
+                          <span>Download</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setRemoveFile(true)}
+                        className="h-7 px-2.5 rounded-lg bg-red-950/80 hover:bg-red-900/80 text-red-300 text-[10px] font-extrabold flex items-center gap-1 cursor-pointer border border-red-800/80"
+                      >
+                        <Trash2 className="h-3 w-3" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-between bg-red-50 border border-red-200 p-3 rounded-xl text-red-700">
-                    <span className="text-xs font-bold">File will be removed when resource is saved</span>
+                  <div className="flex items-center justify-between bg-red-950/60 border border-red-800/80 p-3 rounded-xl text-red-200">
+                    <span className="text-xs font-bold">Attachment will be removed when saved</span>
                     <button
                       type="button"
                       onClick={() => setRemoveFile(false)}
@@ -1247,42 +1377,67 @@ export default function Resources() {
               </div>
             )}
 
+            {/* Newly Selected File Card */}
+            {selectedFile && (
+              <div className="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-800/80 flex items-center justify-between">
+                <div className="flex items-center gap-3 min-w-0 pr-2">
+                  <div className="h-8 w-8 rounded-lg bg-emerald-900/60 border border-emerald-700/80 flex items-center justify-center text-emerald-400 shrink-0">
+                    <Paperclip className="h-4 w-4" />
+                  </div>
+                  <div className="truncate">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-extrabold text-emerald-200 truncate">{selectedFile.name}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-emerald-900 text-emerald-300 uppercase">
+                        New file selected
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-emerald-400 font-mono font-bold block mt-0.5">
+                      Size: {formatFileSize(selectedFile.size)} ({getFileLimitForUpload(selectedFile).label} limit)
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedFile(null)}
+                  className="h-7 w-7 rounded-lg bg-emerald-900/60 hover:bg-emerald-900 text-emerald-300 flex items-center justify-center cursor-pointer border border-emerald-700/80"
+                  title="Clear selected file"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+
+            {/* File Upload Zone / External Link Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-              {/* File Attachment Selector */}
+              {/* Upload Input */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">
-                  Upload File (Max 50MB, Videos 500MB)
+                  Upload File
                 </label>
-                <div className="flex items-center gap-3 h-10">
-                  <label className="h-10 px-4 rounded-xl border border-[#284A68] hover:bg-[#163554] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-[#B6C5D6] transition-colors bg-[#102B45] select-none shadow-sm shrink-0">
+                <div className="p-3 bg-[#0A2238] border border-[#284A68] rounded-xl flex items-center gap-3">
+                  <label className="h-9 px-3.5 rounded-lg border border-[#284A68] hover:bg-[#163554] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-[#F8FAFC] transition-colors bg-[#102B45] shrink-0">
                     <Paperclip className="h-4 w-4 text-[#F4B400]" />
-                    <span>Choose File</span>
+                    <span>{selectedFile ? 'Change File' : 'Choose File'}</span>
                     <input 
                       type="file" 
-                      onChange={(e) => {
-                        if (e.target.files && e.target.files[0]) {
-                          setSelectedFile(e.target.files[0])
-                          setRemoveFile(false)
-                          setFormFields(prev => ({ ...prev, externalUrl: '' }))
-                        }
-                      }} 
+                      onChange={handleFileChange}
                       className="hidden" 
                     />
                   </label>
-                  <span className="text-[10px] text-[#B6C5D6] font-extrabold max-w-[150px] truncate">
-                    {selectedFile ? selectedFile.name : (removeFile ? 'File removed' : (currentResource?.cloudPublicId ? 'Using attached file' : 'No file selected'))}
+                  <span className="text-[10px] text-[#7F94AA] font-bold">
+                    PDFs ≤ 500MB | Images ≤ 100MB | Videos ≤ 2GB
                   </span>
                 </div>
               </div>
 
-              {/* External Video / Drive Link Input */}
+              {/* External Link Input */}
               <div className="flex flex-col gap-1.5">
                 <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">
-                  OR External URL (Drive, YouTube, Shorts, MP4)
+                  OR External URL (Drive, YouTube, Shorts, Web)
                 </label>
                 <input
                   type="text"
-                  placeholder="https://..."
+                  placeholder="https://drive.google.com/... or https://youtube.com/..."
                   value={formFields.externalUrl}
                   onChange={(e) => {
                     setFormFields(prev => ({ ...prev, externalUrl: e.target.value }))
@@ -1290,36 +1445,29 @@ export default function Resources() {
                       setSelectedFile(null)
                     }
                   }}
-                  className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
+                  className="h-11 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] text-[#F8FAFC] focus:border-[#F4B400] transition-colors w-full"
                 />
               </div>
             </div>
             {validationErrors.file && (
-              <p className="text-[10px] text-red-500 font-bold">{validationErrors.file}</p>
+              <p className="text-[10px] text-red-400 font-bold">{validationErrors.file}</p>
             )}
           </div>
 
-          {/* Tags list */}
-          <Input
-            label="Tags (Comma separated)"
-            type="text"
-            placeholder="trigonometry, formulas, cheat sheet"
-            value={formFields.tags}
-            onChange={(e) => setFormFields(prev => ({ ...prev, tags: e.target.value }))}
-            className="text-xs font-semibold"
-          />
+          {/* Section 4: Publishing Options */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-[#284A68] pb-2">
+              <Calendar className="h-4 w-4 text-[#F4B400]" />
+              <h3 className="text-xs font-black uppercase text-[#F8FAFC] tracking-wider">Publishing Schedule</h3>
+            </div>
 
-          {/* Publishing workflow radios */}
-          <div className="flex flex-col gap-2 border border-[#284A68] p-4 rounded-2xl bg-[#0A2238]/50">
-            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Publishing</span>
-            
             {currentResource && currentResource.status === 'Published' ? (
-              <div className="text-xs font-semibold text-[#B6C5D6] flex items-center gap-1.5 py-1">
-                <Check className="h-4 w-4 text-emerald-500" />
-                <span>Published Immediately ({formatDateDisplay(currentResource.publishAt)})</span>
+              <div className="text-xs font-bold text-emerald-400 flex items-center gap-1.5 py-1">
+                <Check className="h-4 w-4 text-emerald-400" />
+                <span>Published ({formatDateDisplay(currentResource.publishAt)})</span>
               </div>
             ) : (
-              <div className="flex flex-col gap-2.5 mt-1 select-none">
+              <div className="flex items-center gap-6 select-none">
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#F8FAFC]">
                   <input
                     type="radio"
@@ -1327,7 +1475,7 @@ export default function Resources() {
                     value="instant"
                     checked={formFields.publishMode === 'instant'}
                     onChange={() => setFormFields(prev => ({ ...prev, publishMode: 'instant' }))}
-                    className="text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-4 w-4"
+                    className="text-[#F4B400] focus:ring-[#F4B400] cursor-pointer h-4 w-4"
                   />
                   <span>Publish Instantly</span>
                 </label>
@@ -1338,45 +1486,46 @@ export default function Resources() {
                     value="scheduled"
                     checked={formFields.publishMode === 'scheduled'}
                     onChange={() => setFormFields(prev => ({ ...prev, publishMode: 'scheduled' }))}
-                    className="text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-4 w-4"
+                    className="text-[#F4B400] focus:ring-[#F4B400] cursor-pointer h-4 w-4"
                   />
                   <span>Schedule for Later</span>
                 </label>
               </div>
             )}
+
+            {formFields.publishMode === 'scheduled' && !(currentResource && currentResource.status === 'Published') && (
+              <div className="w-full sm:w-72">
+                <Input
+                  label="Schedule Date & Time *"
+                  type="datetime-local"
+                  value={formFields.publishAt}
+                  onChange={(e) => setFormFields(prev => ({ ...prev, publishAt: e.target.value }))}
+                  error={validationErrors.publishAt}
+                  className="text-xs font-semibold"
+                  min={getLocalISOString()}
+                />
+              </div>
+            )}
           </div>
 
-          {formFields.publishMode === 'scheduled' && !(currentResource && currentResource.status === 'Published') && (
-            <div>
-              <Input
-                label="Publish At *"
-                type="datetime-local"
-                value={formFields.publishAt}
-                onChange={(e) => setFormFields(prev => ({ ...prev, publishAt: e.target.value }))}
-                error={validationErrors.publishAt}
-                className="text-xs font-semibold"
-                min={getLocalISOString()}
-              />
-            </div>
-          )}
-
-          <div className="flex justify-end gap-2 border-t border-[#284A68] pt-4 mt-4 select-none">
+          {/* Sticky Modal Action Footer */}
+          <div className="flex items-center justify-end gap-3 border-t border-[#284A68] pt-4 mt-6 select-none">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsAddEditModalOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
+              className="h-10 px-5 rounded-xl text-xs font-extrabold border border-[#284A68] text-[#B6C5D6] hover:bg-[#163554]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="h-10 px-6 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-1.5"
+              className="h-10 px-6 rounded-xl text-xs font-extrabold bg-[#F4B400] hover:bg-[#F4B400]/90 text-[#061826] flex items-center justify-center gap-2 shadow-md cursor-pointer"
             >
               {submitting ? (
                 <>
-                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  <RefreshCw className="h-4 w-4 animate-spin" />
                   <span>Saving...</span>
                 </>
               ) : (
@@ -1387,255 +1536,292 @@ export default function Resources() {
         </form>
       </Modal>
 
-      {/* VIEW DETAILS MODAL */}
+      {/* VIEW RESOURCE DETAILS MODAL */}
       <Modal
         isOpen={isViewModalOpen}
         onClose={() => setIsViewModalOpen(false)}
-        title="View Resource"
+        title="View Learning Resource"
         size="lg"
       >
         {currentResource && (
-          <div className="space-y-5 text-left text-xs font-semibold text-slate-655">
-            <div className="border-b border-[#284A68] pb-4">
-              <div className="flex items-center gap-2 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase mb-1 select-none">
-                <span>Category:</span>
-                <span className="text-[#B6C5D6] bg-[#163554] px-2 py-0.5 rounded text-[8px] font-black">
-                  {currentResource.category}
-                </span>
-                <span className={cn(
-                  "px-2.5 py-0.5 rounded-full border text-[8px] font-black tracking-widest",
-                  getTypeBadgeClass(currentResource.resourceType)
-                )}>
-                  {currentResource.resourceType}
-                </span>
+          <div className="space-y-6 text-left text-xs font-semibold text-[#B6C5D6]">
+            {/* Header / Title overview */}
+            <div className="border-b border-[#284A68] pb-4 flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  {renderFormatBadge(currentResource.resourceType)}
+                  {getVisibilityBadge(currentResource.visibility, currentResource.class)}
+                </div>
+                <h2 className="text-lg font-black text-[#F8FAFC]">{currentResource.title}</h2>
+                <p className="text-xs text-[#7F94AA] font-normal">{currentResource.description || 'No description provided.'}</p>
               </div>
-              <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight mt-1.5 leading-snug">
-                {currentResource.title}
-              </h3>
-              {currentResource.description && (
-                <p className="text-[11px] font-bold text-[#7F94AA] mt-2">
-                  {currentResource.description}
-                </p>
-              )}
             </div>
 
-            {/* Embedded preview player logic */}
-            <div className="w-full">
-              {(currentResource.resourceType === 'YouTube Video' || currentResource.youtubeId) ? (
-                <div className="w-full aspect-video rounded-2xl overflow-hidden border border-[#284A68] shadow-sm bg-black">
+            {/* Embedded YouTube Video Preview */}
+            {currentResource.youtubeId && (
+              <div className="space-y-2">
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">YouTube Video Player</span>
+                <div className="rounded-2xl overflow-hidden border border-[#284A68] aspect-video bg-black shadow-lg">
                   <iframe
-                    src={`https://www.youtube.com/embed/${currentResource.youtubeId || extractYoutubeId(currentResource.externalUrl || currentResource.resourceUrl)}`}
+                    width="100%"
+                    height="100%"
+                    src={`https://www.youtube.com/embed/${currentResource.youtubeId}`}
                     title={currentResource.title}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
-                    className="w-full h-full"
                   />
                 </div>
-              ) : (currentResource.resourceType === 'Video' || currentResource.resourceType === 'Cloud Video' || (currentResource.resourceType === 'External Link' && currentResource.resourceUrl?.match(/\.(mp4|webm|mov|ogg)$/i))) ? (
+              </div>
+            )}
+
+            {/* HTML5 Video Preview */}
+            {!currentResource.youtubeId && (currentResource.resourceType === 'Video' || currentResource.resourceType === 'Cloud Video' || (currentResource.resourceUrl && currentResource.resourceUrl.match(/\.(mp4|webm|mov|mkv|avi)$/i))) && currentResource.resourceUrl && (
+              <div className="space-y-2">
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Video Player</span>
                 <video
                   controls
-                  autoPlay
                   src={currentResource.resourceUrl}
-                  className="w-full aspect-video rounded-2xl border border-[#284A68] bg-black shadow-sm"
+                  className="w-full max-h-96 rounded-2xl border border-[#284A68] bg-black shadow-lg"
                 />
-              ) : currentResource.resourceType === 'PDF' ? (
-                <iframe
-                  src={currentResource.resourceUrl}
-                  title={currentResource.title}
-                  className="w-full h-[450px] rounded-2xl border border-[#284A68] shadow-sm"
-                />
-              ) : currentResource.resourceType === 'Image' ? (
-                <div className="flex justify-center bg-[#0A2238] border border-[#284A68] p-4 rounded-2xl max-h-[400px] overflow-hidden">
-                  <img 
-                    src={currentResource.resourceUrl} 
-                    alt={currentResource.title} 
-                    className="max-w-full max-h-[350px] object-contain rounded-xl shadow-sm" 
+              </div>
+            )}
+
+            {/* Image Preview */}
+            {(currentResource.resourceType === 'Image' || (currentResource.resourceUrl && currentResource.resourceUrl.match(/\.(jpg|jpeg|png|webp|gif|svg)$/i))) && currentResource.resourceUrl && (
+              <div className="space-y-2">
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Image Preview</span>
+                <div className="p-3 bg-[#0A2238] rounded-2xl border border-[#284A68] flex items-center justify-center">
+                  <img
+                    src={currentResource.resourceUrl}
+                    alt={currentResource.title}
+                    className="max-h-96 w-auto rounded-xl object-contain shadow-md"
                   />
                 </div>
-              ) : isOfficePreviewable(currentResource) ? (
+              </div>
+            )}
+
+            {/* PDF Preview */}
+            {(currentResource.resourceType === 'PDF' || (currentResource.resourceUrl && currentResource.resourceUrl.toLowerCase().includes('.pdf'))) && currentResource.resourceUrl && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase">PDF Preview</span>
+                  <a href={currentResource.resourceUrl} target="_blank" rel="noopener noreferrer" className="text-[11px] text-[#F4B400] hover:underline font-bold">
+                    Open PDF in New Tab ↗
+                  </a>
+                </div>
                 <iframe
-                  src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentResource.resourceUrl)}`}
+                  src={currentResource.resourceUrl}
                   title={currentResource.title}
-                  className="w-full h-[450px] rounded-2xl border border-[#284A68] shadow-sm"
+                  className="w-full h-[420px] rounded-2xl border border-[#284A68] bg-[#0A2238]"
                 />
-              ) : (
-                <div className="bg-[#0A2238] border border-[#284A68] p-8 rounded-2xl flex flex-col items-center justify-center gap-3">
-                  <FileText className="h-12 w-12 text-slate-350" />
-                  <div className="text-center space-y-1">
-                    <span className="text-xs font-bold text-[#F8FAFC] block">No inline preview available</span>
-                    <span className="text-[10px] text-[#7F94AA] font-medium block">You can view or download this resource using the action below.</span>
-                  </div>
+              </div>
+            )}
+
+            {/* External Link Section */}
+            {currentResource.externalUrl && (
+              <div className="p-4 rounded-2xl bg-[#0A2238] border border-[#284A68] flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">External URL Link</span>
+                  <a
+                    href={currentResource.externalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-bold text-[#F4B400] hover:underline truncate block mt-0.5"
+                  >
+                    {currentResource.externalUrl}
+                  </a>
                 </div>
-              )}
-            </div>
+                <a
+                  href={currentResource.externalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-9 px-4 rounded-xl bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] text-xs font-extrabold flex items-center gap-1.5 shrink-0"
+                >
+                  <LinkIcon className="h-4 w-4" />
+                  <span>Open Link</span>
+                </a>
+              </div>
+            )}
 
-            {/* Metadata information block */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[#284A68] pt-4.5 text-[11px] select-none">
+            {/* Document Details Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-[#0A2238] border border-[#284A68]">
               <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Target Class</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {currentResource.class || 'Entire Institute'}
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Category</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{currentResource.category}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Visibility</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{currentResource.visibility}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Target Class</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{currentResource.class || 'All Classes'}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Subject</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{currentResource.subject?.name || 'All Subjects'}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">File Size</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC] font-mono">{formatFileSize(currentResource.fileSize)}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Uploaded By</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">
+                  {currentResource.uploadedBy?.name || currentResource.uploadedBy?.firstName || currentResource.uploadedBy?.email || 'Admin'}
                 </span>
               </div>
-
-              {currentResource.subject && (
-                <div>
-                  <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Subject</span>
-                  <span className="text-[#F8FAFC] block mt-1 font-bold">
-                    {currentResource.subject.name || currentResource.subject}
-                  </span>
-                </div>
-              )}
-
               <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Uploaded By</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {currentResource.uploadedBy?.name || 'Academic Admin'}
-                </span>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Views / Downloads</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{currentResource.viewCount || 0} / {currentResource.downloadCount || 0}</span>
               </div>
-
               <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Publish Date</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {formatDateDisplay(currentResource.publishAt)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Downloads</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {currentResource.downloadCount || 0} times
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Views Count</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {currentResource.viewCount || 0} views
-                </span>
-              </div>
-
-              {currentResource.fileSize > 0 && (
-                <div>
-                  <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">File Size</span>
-                  <span className="text-[#F8FAFC] block mt-1 font-bold">
-                    {formatFileSize(currentResource.fileSize)}
-                  </span>
-                </div>
-              )}
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Visibility</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {currentResource.visibility}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Last Updated</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {formatDateDisplay(currentResource.updatedAt)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Last Viewed</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {formatDateDisplay(currentResource.lastViewedAt)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Most Active Class</span>
-                <span className="text-[#F8FAFC] block mt-1 font-bold">
-                  {getMostActiveClass(currentResource.classAnalytics)}
-                </span>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Date Published</span>
+                <span className="text-xs font-extrabold text-[#F8FAFC]">{formatDateDisplay(currentResource.publishAt || currentResource.createdAt)}</span>
               </div>
             </div>
 
-            {/* Render tags */}
+            {/* Tags */}
             {currentResource.tags && currentResource.tags.length > 0 && (
-              <div className="border-t border-[#284A68] pt-3">
-                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Tags</span>
-                <div className="flex flex-wrap gap-1.5 mt-1.5">
-                  {currentResource.tags.map(tag => (
-                    <span key={tag} className="px-2.5 py-0.5 rounded-full bg-[#0A2238] border border-[#284A68] text-[#B6C5D6] text-[9px] font-bold">
-                      #{tag}
+              <div className="space-y-1.5">
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase block">Tags</span>
+                <div className="flex flex-wrap gap-1.5">
+                  {currentResource.tags.map((t, idx) => (
+                    <span key={idx} className="px-2.5 py-1 rounded-lg bg-[#163554] border border-[#284A68] text-[10px] text-[#B6C5D6] font-bold">
+                      #{t}
                     </span>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-4 border-t border-[#284A68] select-none">
-              <span className="text-[10px] text-[#7F94AA] font-bold">Uploaded on {formatDateDisplay(currentResource.createdAt)}</span>
-              <div className="flex gap-2">
+            {/* Action Buttons Footer */}
+            <div className="flex items-center justify-end gap-3 border-t border-[#284A68] pt-4 select-none">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsViewModalOpen(false)}
+                className="h-9 px-4 rounded-xl border border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] text-xs font-bold"
+              >
+                Close
+              </Button>
+              {isTeacherOrAdmin && (
                 <Button
-                  variant="outline"
-                  onClick={() => setIsViewModalOpen(false)}
-                  className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
+                  onClick={() => {
+                    setIsViewModalOpen(false)
+                    handleOpenEdit(currentResource)
+                  }}
+                  className="h-9 px-4 rounded-xl bg-[#163554] hover:bg-[#1C426C] text-[#F8FAFC] text-xs font-extrabold flex items-center gap-1.5 border border-[#284A68]"
                 >
-                  Close
+                  <Edit3 className="h-3.5 w-3.5 text-[#F4B400]" />
+                  <span>Edit Resource</span>
                 </Button>
-                {currentResource.resourceType !== 'YouTube Video' && currentResource.resourceType !== 'External Link' && currentResource.resourceUrl && (
-                  <Button
-                    onClick={() => handleDownload(currentResource)}
-                    className="h-10 px-6 rounded-full text-xs font-extrabold bg-brand-blue-500 hover:bg-brand-blue-600 text-[#061826] flex items-center justify-center gap-1.5"
-                  >
-                    <Download className="h-4 w-4" />
-                    <span>Download File</span>
-                  </Button>
-                )}
-              </div>
+              )}
+              {currentResource.resourceUrl && (
+                <Button
+                  onClick={() => handleDownload(currentResource)}
+                  className="h-9 px-5 rounded-xl bg-[#F4B400] hover:bg-[#F4B400]/90 text-[#061826] text-xs font-extrabold flex items-center gap-1.5 shadow-sm"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Resource</span>
+                </Button>
+              )}
             </div>
           </div>
         )}
       </Modal>
 
-      {/* DELETE CONFIRM MODAL */}
+      {/* SINGLE DELETE CONFIRMATION MODAL */}
       <Modal
         isOpen={isDeleteConfirmOpen}
         onClose={() => setIsDeleteConfirmOpen(false)}
-        title="Delete Resource"
+        title="Confirm Delete Resource"
         size="sm"
       >
-        <div className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
-          <div className="flex items-start gap-3 bg-red-50 p-4.5 rounded-2xl border border-red-100 text-red-700">
-            <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-            <div className="space-y-1">
-              <h4 className="font-extrabold text-red-800">Confirm Deletion</h4>
-              <p className="text-[11px] font-semibold text-red-600 leading-relaxed">
-                Are you sure you want to delete this resource? Students and parents will lose access immediately.
-              </p>
+        <div className="space-y-4 text-left">
+          <div className="p-4 rounded-2xl bg-red-950/40 border border-red-800/80 text-red-200 text-xs font-semibold space-y-2">
+            <div className="flex items-center gap-2 text-red-400 font-extrabold">
+              <AlertCircle className="h-4 w-4" />
+              <span>Permanent Delete Warning</span>
             </div>
+            <p>
+              Are you sure you want to delete <strong className="text-white">"{currentResource?.title}"</strong>?
+              This file will be permanently removed from cloud storage and database index.
+            </p>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#284A68] select-none">
+          <div className="flex justify-end gap-3 pt-2 select-none">
             <Button
               variant="outline"
               onClick={() => setIsDeleteConfirmOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
+              className="h-10 px-5 rounded-xl border border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] text-xs font-extrabold"
             >
               Cancel
             </Button>
             <Button
               onClick={handleConfirmDelete}
-              className="h-10 px-6 rounded-full text-xs font-extrabold bg-red-600 hover:bg-red-700 text-white shadow-sm"
+              className="h-10 px-6 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-md cursor-pointer"
             >
-              Delete Resource
+              Delete Permanently
             </Button>
           </div>
         </div>
       </Modal>
 
-      {/* AI Quiz & Test Generator Modal */}
-      <AIQuizGeneratorModal
-        isOpen={isQuizModalOpen}
-        onClose={() => setIsQuizModalOpen(false)}
-        initialResource={currentResource}
-      />
+      {/* BULK DELETE CONFIRMATION MODAL */}
+      <Modal
+        isOpen={isBulkDeleteConfirmOpen}
+        onClose={() => setIsBulkDeleteConfirmOpen(false)}
+        title="Confirm Bulk Delete Resources"
+        size="sm"
+      >
+        <div className="space-y-4 text-left">
+          <div className="p-4 rounded-2xl bg-red-950/40 border border-red-800/80 text-red-200 text-xs font-semibold space-y-2">
+            <div className="flex items-center gap-2 text-red-400 font-extrabold">
+              <AlertCircle className="h-4 w-4" />
+              <span>Bulk Delete Warning</span>
+            </div>
+            <p>
+              Are you sure you want to delete <strong className="text-white">{selectedResources.length} selected resources</strong>?
+              These files will be permanently removed from cloud storage.
+            </p>
+          </div>
 
+          <div className="flex justify-end gap-3 pt-2 select-none">
+            <Button
+              variant="outline"
+              onClick={() => setIsBulkDeleteConfirmOpen(false)}
+              className="h-10 px-5 rounded-xl border border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] text-xs font-extrabold"
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={bulkDeleting}
+              onClick={handleBulkDelete}
+              className="h-10 px-6 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-md cursor-pointer flex items-center gap-2"
+            >
+              {bulkDeleting ? (
+                <>
+                  <RefreshCw className="h-4 w-4 animate-spin" />
+                  <span>Deleting...</span>
+                </>
+              ) : (
+                <span>Delete {selectedResources.length} Resources</span>
+              )}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* AI QUIZ GENERATOR MODAL */}
+      {isQuizModalOpen && (
+        <AIQuizGeneratorModal
+          isOpen={isQuizModalOpen}
+          onClose={() => setIsQuizModalOpen(false)}
+          resources={resources}
+        />
+      )}
     </div>
   )
 }

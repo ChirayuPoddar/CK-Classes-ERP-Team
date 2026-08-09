@@ -88,7 +88,7 @@ const resourceFilter = (req, file, cb) => {
 const uploadResource = multer({
   storage: storage,
   limits: {
-    fileSize: 4 * 1024 * 1024 // 4MB (fits Vercel serverless request body limit of 4.5MB)
+    fileSize: 2 * 1024 * 1024 * 1024 // 2GB
   },
   fileFilter: resourceFilter
 })
@@ -101,7 +101,7 @@ const handleUploadResource = (req, res, next) => {
           return res.status(400).json({
             success: false,
             code: 'FILE_TOO_LARGE',
-            message: 'File size exceeds maximum supported upload limit of 4MB.'
+            message: 'File size exceeds maximum supported upload limit (PDFs 500MB, Images 100MB, Videos 2GB).'
           })
         }
         return res.status(400).json({

@@ -50,7 +50,8 @@ class AttendanceService {
    * Supports pagination if filters.page is provided.
    */
   async getAttendanceSessions(filters = {}) {
-    const { classId, teacherId, subjectId, date, startDate, endDate, status, search, page, limit } = filters
+    const options = filters || {}
+    const { classId, teacherId, subjectId, date, startDate, endDate, status, search, page, limit } = options
     
     // If paginated is requested
     if (page !== undefined) {

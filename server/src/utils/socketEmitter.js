@@ -118,5 +118,10 @@ module.exports = {
     emitEvent('users:updated', data)
     emitEvent('dashboard:updated', data)
   },
-  notifyAnnouncementsUpdated: (data) => emitEvent('announcements:updated', data)
+  notifyAnnouncementsUpdated: (data) => emitEvent('announcements:updated', data),
+  notifyResourcesUpdated: (data) => {
+    emitEvent('resources:updated', data)
+    emitEvent('resource:updated', data)
+    emitEvent('dashboard:updated', data)
+  }
 }

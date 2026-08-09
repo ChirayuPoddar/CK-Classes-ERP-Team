@@ -9,6 +9,7 @@ const { validateCreateResource, validateUpdateResource } = require('../validator
 // Read-only paths
 router.get('/', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.getAllResources)
 router.get('/dashboard-stats', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.getDashboardStats)
+router.get('/stats', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.getDashboardStats)
 router.get('/:id', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.getResourceById)
 router.post('/:id/download', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.incrementDownload)
 router.post('/:id/view', verifyToken, requirePermission(PERMISSIONS.RESOURCES_VIEW), ResourceController.incrementView)

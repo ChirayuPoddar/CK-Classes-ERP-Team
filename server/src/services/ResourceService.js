@@ -64,10 +64,22 @@ class ResourceService {
 
     // 1. Validation size limit checks
     if (file) {
-      const isVideo = file.mimetype.startsWith('video/')
-      const limit = isVideo ? 500 * 1024 * 1024 : 4 * 1024 * 1024
+      const isVideo = file.mimetype.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.originalname)
+      const isImage = file.mimetype.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.originalname)
+      const isPdfOrDoc = file.mimetype === 'application/pdf' || /\.(pdf|doc|docx|ppt|pptx|xls|xlsx)$/i.test(file.originalname)
+
+      let limit = 2 * 1024 * 1024 * 1024 // 2GB default
+      let label = '2GB'
+      if (isImage) {
+        limit = 100 * 1024 * 1024 // 100MB
+        label = '100MB'
+      } else if (isPdfOrDoc) {
+        limit = 500 * 1024 * 1024 // 500MB
+        label = '500MB'
+      }
+
       if (file.size > limit) {
-        const err = new Error(isVideo ? 'Video file size exceeds the 500MB limit.' : 'File size exceeds the maximum supported 4MB serverless upload limit.')
+        const err = new Error(`File size exceeds the ${label} upload limit.`)
         err.statusCode = 400
         err.code = 'FILE_TOO_LARGE'
         throw err
@@ -78,7 +90,8 @@ class ResourceService {
       docData.fileName = file.originalname
 
       // Upload to ImageKit
-      const folderPath = `ck-classes/resources/${docData.class || 'general'}`
+      const cleanClass = (docData.class || 'general').toString().trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_-]/g, '')
+      const folderPath = `/ck-classes/resources/${cleanClass}`
       const uploadRes = await ImageKitStorageService.uploadDocument(file, folderPath)
       
       docData.resourceUrl = uploadRes.url
@@ -113,8 +126,12 @@ class ResourceService {
       docData.publishAt = new Date()
     }
 
-    if (docData.subject === 'null' || docData.subject === '') {
+    if (!docData.subject || docData.subject === 'null' || docData.subject === 'undefined' || docData.subject === '' || !mongoose.Types.ObjectId.isValid(docData.subject)) {
       docData.subject = null
+    }
+
+    if (!docData.class || docData.class === 'null' || docData.class === 'undefined' || docData.class === '') {
+      docData.class = null
     }
 
     // Parse tags array
@@ -188,10 +205,25 @@ class ResourceService {
     }
 
     if (file) {
-      const isVideo = file.mimetype.startsWith('video/')
-      const limit = isVideo ? 500 * 1024 * 1024 : 50 * 1024 * 1024
+      const isVideo = file.mimetype.startsWith('video/') || /\.(mp4|mov|webm|mkv|avi)$/i.test(file.originalname)
+      const isImage = file.mimetype.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(file.originalname)
+      const isPdfOrDoc = file.mimetype === 'application/pdf' || /\.(pdf|doc|docx|ppt|pptx|xls|xlsx)$/i.test(file.originalname)
+
+      let limit = 2 * 1024 * 1024 * 1024 // 2GB default
+      let label = '2GB'
+      if (isImage) {
+        limit = 100 * 1024 * 1024 // 100MB
+        label = '100MB'
+      } else if (isPdfOrDoc) {
+        limit = 500 * 1024 * 1024 // 500MB
+        label = '500MB'
+      }
+
       if (file.size > limit) {
-        throw new Error(isVideo ? 'Video file size exceeds the 500MB limit.' : 'File size exceeds the 50MB limit.')
+        const err = new Error(`File size exceeds the ${label} upload limit.`)
+        err.statusCode = 400
+        err.code = 'FILE_TOO_LARGE'
+        throw err
       }
 
       // Save old cloud public ID to delete ONLY AFTER new upload AND DB save succeed
@@ -204,7 +236,8 @@ class ResourceService {
       docData.fileName = file.originalname
 
       // Step 1: Upload NEW file to ImageKit FIRST
-      const folderPath = `ck-classes/resources/${docData.class || resource.class || 'general'}`
+      const cleanClass = (docData.class || resource.class || 'general').toString().trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9_-]/g, '')
+      const folderPath = `/ck-classes/resources/${cleanClass}`
       newUploadRes = await ImageKitStorageService.uploadDocument(file, folderPath)
       
       docData.resourceUrl = newUploadRes.url
@@ -256,8 +289,12 @@ class ResourceService {
       throw new Error('Either a file upload or an external URL is required.')
     }
 
-    if (docData.subject === 'null' || docData.subject === '') {
+    if (!docData.subject || docData.subject === 'null' || docData.subject === 'undefined' || docData.subject === '' || !mongoose.Types.ObjectId.isValid(docData.subject)) {
       docData.subject = null
+    }
+
+    if (!docData.class || docData.class === 'null' || docData.class === 'undefined' || docData.class === '') {
+      docData.class = null
     }
 
     // Parse tags array
@@ -466,7 +503,8 @@ class ResourceService {
       { status: 'Scheduled' }
     )
 
-    const baseFilter = { isDeleted: { $ne: true }, tenantId }
+    const tenantObjectId = new mongoose.Types.ObjectId(tenantId)
+    const baseFilter = { isDeleted: { $ne: true }, tenantId: tenantObjectId }
     const isStaff = userContext.role === 'admin' || userContext.role === 'teacher'
     if (!isStaff) {
       baseFilter.status = 'Published'
@@ -498,9 +536,16 @@ class ResourceService {
     ])
     const downloads = (downloadStats.length > 0) ? downloadStats[0].totalDownloads : 0
 
+    // Sum of all views
+    const viewStats = await Resource.aggregate([
+      { $match: baseFilter },
+      { $group: { _id: null, totalViews: { $sum: '$viewCount' } } }
+    ])
+    const views = (viewStats.length > 0) ? viewStats[0].totalViews : 0
+
     // Sum of all files size storage metrics
     const storageStats = await Resource.aggregate([
-      { $match: { isDeleted: { $ne: true }, tenantId } },
+      { $match: { isDeleted: { $ne: true }, tenantId: tenantObjectId } },
       { $group: { _id: null, totalBytes: { $sum: '$fileSize' } } }
     ])
     const storageBytes = (storageStats.length > 0) ? storageStats[0].totalBytes : 0
@@ -513,6 +558,7 @@ class ResourceService {
       pdfs,
       videos,
       downloads,
+      views,
       storageBytes,
       starredCount
     }
