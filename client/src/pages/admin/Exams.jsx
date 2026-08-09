@@ -12,7 +12,8 @@ import {
   Award,
   Info,
   Briefcase,
-  GraduationCap
+  GraduationCap,
+  ClipboardList
 } from 'lucide-react'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
@@ -830,76 +831,46 @@ export default function Exams() {
         </div>
       </div>
 
-      {/* 2. KPI Cards Panel Grid with active filter highlight */}
+      {/* 2. KPI Cards Panel Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
-        <div 
+        <DashboardStatCard
+          title="Total Exams"
+          value={stats?.totalExams || 0}
+          subtitle="Registered exams"
+          icon={Calendar}
+          isPrimary={true}
           onClick={() => setKpiFilter('all')}
-          className="cursor-pointer rounded-[24px]"
-        >
-          <DashboardStatCard
-            title="Total Exams"
-            value={stats?.totalExams || 0}
-            subtitle="Registered exams"
-            icon={Calendar}
-            iconBgColor="bg-[#F4B400]/10"
-            iconColor="text-[#F4B400]"
-            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
-          />
-        </div>
-        <div 
+        />
+        <DashboardStatCard
+          title="Upcoming"
+          value={stats?.upcomingExams || 0}
+          subtitle="Awaiting schedule"
+          icon={Calendar}
+          iconBgColor="bg-amber-950 text-amber-400"
+          iconColor="text-amber-400"
+          valueColor="text-amber-400"
           onClick={() => setKpiFilter(kpiFilter === 'upcoming' ? 'all' : 'upcoming')}
-          className={cn(
-            "cursor-pointer rounded-[24px] border border-transparent transition-all",
-            kpiFilter === 'upcoming' && "ring-2 ring-brand-blue-500/20 border-brand-blue-500"
-          )}
-        >
-          <DashboardStatCard
-            title="Upcoming"
-            value={stats?.upcomingExams || 0}
-            subtitle="Awaiting schedule"
-            icon={Calendar}
-            iconBgColor="bg-amber-50"
-            iconColor="text-amber-555"
-            valueColor="text-amber-600"
-            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
-          />
-        </div>
-        <div 
+        />
+        <DashboardStatCard
+          title="Completed"
+          value={stats?.completedExams || 0}
+          subtitle="Finished exams"
+          icon={CheckSquare}
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
           onClick={() => setKpiFilter(kpiFilter === 'completed' ? 'all' : 'completed')}
-          className={cn(
-            "cursor-pointer rounded-[24px] border border-transparent transition-all",
-            kpiFilter === 'completed' && "ring-2 ring-brand-blue-500/20 border-brand-blue-500"
-          )}
-        >
-          <DashboardStatCard
-            title="Completed"
-            value={stats?.completedExams || 0}
-            subtitle="Finished exams"
-            icon={CheckSquare}
-            iconBgColor="bg-emerald-50"
-            iconColor="text-emerald-500"
-            valueColor="text-emerald-600"
-            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
-          />
-        </div>
-        <div 
-          onClick={() => setKpiFilter(kpiFilter === 'published' ? 'all' : 'published')}
-          className={cn(
-            "cursor-pointer rounded-[24px] border border-transparent transition-all",
-            kpiFilter === 'published' && "ring-2 ring-brand-blue-500/20 border-brand-blue-500"
-          )}
-        >
-          <DashboardStatCard
-            title="Results Published"
-            value={stats?.resultsPublished || 0}
-            subtitle="Released reports"
-            icon={Award}
-            iconBgColor="bg-red-50"
-            iconColor="text-red-500"
-            valueColor="text-red-655"
-            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
-          />
-        </div>
+        />
+        <DashboardStatCard
+          title="Evaluated"
+          value={stats?.evaluatedExams || 0}
+          subtitle="Marks published"
+          icon={ClipboardList}
+          iconBgColor="bg-blue-950 text-blue-400"
+          iconColor="text-blue-400"
+          valueColor="text-blue-400"
+          onClick={() => setKpiFilter(kpiFilter === 'evaluated' ? 'all' : 'evaluated')}
+        />
       </div>
 
       {/* 4. Table Listing Panel with fixed heights and sticky headers (blinking fix integrated) */}

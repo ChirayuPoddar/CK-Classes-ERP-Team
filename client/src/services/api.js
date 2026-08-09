@@ -47,24 +47,25 @@ api.interceptors.request.use(
   }
 )
 
-const formatApiError = (error) => {
+const formatApiError = (error = {}) => {
+  if (!error) error = {}
   if (error instanceof Error && error.statusCode) {
     return error
   }
   const errorMessage = 
-    error.response?.data?.message || 
-    error.response?.data?.error?.message || 
-    (typeof error.response?.data?.error === 'string' ? error.response.data.error : null) || 
-    error.message || 
+    error?.response?.data?.message || 
+    error?.response?.data?.error?.message || 
+    (typeof error?.response?.data?.error === 'string' ? error.response.data.error : null) || 
+    error?.message || 
     'An unexpected error occurred'
   
   const customError = new Error(errorMessage)
-  customError.code = error.response?.data?.code || error.response?.data?.error?.code || error.code
-  customError.status = error.response?.status
-  customError.statusCode = error.response?.status
-  customError.response = error.response
-  customError.data = error.response?.data
-  if (error.response?.data?.errors) {
+  customError.code = error?.response?.data?.code || error?.response?.data?.error?.code || error?.code
+  customError.status = error?.response?.status
+  customError.statusCode = error?.response?.status
+  customError.response = error?.response
+  customError.data = error?.response?.data
+  if (error?.response?.data?.errors) {
     customError.errors = error.response.data.errors
   }
   return customError

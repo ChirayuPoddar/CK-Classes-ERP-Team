@@ -112,7 +112,7 @@ body {
   scrollbar-color: #284a68 #0a2238;
 }
 
-/* Global Overrides to remove every white background */
+/* Global Overrides to enforce 100% design system consistency */
 html, body, #root {
   background-color: #061826 !important;
   color: #f8fafc;
@@ -129,12 +129,41 @@ html, body, #root {
   background-color: #0a2238 !important;
 }
 
+/* Primary Buttons (Gold Background, Dark Navy Text) */
+button.bg-brand-blue-500, 
+button.bg-blue-600, 
+a.bg-brand-blue-500, 
+a.bg-blue-600,
+.btn-primary {
+  background-color: #f4b400 !important;
+  color: #061826 !important;
+  border-color: #f4b400 !important;
+  font-weight: 800 !important;
+}
+
+button.bg-brand-blue-500:hover, 
+button.bg-blue-600:hover, 
+a.bg-brand-blue-500:hover, 
+a.bg-blue-600:hover,
+.btn-primary:hover {
+  background-color: #ffd54f !important;
+  color: #061826 !important;
+}
+
+button.bg-brand-blue-500 svg, 
+button.bg-blue-600 svg, 
+a.bg-brand-blue-500 svg, 
+a.bg-blue-600 svg,
+.btn-primary svg {
+  color: #061826 !important;
+}
+
 /* Table styling */
 table {
   background-color: #102b45 !important;
 }
 
-thead, thead tr, th.bg-slate-50 {
+thead, thead tr, th.bg-slate-50, th.bg-[#0A2238] {
   background-color: #0a2238 !important;
   color: #b6c5d6 !important;
   border-color: #284a68 !important;
@@ -167,31 +196,37 @@ input::placeholder, textarea::placeholder {
 
 input:focus, select:focus, textarea:focus {
   border-color: #f4b400 !important;
+  outline: none !important;
 }
 
 /* Badges */
-.bg-emerald-50, .bg-green-50 {
+.bg-emerald-50, .bg-green-50, .bg-emerald-500\/10 {
   background-color: #064e3b !important;
   color: #6ee7b7 !important;
   border-color: #065f46 !important;
 }
 
-.bg-red-50 {
+.bg-red-50, .bg-rose-50, .bg-red-500\/10 {
   background-color: #7f1d1d !important;
   color: #fca5a5 !important;
   border-color: #991b1b !important;
 }
 
-.bg-slate-50.text-slate-600 {
+.bg-slate-50.text-slate-600, .bg-blue-50 {
   background-color: #1e3a8a !important;
   color: #93c5fd !important;
   border-color: #1e40af !important;
 }
 
-.bg-indigo-50 {
+.bg-indigo-50, .bg-amber-50 {
   background-color: #78350f !important;
   color: #fde047 !important;
   border-color: #92400e !important;
+}
+
+/* Breadcrumbs link accent */
+.text-brand-blue-600, .text-blue-600 {
+  color: #f4b400 !important;
 }
 
 /* Borders */

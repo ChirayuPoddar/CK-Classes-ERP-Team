@@ -109,6 +109,17 @@ export default function Homework() {
     setActiveHeaderFilterDropdown(prev => prev === type ? null : type)
   }
 
+  const clearFilters = () => {
+    setSearch('')
+    setClassFilter('')
+    setStatusFilter('')
+    setSubjectFilter('')
+    setSortField('')
+    setSortOrder('')
+    setSortBy('createdAt')
+    setPage(1)
+  }
+
 
 
   // Modals state
@@ -607,39 +618,38 @@ export default function Homework() {
           value={stats?.totalHomework || 0}
           subtitle="Assignments logged"
           icon={BookOpen}
-          iconBgColor="bg-[#F4B400]/10"
-          iconColor="text-[#F4B400]"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          isPrimary={true}
+          onClick={clearFilters}
         />
         <DashboardStatCard
           title="Pending"
           value={stats?.pending || 0}
           subtitle="Awaiting deadlines"
           icon={Clock}
-          iconBgColor="bg-amber-50"
-          iconColor="text-amber-550"
-          valueColor="text-amber-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-amber-950 text-amber-400"
+          iconColor="text-amber-400"
+          valueColor="text-amber-400"
+          onClick={() => { setStatusFilter(statusFilter === 'Pending' ? '' : 'Pending'); setPage(1); }}
         />
         <DashboardStatCard
           title="Completed"
           value={stats?.completed || 0}
           subtitle="Finished tasks"
           icon={CheckSquare}
-          iconBgColor="bg-emerald-50"
-          iconColor="text-emerald-500"
-          valueColor="text-emerald-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
+          onClick={() => { setStatusFilter(statusFilter === 'Completed' ? '' : 'Completed'); setPage(1); }}
         />
         <DashboardStatCard
           title="Overdue"
           value={stats?.overdue || 0}
           subtitle="Passed deadlines"
           icon={AlertCircle}
-          iconBgColor="bg-red-50"
-          iconColor="text-red-500"
-          valueColor="text-red-650"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-red-950 text-red-400"
+          iconColor="text-red-400"
+          valueColor="text-red-400"
+          onClick={() => { setStatusFilter(statusFilter === 'Overdue' ? '' : 'Overdue'); setPage(1); }}
         />
       </div>
 

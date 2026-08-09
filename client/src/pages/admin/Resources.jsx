@@ -95,6 +95,18 @@ export default function Resources() {
   // Header Dropdowns
   const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
 
+  const clearFilters = () => {
+    setSearch('')
+    setStatusFilter('')
+    setVisibilityFilter('')
+    setClassFilter('')
+    setSubjectFilter('')
+    setCategoryFilter('')
+    setSortField('')
+    setSortOrder('')
+    setPage(1)
+  }
+
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
   const [currentResource, setCurrentResource] = useState(null) // null for create
@@ -780,39 +792,37 @@ export default function Resources() {
           value={stats?.total || 0}
           subtitle="Materials uploaded"
           icon={BookOpen}
-          iconBgColor="bg-[#F4B400]/10"
-          iconColor="text-[#F4B400]"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          isPrimary={true}
+          onClick={clearFilters}
         />
         <DashboardStatCard
           title="PDFs & Documents"
           value={stats?.pdfs || 0}
           subtitle="Text notes & guides"
           icon={FileText}
-          iconBgColor="bg-amber-50"
-          iconColor="text-amber-500"
-          valueColor="text-amber-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-amber-950 text-amber-400"
+          iconColor="text-amber-400"
+          valueColor="text-amber-400"
+          onClick={() => { setCategoryFilter(categoryFilter === 'PDF' ? '' : 'PDF'); setPage(1); }}
         />
         <DashboardStatCard
           title="Videos & Media"
           value={stats?.videos || 0}
           subtitle="Lectures & recordings"
           icon={VideoIcon}
-          iconBgColor="bg-emerald-50"
-          iconColor="text-emerald-500"
-          valueColor="text-emerald-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
+          onClick={() => { setCategoryFilter(categoryFilter === 'Video' ? '' : 'Video'); setPage(1); }}
         />
         <DashboardStatCard
           title="Storage Used"
           value={formatStorageDisplay(stats?.storageBytes)}
           subtitle="Automatic storage monitor"
           icon={Database}
-          iconBgColor="bg-purple-50"
-          iconColor="text-purple-500"
-          valueColor="text-purple-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-blue-950 text-blue-400"
+          iconColor="text-blue-400"
+          valueColor="text-blue-400"
         />
       </div>
 

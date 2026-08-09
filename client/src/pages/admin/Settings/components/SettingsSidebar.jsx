@@ -37,25 +37,22 @@ export const SettingsSidebar = ({
                 key={category.id}
                 onClick={() => onSelectCategory(category.id)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-left",
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 group text-left relative overflow-hidden select-none cursor-pointer",
                   isActive 
-                    ? "bg-[#102B45] text-indigo-700 shadow-sm border border-[#284A68]" 
-                    : "text-[#B6C5D6] hover:bg-[#163554]/50 hover:text-[#F8FAFC] border border-transparent"
+                    ? "bg-[#F4B400] text-[#061826] font-black shadow-sm" 
+                    : "text-[#B6C5D6] hover:bg-[#163554] hover:text-[#F8FAFC]"
                 )}
               >
                 <div className={cn(
-                  "p-1.5 rounded-md transition-colors",
-                  isActive ? "bg-indigo-50 text-indigo-600" : "bg-[#102B45] text-[#7F94AA] group-hover:text-[#B6C5D6] shadow-sm border border-[#284A68]"
+                  "p-1.5 rounded-lg transition-colors flex items-center justify-center shrink-0",
+                  isActive ? "bg-black/10 text-[#061826]" : "bg-transparent text-[#F4B400] group-hover:text-[#FFD54F]"
                 )}>
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-4 w-4 stroke-[2]" />
                 </div>
-                <span className="truncate flex-1">{category.title}</span>
+                <span className="truncate flex-1 z-10">{category.title}</span>
                 
                 {isActive && (
-                  <motion.div 
-                    layoutId="active-indicator"
-                    className="w-1 h-4 bg-indigo-600 rounded-full"
-                  />
+                  <span className="w-1 h-4 bg-[#061826] rounded-full z-10" />
                 )}
               </button>
             );

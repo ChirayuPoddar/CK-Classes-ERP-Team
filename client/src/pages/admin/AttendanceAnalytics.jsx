@@ -602,76 +602,49 @@ export default function AttendanceAnalytics() {
         </div>
       </div>
 
-      {/* Premium Statistics Cards Grid */}
-      <div 
-        style={{ 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', 
-          gap: '16px' 
-        }}
-        className="shrink-0 print:hidden"
-      >
-        <div style={{ borderRadius: '20px', border: '1px solid #284A68' }} className="bg-[#102B45] p-4.5 text-left flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.005)]">
-          <div className="space-y-1">
-            <span className="text-[9.5px] font-black uppercase text-[#7F94AA] tracking-wider">Overall Rate</span>
-            <h4 className={cn("text-2xl font-black leading-none", analyticsData.summary.overallPercentage >= 80 ? "text-emerald-600" : "text-rose-500")}>
-              {analyticsData.summary.overallPercentage}%
-            </h4>
-            <p className="text-[10px] font-medium text-[#7F94AA]">Classrooms Average</p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center">
-            <TrendingUp className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div style={{ borderRadius: '20px', border: '1px solid #284A68' }} className="bg-[#102B45] p-4.5 text-left flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.005)]">
-          <div className="space-y-1">
-            <span className="text-[9.5px] font-black uppercase text-[#7F94AA] tracking-wider">Total Sessions</span>
-            <h4 className="text-2xl font-black leading-none text-[#F8FAFC]">
-              {analyticsData.summary.totalSessions}
-            </h4>
-            <p className="text-[10px] font-medium text-[#7F94AA]">Recorded Lectures</p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center">
-            <UserCheck className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div style={{ borderRadius: '20px', border: '1px solid #284A68' }} className="bg-[#102B45] p-4.5 text-left flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.005)]">
-          <div className="space-y-1">
-            <span className="text-[9.5px] font-black uppercase text-[#7F94AA] tracking-wider">High / Low Class</span>
-            <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-sm font-extrabold text-emerald-600">{analyticsData.summary.highestClass}</span>
-              <span className="text-[10px] text-[#7F94AA]">/</span>
-              <span className="text-xs font-bold text-rose-500">{analyticsData.summary.lowestClass}</span>
-            </div>
-            <p className="text-[10px] font-medium text-[#7F94AA]">Peak vs Bottom</p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center">
-            <Award className="h-5 w-5" />
-          </div>
-        </div>
-
-        <div 
-          style={{ borderRadius: '20px', border: '1px solid #284A68' }} 
-          className="bg-[#102B45] p-4.5 text-left flex items-center justify-between shadow-[0_4px_20px_rgba(0,0,0,0.005)] cursor-pointer hover:border-amber-400 transition-colors"
+      {/* 2. Rebalanced KPI Cards Panel Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none print:hidden">
+        <DashboardStatCard
+          title="Overall Rate"
+          value={`${analyticsData.summary.overallPercentage}%`}
+          subtitle="Classrooms Average"
+          icon={TrendingUp}
+          isPrimary={true}
+        />
+        <DashboardStatCard
+          title="Total Sessions"
+          value={analyticsData.summary.totalSessions}
+          subtitle="Recorded Lectures"
+          icon={UserCheck}
+          iconBgColor="bg-blue-950 text-blue-400"
+          iconColor="text-blue-400"
+          valueColor="text-blue-400"
+        />
+        <DashboardStatCard
+          title="High / Low Class"
+          value={`${analyticsData.summary.highestClass} / ${analyticsData.summary.lowestClass}`}
+          subtitle="Peak vs Bottom"
+          icon={Award}
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
+        />
+        <DashboardStatCard
+          title={`Below ${thresholdVal}%`}
+          value={analyticsData.summary.studentsBelowThreshold}
+          subtitle="Students Alert"
+          icon={AlertCircle}
+          iconBgColor="bg-amber-950 text-amber-400"
+          iconColor="text-amber-400"
+          valueColor="text-amber-400"
           onClick={() => {
             const lowSec = document.getElementById('low-attendance-alert-section')
             if (lowSec) lowSec.scrollIntoView({ behavior: 'smooth' })
           }}
-        >
-          <div className="space-y-1">
-            <span className="text-[9.5px] font-black uppercase text-[#7F94AA] tracking-wider">Below {thresholdVal}%</span>
-            <h4 className="text-2xl font-black leading-none text-amber-600">
-              {analyticsData.summary.studentsBelowThreshold}
-            </h4>
-            <p className="text-[10px] font-bold text-amber-500">Students Alert</p>
-          </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
-            <AlertTriangle className="h-5 w-5" />
-          </div>
-        </div>
-      </div>      {/* Charts Section */}
+        />
+      </div>
+
+      {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 shrink-0 print:hidden text-left select-none">
         {/* Chart 1: Daily Trend */}
         <div style={{ borderRadius: '24px', border: '1px solid #284A68' }} className="bg-[#102B45] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.005)] lg:col-span-2">

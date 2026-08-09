@@ -632,25 +632,27 @@ export default function Users() {
 
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 select-none">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-[#7F94AA] mb-1">
+        <div className="text-left space-y-1">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
-            <span className="text-[#B6C5D6]">Users</span>
+            <span className="text-[#F4B400]">Users</span>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-[#F8FAFC]">Users & Access Management</h1>
-          <p className="text-xs font-semibold text-[#B6C5D6] mt-0.5">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
+            Users & Access Management
+          </h2>
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
             Manage accounts, roles, access, and security across {user?.tenantName || 'the institution'}.
           </p>
         </div>
 
-        <Button
+        <button
           onClick={handleOpenCreate}
-          className="h-10 px-5 rounded-xl bg-brand-blue-500 hover:bg-brand-blue-600 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-sm transition-all shrink-0 cursor-pointer"
+          className="h-10 px-5 rounded-full bg-[#F4B400] hover:bg-[#FFD54F] active:scale-95 text-xs font-extrabold text-[#061826] shadow-sm cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 border border-[#F4B400]"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4 text-[#061826]" />
           <span>Add User</span>
-        </Button>
+        </button>
       </div>
 
       {/* KPI DASHBOARD CARDS */}
@@ -658,30 +660,36 @@ export default function Users() {
         <DashboardStatCard
           title="Total Users"
           value={stats ? stats.totalUsers : '--'}
+          subtitle="Registered accounts"
           icon={UsersIcon}
-          trend=""
-          className="bg-[#102B45] border-[#284A68] shadow-sm"
+          isPrimary={true}
         />
         <DashboardStatCard
           title="Active Users"
           value={stats ? stats.activeUsers : '--'}
+          subtitle="Permitted accounts"
           icon={UserCheck}
-          trend=""
-          className="bg-[#102B45] border-[#284A68] shadow-sm"
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
         />
         <DashboardStatCard
           title="Blocked Users"
           value={stats ? stats.blockedUsers : '--'}
+          subtitle="Suspended accounts"
           icon={ShieldAlert}
-          trend=""
-          className="bg-[#102B45] border-[#284A68] shadow-sm"
+          iconBgColor="bg-red-950 text-red-400"
+          iconColor="text-red-400"
+          valueColor="text-red-400"
         />
         <DashboardStatCard
           title="Active Sessions"
           value={stats ? stats.activeSessionsCount : '--'}
+          subtitle="Live sessions"
           icon={Laptop}
-          trend=""
-          className="bg-[#102B45] border-[#284A68] shadow-sm"
+          iconBgColor="bg-blue-950 text-blue-400"
+          iconColor="text-blue-400"
+          valueColor="text-blue-400"
         />
       </div>
 

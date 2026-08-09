@@ -13,10 +13,9 @@ import { ImportExportSettings } from './categories/importExport';
 import { AuditLogsSettings } from './categories/auditLogs';
 import { PlaceholderSettings } from './categories/PlaceholderSettings';
 import { 
-  Building2, Users, CheckSquare, Calendar, 
-  CreditCard, BookOpen, GraduationCap, Link, Shield,
-  Bell, FileText, Smartphone, Globe, HardDrive, Share2,
-  Palette, DatabaseBackup, ArrowLeftRight
+  Building2, UserCog, ClipboardCheck, CalendarDays, 
+  BellRing, Palette, ShieldCheck, Database, 
+  ArrowLeftRight, FileText
 } from 'lucide-react';
 
 export const SETTINGS_CATEGORIES = [
@@ -31,28 +30,28 @@ export const SETTINGS_CATEGORIES = [
     id: 'users-roles',
     title: 'Users & Roles',
     description: 'Configure role-based access control and user management policies',
-    icon: Users,
+    icon: UserCog,
     component: UsersRolesSettings
   },
   {
     id: 'attendance',
     title: 'Attendance',
     description: 'Set up attendance rules, leave policies, and tracking preferences',
-    icon: CheckSquare,
+    icon: ClipboardCheck,
     component: AttendanceSettings
   },
   {
     id: 'timetable',
     title: 'Timetable',
     description: 'Configure scheduling rules, constraints, appearance, and auto-generation',
-    icon: Calendar,
+    icon: CalendarDays,
     component: TimetableSettings
   },
   {
     id: 'notifications',
     title: 'Notifications',
     description: 'Manage email, SMS, and in-app notification templates and triggers',
-    icon: Bell,
+    icon: BellRing,
     component: NotificationSettings
   },
   {
@@ -66,14 +65,14 @@ export const SETTINGS_CATEGORIES = [
     id: 'security',
     title: 'Security & Identity',
     description: 'Configure password policies, 2FA, session timeouts, and access controls',
-    icon: Shield,
+    icon: ShieldCheck,
     component: SecuritySettings
   },
   {
     id: 'backup-restore',
     title: 'Backup & Disaster Recovery',
     description: 'Configure automated backups, manual snapshots, and system restoration',
-    icon: DatabaseBackup,
+    icon: Database,
     component: BackupSettings
   },
   {

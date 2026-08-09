@@ -1011,44 +1011,40 @@ export default function FeeManagement() {
                 </div>
               ) : (
                 <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
                     <DashboardStatCard
                       title="Total Fee Structures"
                       value={dashboardStats?.totalFeeStructures || 0}
                       subtitle="Configured courses/years"
                       icon={BookOpen}
-                      iconBgColor="bg-[#F4B400]/10"
-                      iconColor="text-[#F4B400]"
-                      className="py-3 px-5"
+                      isPrimary={true}
                     />
                     <DashboardStatCard
                       title="Active Fee Structures"
                       value={dashboardStats?.activeFeeStructures || 0}
                       subtitle="Active configurations"
                       icon={Check}
-                      iconBgColor="bg-emerald-50"
-                      iconColor="text-emerald-500"
-                      valueColor="text-emerald-600"
-                      className="py-3 px-5"
+                      iconBgColor="bg-emerald-950 text-emerald-400"
+                      iconColor="text-emerald-400"
+                      valueColor="text-emerald-400"
                     />
                     <DashboardStatCard
                       title="Assigned Students"
                       value={dashboardStats?.totalStudentFeeRecords || 0}
                       subtitle="Assigned fee profiles"
                       icon={Users}
-                      iconBgColor="bg-indigo-50"
-                      iconColor="text-indigo-500"
-                      className="py-3 px-5"
+                      iconBgColor="bg-blue-950 text-blue-400"
+                      iconColor="text-blue-400"
+                      valueColor="text-blue-400"
                     />
                     <DashboardStatCard
                       title="Paid Students"
                       value={dashboardStats?.paidStudents || 0}
                       subtitle="Fully settled"
                       icon={Check}
-                      iconBgColor="bg-emerald-50"
-                      iconColor="text-emerald-500"
-                      valueColor="text-emerald-600"
-                      className="py-3 px-5"
+                      iconBgColor="bg-emerald-950 text-emerald-400"
+                      iconColor="text-emerald-400"
+                      valueColor="text-emerald-400"
                     />
                     <DashboardStatCard
                       title="Partial Students"

@@ -98,6 +98,18 @@ export default function Announcements() {
   // Dropdown states
   const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
 
+  const clearFilters = () => {
+    setSearch('')
+    setStatusFilter('')
+    setAudienceFilter('')
+    setClassFilter('')
+    setPinnedFilter('')
+    setSortField('')
+    setSortOrder('')
+    setSortBy('createdAt')
+    setPage(1)
+  }
+
   // Modals state
   const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
   const [currentAnnouncement, setCurrentAnnouncement] = useState(null) 
@@ -639,39 +651,37 @@ export default function Announcements() {
           value={stats?.total || 0}
           subtitle="Alerts logged"
           icon={Bell}
-          iconBgColor="bg-[#F4B400]/10"
-          iconColor="text-[#F4B400]"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          isPrimary={true}
+          onClick={clearFilters}
         />
         <DashboardStatCard
           title="Published"
           value={stats?.published || 0}
           subtitle="Active notifications"
           icon={Send}
-          iconBgColor="bg-emerald-50"
-          iconColor="text-emerald-500"
-          valueColor="text-emerald-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-emerald-950 text-emerald-400"
+          iconColor="text-emerald-400"
+          valueColor="text-emerald-400"
+          onClick={() => { setStatusFilter(statusFilter === 'Published' ? '' : 'Published'); setPage(1); }}
         />
         <DashboardStatCard
           title="Scheduled"
           value={stats?.scheduled || 0}
           subtitle="Awaiting publishAt times"
           icon={Clock}
-          iconBgColor="bg-amber-50"
-          iconColor="text-amber-500"
-          valueColor="text-amber-600"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-amber-950 text-amber-400"
+          iconColor="text-amber-400"
+          valueColor="text-amber-400"
+          onClick={() => { setStatusFilter(statusFilter === 'Scheduled' ? '' : 'Scheduled'); setPage(1); }}
         />
         <DashboardStatCard
           title="Pinned"
           value={stats?.pinned || 0}
           subtitle="Board header posts"
           icon={Pin}
-          iconBgColor="bg-red-50"
-          iconColor="text-red-500"
-          valueColor="text-red-650"
-          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
+          iconBgColor="bg-blue-950 text-blue-400"
+          iconColor="text-blue-400"
+          valueColor="text-blue-400"
         />
       </div>
 
