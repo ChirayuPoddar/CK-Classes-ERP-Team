@@ -24,7 +24,7 @@ export const AttendanceSettings = ({ searchQuery }) => {
     return (
       <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6 space-y-8 animate-pulse">
         {[1, 2, 3, 4].map(i => (
-          <div key={i} className="bg-white rounded-xl shadow-sm border border-slate-200 h-64 w-full" />
+          <div key={i} className="bg-[#102B45] rounded-xl shadow-sm border border-[#284A68] h-64 w-full" />
         ))}
       </div>
     );
@@ -34,7 +34,7 @@ export const AttendanceSettings = ({ searchQuery }) => {
     return (
       <div className="max-w-5xl mx-auto py-12 px-4 text-center">
         <h3 className="text-lg font-semibold text-red-600">Failed to load attendance settings</h3>
-        <p className="text-slate-500 mt-2">Please check your connection and try again.</p>
+        <p className="text-[#B6C5D6] mt-2">Please check your connection and try again.</p>
       </div>
     );
   }
@@ -42,8 +42,8 @@ export const AttendanceSettings = ({ searchQuery }) => {
   return (
     <div className="max-w-5xl mx-auto py-8 px-4 sm:px-6">
       <div className="mb-8">
-        <h2 className="text-xl font-bold text-slate-900">Attendance Settings</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-xl font-bold text-[#F8FAFC]">Attendance Settings</h2>
+        <p className="text-sm text-[#B6C5D6] mt-1">
           Configure all attendance rules, thresholds, workflows, and default behaviors globally.
         </p>
       </div>

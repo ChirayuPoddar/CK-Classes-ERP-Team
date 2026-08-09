@@ -56,7 +56,7 @@ export const RestoreSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden ${isMatch ? 'ring-2 ring-orange-500 ring-offset-2' : ''}`}>
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-orange-200 overflow-hidden ${isMatch ? 'ring-2 ring-orange-500 ring-offset-2' : ''}`}>
       <div className="px-6 py-5 border-b border-orange-100 bg-orange-50 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-orange-100 text-orange-600 rounded-lg">
@@ -81,12 +81,12 @@ export const RestoreSection = ({ sectionId, searchQuery }) => {
         <div className="space-y-6">
           
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">Select Target Backup *</label>
+            <label className="block text-sm font-medium text-[#F8FAFC] mb-2">Select Target Backup *</label>
             <select 
               value={selectedBackup}
               onChange={(e) => setSelectedBackup(e.target.value)}
               disabled={isProcessing}
-              className="block w-full max-w-md px-3 py-2 border border-slate-300 rounded-lg focus:ring-orange-500 sm:text-sm bg-white disabled:opacity-70"
+              className="block w-full max-w-md px-3 py-2 border border-[#284A68] rounded-lg focus:ring-orange-500 sm:text-sm bg-[#102B45] disabled:opacity-70"
             >
               <option value="">-- Choose a backup --</option>
               {availableBackups.map(b => (
@@ -98,38 +98,38 @@ export const RestoreSection = ({ sectionId, searchQuery }) => {
           </div>
 
           {selectedBackupData && (
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
-              <h4 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-2">Backup Contents Overview</h4>
+            <div className="p-4 bg-[#0A2238] border border-[#284A68] rounded-xl space-y-3">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] border-b border-[#284A68] pb-2">Backup Contents Overview</h4>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Creator</p>
-                  <p className="text-sm text-slate-900 font-medium">{selectedBackupData.createdBy}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#B6C5D6] font-semibold mb-0.5">Creator</p>
+                  <p className="text-sm text-[#F8FAFC] font-medium">{selectedBackupData.createdBy}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Size</p>
-                  <p className="text-sm text-slate-900 font-medium">{selectedBackupData.size}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#B6C5D6] font-semibold mb-0.5">Size</p>
+                  <p className="text-sm text-[#F8FAFC] font-medium">{selectedBackupData.size}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Version</p>
-                  <p className="text-sm text-slate-900 font-medium">{selectedBackupData.version}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#B6C5D6] font-semibold mb-0.5">Version</p>
+                  <p className="text-sm text-[#F8FAFC] font-medium">{selectedBackupData.version}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-0.5">Type</p>
-                  <p className="text-sm text-slate-900 font-medium">{selectedBackupData.type}</p>
+                  <p className="text-[10px] uppercase tracking-wider text-[#B6C5D6] font-semibold mb-0.5">Type</p>
+                  <p className="text-sm text-[#F8FAFC] font-medium">{selectedBackupData.type}</p>
                 </div>
               </div>
               <div className="pt-2">
-                <p className="text-[10px] uppercase tracking-wider text-slate-500 font-semibold mb-1">Modules Included</p>
+                <p className="text-[10px] uppercase tracking-wider text-[#B6C5D6] font-semibold mb-1">Modules Included</p>
                 <div className="flex flex-wrap gap-2">
                   {selectedBackupData.modules.map(m => (
-                    <span key={m} className="px-2 py-1 bg-white border border-slate-200 text-xs text-slate-700 rounded-md shadow-sm">{m}</span>
+                    <span key={m} className="px-2 py-1 bg-[#102B45] border border-[#284A68] text-xs text-[#F8FAFC] rounded-md shadow-sm">{m}</span>
                   ))}
                 </div>
               </div>
             </div>
           )}
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#284A68] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="w-full sm:w-1/2">
               {isProcessing && (
                 <div className="w-full">

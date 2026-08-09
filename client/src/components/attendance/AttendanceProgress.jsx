@@ -24,13 +24,13 @@ export default function AttendanceProgress({
   let textColor = 'text-rose-600'
   if (isLocked) {
     barColor = 'bg-slate-400'
-    textColor = 'text-slate-600'
+    textColor = 'text-[#B6C5D6]'
   } else if (pct === 100) {
     barColor = 'bg-emerald-500'
     textColor = 'text-emerald-600'
   } else if (pct >= 80) {
-    barColor = 'bg-blue-500'
-    textColor = 'text-blue-600'
+    barColor = 'bg-[#F4B400]'
+    textColor = 'text-[#F4B400]'
   } else if (pct >= 60) {
     barColor = 'bg-amber-500'
     textColor = 'text-amber-600'
@@ -39,11 +39,11 @@ export default function AttendanceProgress({
   // Status Badge Selection
   let statusBadge = { label: 'Pending', color: 'bg-amber-50 text-amber-700 border-amber-200', icon: AlertCircle }
   if (isLocked) {
-    statusBadge = { label: 'Locked', color: 'bg-slate-100 text-slate-700 border-slate-200', icon: Lock }
+    statusBadge = { label: 'Locked', color: 'bg-[#163554] text-[#F8FAFC] border-[#284A68]', icon: Lock }
   } else if (status === 'Submitted') {
     statusBadge = { label: 'Completed', color: 'bg-emerald-50 text-emerald-700 border-emerald-200', icon: CheckCircle2 }
   } else if (presentCount > 0 || absentCount > 0 || lateCount > 0) {
-    statusBadge = { label: 'In Progress', color: 'bg-blue-50 text-blue-700 border-blue-200', icon: Play }
+    statusBadge = { label: 'In Progress', color: 'bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/30', icon: Play }
   }
 
   const StatusIcon = statusBadge.icon
@@ -103,7 +103,7 @@ export default function AttendanceProgress({
       </div>
 
       {/* Progress Bar Container */}
-      <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/60 p-0.5">
+      <div className="h-2 w-full bg-[#163554] rounded-full overflow-hidden border border-[#284A68] p-0.5">
         <div
           className={cn("h-full rounded-full transition-all duration-300", barColor)}
           style={{ width: `${pct}%` }}
@@ -112,7 +112,7 @@ export default function AttendanceProgress({
 
       {/* Bottom Statistics Counts */}
       {showStats && (
-        <div className="flex items-center justify-between text-[10px] font-extrabold text-slate-500 pt-0.5">
+        <div className="flex items-center justify-between text-[10px] font-extrabold text-[#B6C5D6] pt-0.5">
           <span className="text-emerald-700 font-bold">{presentCount} Present</span>
           <span className="text-rose-600 font-bold">{absentCount} Absent</span>
           {lateCount > 0 && <span className="text-amber-600 font-bold">{lateCount} Late</span>}

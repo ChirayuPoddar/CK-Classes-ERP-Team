@@ -137,7 +137,7 @@ const Settings = () => {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-[#102B45]">
       {/* Settings Header (Sticky) */}
       <SettingsHeader 
         title={activeCategory.title}
@@ -160,7 +160,7 @@ const Settings = () => {
         />
 
         {/* Right Content Panel */}
-        <div className="flex-1 overflow-y-auto bg-[#F8F9FB]">
+        <div className="flex-1 overflow-y-auto bg-[#061826]">
           <ActiveComponent 
             category={activeCategory} 
             setHasUnsavedChanges={setHasUnsavedChanges} 

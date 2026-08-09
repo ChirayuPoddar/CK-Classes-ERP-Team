@@ -79,11 +79,9 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
       animate={{ width: collapsed ? 88 : 300 }}
       transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
       style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.82)',
-        backdropFilter: 'blur(40px)',
-        WebkitBackdropFilter: 'blur(40px)',
-        border: '1px solid rgba(255, 255, 255, 0.55)',
-        boxShadow: '0 40px 120px rgba(15, 23, 42, 0.08)',
+        backgroundColor: '#061826',
+        border: '1px solid #284A68',
+        boxShadow: '0 20px 50px rgba(0, 0, 0, 0.4)',
       }}
       className="fixed top-[18px] bottom-[18px] left-[18px] z-30 select-none rounded-[32px] flex flex-col overflow-hidden"
     >
@@ -95,10 +93,10 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
             animate={{ y: [0, -3, 0] }}
             transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
             whileHover={{ scale: 1.05, rotate: 6 }}
-            className="h-[52px] w-[52px] rounded-[20px] bg-gradient-to-tr from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-xl shadow-md shrink-0 cursor-pointer relative overflow-hidden"
+            className="h-[52px] w-[52px] rounded-[20px] bg-[#F4B400] flex items-center justify-center text-[#061826] font-black text-xl shadow-md shrink-0 cursor-pointer relative overflow-hidden"
           >
             <span className="relative z-10">{user?.tenantName ? user.tenantName.substring(0, 2).toUpperCase() : 'ERP'}</span>
-            <div className="absolute inset-0 bg-white/10 opacity-0 hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute inset-0 bg-white/20 opacity-0 hover:opacity-100 transition-opacity duration-300" />
           </motion.div>
           
           <AnimatePresence>
@@ -110,8 +108,8 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
                 transition={{ duration: 0.2 }}
                 className="overflow-hidden whitespace-nowrap text-left"
               >
-                <h1 className="font-extrabold text-[18px] tracking-tight text-slate-800 leading-tight">{user?.tenantName || 'Institutional ERP'}</h1>
-                <p className="text-[11px] text-slate-400 font-extrabold tracking-[3px] uppercase mt-0.5">Management ERP</p>
+                <h1 className="font-extrabold text-[18px] tracking-tight text-[#F8FAFC] leading-tight">{user?.tenantName || 'Institutional ERP'}</h1>
+                <p className="text-[11px] text-[#7F94AA] font-extrabold tracking-[3px] uppercase mt-0.5">Management ERP</p>
               </motion.div>
             )}
           </AnimatePresence>
@@ -123,7 +121,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
             whileHover={{ scale: 1.08, rotate: -180 }}
             whileTap={{ scale: 0.95 }}
             onClick={onToggleCollapse}
-            className="h-8 w-8 rounded-full border border-slate-200/50 bg-white/70 backdrop-blur flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-200 shadow-sm shrink-0 cursor-pointer active:scale-95 ml-2"
+            className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] shadow-sm shrink-0 cursor-pointer active:scale-95 ml-2"
           >
             <ChevronLeft className="h-4.5 w-4.5" />
           </motion.button>
@@ -137,7 +135,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
             whileHover={{ scale: 1.08, rotate: 180 }}
             whileTap={{ scale: 0.95 }}
             onClick={onToggleCollapse}
-            className="h-8 w-8 rounded-full border border-slate-200/50 bg-white/70 backdrop-blur flex items-center justify-center text-slate-400 hover:text-blue-600 hover:border-blue-200 shadow-sm cursor-pointer"
+            className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] shadow-sm cursor-pointer"
           >
             <ChevronRight className="h-4 w-4" />
           </motion.button>
@@ -145,7 +143,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
       )}
 
       {/* 2. Navigation items with expanded spacing */}
-      <nav className="flex-grow px-4.5 pt-8 pb-4 space-y-[18px] overflow-y-auto">
+      <nav className="flex-grow px-4.5 pt-8 pb-4 space-y-[18px] overflow-y-auto custom-scrollbar">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path
           const Icon = item.icon
@@ -163,34 +161,33 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
                 className={cn(
                   "h-[54px] rounded-[18px] pl-3 flex items-center gap-[16px] text-xs font-semibold transition-all relative overflow-hidden whitespace-nowrap select-none",
                   isActive 
-                    ? "text-white" 
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "text-[#061826] font-bold" 
+                    : "text-[#B6C5D6] hover:text-[#F8FAFC] hover:bg-[#163554]"
                 )}
               >
-                {/* Active Pill slides smoothly with soft Indigo/Blue gradient */}
+                {/* Active Pill Gold background */}
                 {isActive && (
                   <motion.div 
                     layoutId="activeNavBackgroundJonyIve"
-                    className="absolute inset-0 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 z-0 shadow-[0_8px_20px_rgba(79,70,229,0.22)]"
+                    className="absolute inset-0 bg-[#F4B400] z-0 shadow-md"
                     transition={springConfig}
                   />
                 )}
 
-                {/* Tiny glowing marker line on left edge */}
+                {/* Tiny dark marker line on left edge for active */}
                 {isActive && (
-                  <span className="absolute left-1.5 top-3.5 bottom-3.5 w-[3px] bg-white rounded-full shadow-[0_0_8px_white] z-10" />
+                  <span className="absolute left-1.5 top-3.5 bottom-3.5 w-[3px] bg-[#061826] rounded-full z-10" />
                 )}
                 
                 {/* Icon Container (rounded 12px) */}
                 <div className={cn(
                   "h-9 w-9 rounded-[12px] flex items-center justify-center shrink-0 z-10 transition-colors duration-250",
-                  isActive ? "bg-white/10" : "bg-transparent group-hover:bg-slate-100/50"
+                  isActive ? "bg-black/10" : "bg-transparent group-hover:bg-[#163554]"
                 )}>
-                  {/* Smaller icon size (18px equivalent) */}
                   <motion.div variants={iconVariants} className="flex items-center justify-center">
                     <Icon className={cn(
                       "h-[18px] w-[18px] shrink-0",
-                      isActive ? "text-white" : "text-slate-400 group-hover:text-slate-700"
+                      isActive ? "text-[#061826]" : "text-[#F4B400] group-hover:text-[#FFD54F]"
                     )} />
                   </motion.div>
                 </div>
@@ -203,7 +200,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}
                       transition={{ duration: 0.15 }}
-                      className="relative z-10 overflow-hidden font-semibold"
+                      className="relative z-10 overflow-hidden font-bold"
                     >
                       {item.name}
                     </motion.span>
@@ -212,7 +209,7 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
 
                 {/* Collapsed Mode Tooltip overlay */}
                 {collapsed && (
-                  <span className="absolute left-[78px] bg-slate-900/95 backdrop-blur text-white text-[10px] font-bold py-1.5 px-3 rounded-lg shadow-premium-3 opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all duration-300 ease-out whitespace-nowrap z-50 pointer-events-none">
+                  <span className="absolute left-[78px] bg-[#102B45] border border-[#284A68] text-[#F8FAFC] text-[10px] font-bold py-1.5 px-3 rounded-lg shadow-xl opacity-0 group-hover:opacity-100 group-hover:translate-x-2 transition-all duration-300 ease-out whitespace-nowrap z-50 pointer-events-none">
                     {item.name}
                   </span>
                 )}
@@ -231,18 +228,17 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
             "p-3 rounded-[22px] flex items-center justify-between border shadow-sm transition-all duration-300",
             collapsed 
               ? "bg-transparent border-transparent justify-center"
-              : "bg-white/40 border-white/50 backdrop-blur-sm shadow-[0_10px_25px_rgba(0,0,0,0.01)]"
+              : "bg-[#102B45] border-[#284A68]"
           )}
         >
           <div className="flex items-center gap-3 overflow-hidden">
-            {/* Avatar Circle with animated ring */}
+            {/* Avatar Circle */}
             <div className="relative shrink-0 flex items-center justify-center p-[2px]">
-              <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 animate-spin opacity-40" style={{ animationDuration: '6s' }} />
-              <div className="h-8.5 w-8.5 rounded-full bg-slate-100 flex items-center justify-center font-bold text-xs text-slate-700 shrink-0 relative z-10 border border-white">
+              <div className="h-8.5 w-8.5 rounded-full bg-[#F4B400] flex items-center justify-center font-bold text-xs text-[#061826] shrink-0 relative z-10 border border-[#284A68]">
                 {user?.firstName ? user.firstName[0].toUpperCase() : 'U'}
               </div>
-              {/* Online Green dot status indicator */}
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-white z-20 shadow-sm" />
+              {/* Status dot */}
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-[#102B45] z-20 shadow-sm" />
             </div>
             
             <AnimatePresence>
@@ -254,10 +250,10 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
                   transition={{ duration: 0.15 }}
                   className="overflow-hidden whitespace-nowrap text-left"
                 >
-                  <h4 className="text-xs font-bold text-slate-800 truncate">
+                  <h4 className="text-xs font-bold text-[#F8FAFC] truncate">
                     {user?.firstName}
                   </h4>
-                  <p className="text-[10px] font-semibold text-slate-400 capitalize truncate">
+                  <p className="text-[10px] font-semibold text-[#B6C5D6] capitalize truncate">
                     {user?.role}
                   </p>
                 </motion.div>
@@ -265,19 +261,17 @@ export const Sidebar = ({ collapsed, onToggleCollapse }) => {
             </AnimatePresence>
           </div>
           
-          {/* Circular Logout Button with red hover glows */}
+          {/* Logout Button */}
           {!collapsed && (
             <motion.button 
               whileHover={{ 
                 scale: 1.08, 
-                rotate: 90,
-                backgroundColor: 'rgba(239, 68, 68, 0.08)', 
-                color: '#EF4444',
-                boxShadow: '0 0 12px rgba(239, 68, 68, 0.2)' 
+                backgroundColor: '#7F1D1D', 
+                color: '#FCA5A5',
               }}
               whileTap={{ scale: 0.95 }}
               onClick={logout}
-              className="h-8.5 w-8.5 rounded-full border border-slate-200/50 bg-white flex items-center justify-center text-slate-400 cursor-pointer shrink-0 transition-colors shadow-sm"
+              className="h-8.5 w-8.5 rounded-full border border-[#284A68] bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shrink-0 transition-colors shadow-sm"
               title="Sign out"
             >
               <LogOut className="h-4 w-4" />

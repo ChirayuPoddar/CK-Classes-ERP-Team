@@ -72,47 +72,47 @@ export const TimetableNotificationsSection = ({ initialData, sectionId, searchQu
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Schedule Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Schedule Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('published')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Timetable Published</span>
+                <input type="checkbox" {...register('published')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Timetable Published</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('updated')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Timetable Updated</span>
+                <input type="checkbox" {...register('updated')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Timetable Updated</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('periodCancelled')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Period Cancelled</span>
+                <input type="checkbox" {...register('periodCancelled')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Period Cancelled</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('extraClassAdded')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Extra Class Added</span>
+                <input type="checkbox" {...register('extraClassAdded')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Extra Class Added</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('holidayAdded')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Holiday Added</span>
+                <input type="checkbox" {...register('holidayAdded')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Holiday Added</span>
               </label>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Resource Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Resource Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('roomChanged')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Room Changed</span>
+                <input type="checkbox" {...register('roomChanged')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Room Changed</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('teacherChanged')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Teacher Changed</span>
+                <input type="checkbox" {...register('teacherChanged')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Teacher Changed</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('substitutionAssigned')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Substitution Assigned</span>
+                <input type="checkbox" {...register('substitutionAssigned')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Substitution Assigned</span>
               </label>
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Default Recipients *</label>
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68]">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">Default Recipients *</label>
               <Controller
                 name="recipients"
                 control={control}
@@ -135,7 +135,7 @@ export const TimetableNotificationsSection = ({ initialData, sectionId, searchQu
                             "px-4 py-2 rounded-lg text-sm font-medium transition-colors border",
                             isSelected 
                               ? "bg-indigo-50 text-indigo-700 border-indigo-200 shadow-sm" 
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50",
+                              : "bg-[#102B45] text-[#B6C5D6] border-[#284A68] hover:bg-[#0A2238]",
                             !isEditing && "cursor-default opacity-70"
                           )}
                         >

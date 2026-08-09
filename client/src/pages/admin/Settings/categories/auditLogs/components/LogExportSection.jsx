@@ -31,15 +31,15 @@ export const LogExportSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <DownloadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Export Audit Trail</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Download system activity logs for compliance and external auditing.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Export Audit Trail</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Download system activity logs for compliance and external auditing.</p>
           </div>
         </div>
       </div>
@@ -58,8 +58,8 @@ export const LogExportSection = ({ sectionId, searchQuery }) => {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Date Range Filter</label>
-                <select disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Date Range Filter</label>
+                <select disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option>Last 7 Days</option>
                   <option>Last 30 Days</option>
                   <option>This Academic Year</option>
@@ -67,8 +67,8 @@ export const LogExportSection = ({ sectionId, searchQuery }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Output Format</label>
-                <select disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Output Format</label>
+                <select disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option>CSV (Recommended for Excel/Splunk)</option>
                   <option>JSON (For API Integrations)</option>
                   <option>PDF (Compliance Report Format)</option>
@@ -76,21 +76,21 @@ export const LogExportSection = ({ sectionId, searchQuery }) => {
               </div>
             </div>
 
-            <div className="space-y-4 p-4 bg-slate-50 border border-slate-200 rounded-xl">
-              <h4 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-2">Filter Scope</h4>
+            <div className="space-y-4 p-4 bg-[#0A2238] border border-[#284A68] rounded-xl">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] border-b border-[#284A68] pb-2">Filter Scope</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" disabled={isProcessing} defaultChecked className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Include system background processes</span>
+                <input type="checkbox" disabled={isProcessing} defaultChecked className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Include system background processes</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" disabled={isProcessing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Only export Critical/Error severities</span>
+                <input type="checkbox" disabled={isProcessing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Only export Critical/Error severities</span>
               </label>
             </div>
 
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#284A68] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="w-full sm:w-1/2">
               {isProcessing && (
                 <div className="w-full">

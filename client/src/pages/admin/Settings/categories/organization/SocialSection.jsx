@@ -84,16 +84,16 @@ export const SocialSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {socialLinks.map(({ label, name, icon: Icon, placeholder }) => (
               <div key={name}>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">{label}</label>
+                <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">{label}</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Icon className="h-4 w-4 text-slate-400" />
+                    <Icon className="h-4 w-4 text-[#7F94AA]" />
                   </div>
                   <input
                     type="url"
                     placeholder={placeholder}
                     {...register(name)}
-                    className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   />
                 </div>
                 {errors[name] && <p className="mt-1 text-sm text-red-600">{errors[name].message}</p>}

@@ -68,42 +68,42 @@ export const SystemNotificationsSection = ({ initialData, sectionId, searchQuery
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Maintenance Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Maintenance Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('serverMaintenance')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Server Maintenance Scheduled</span>
+                <input type="checkbox" {...register('serverMaintenance')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Server Maintenance Scheduled</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('systemUpdate')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">System Update Available</span>
+                <input type="checkbox" {...register('systemUpdate')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">System Update Available</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('versionUpgrade')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Version Upgrade Completed</span>
+                <input type="checkbox" {...register('versionUpgrade')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Version Upgrade Completed</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('licenseExpiry')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">License Expiry Warning</span>
+                <input type="checkbox" {...register('licenseExpiry')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">License Expiry Warning</span>
               </label>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Health & Data Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Health & Data Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('backupCompleted')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Database Backup Completed</span>
+                <input type="checkbox" {...register('backupCompleted')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Database Backup Completed</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('backupFailed')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Database Backup Failed</span>
+                <input type="checkbox" {...register('backupFailed')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Database Backup Failed</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('storageWarning')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Low Storage Space Warning</span>
+                <input type="checkbox" {...register('storageWarning')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Low Storage Space Warning</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('dbHealth')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Database Health Alerts</span>
+                <input type="checkbox" {...register('dbHealth')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Database Health Alerts</span>
               </label>
             </div>
 

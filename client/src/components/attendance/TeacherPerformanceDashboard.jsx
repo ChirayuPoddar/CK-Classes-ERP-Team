@@ -115,15 +115,15 @@ export default function TeacherPerformanceDashboard({
   })
 
   return (
-    <div className="shrink-0 print:hidden select-none space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-200/80 transition-all">
+    <div className="shrink-0 print:hidden select-none space-y-2 bg-[#0A2238]/70 p-3 rounded-2xl border border-[#284A68] transition-all">
       {/* 1. Summary Strip Header */}
       <div
         onClick={toggleExpanded}
-        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer border-b border-slate-200/60 pb-2 select-none group"
+        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer border-b border-[#284A68] pb-2 select-none group"
       >
         <div className="flex items-center gap-2">
           <Users className="h-4 w-4 text-brand-blue-600 shrink-0" />
-          <h3 className="text-xs font-black text-slate-850 uppercase tracking-wider group-hover:text-brand-blue-600 transition-colors">
+          <h3 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider group-hover:text-brand-blue-600 transition-colors">
             Teacher Performance & Compliance Operations
           </h3>
         </div>
@@ -131,8 +131,8 @@ export default function TeacherPerformanceDashboard({
         <div className="flex items-center gap-2">
           {/* Summary Badges Strip */}
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold flex-wrap">
-            <span className="bg-white border border-slate-200 px-2 py-0.5 rounded-full text-slate-700 shadow-2xs">
-              Teachers: <strong className="text-slate-900">{performanceAnalysis.kpis.totalTeachers}</strong>
+            <span className="bg-[#102B45] border border-[#284A68] px-2 py-0.5 rounded-full text-[#F8FAFC] shadow-2xs">
+              Teachers: <strong className="text-[#F8FAFC]">{performanceAnalysis.kpis.totalTeachers}</strong>
             </span>
             <span className="bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-emerald-700">
               Avg Rate: <strong>{performanceAnalysis.kpis.avgRate}%</strong>
@@ -146,7 +146,7 @@ export default function TeacherPerformanceDashboard({
 
           <button
             type="button"
-            className="h-6 w-6 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-500 transition-transform duration-200"
+            className="h-6 w-6 rounded-full hover:bg-[#163554]/80 flex items-center justify-center text-[#B6C5D6] transition-transform duration-200"
             title={isExpanded ? "Collapse Teacher Performance" : "Expand Teacher Performance"}
           >
             <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isExpanded && "rotate-180")} />
@@ -165,33 +165,33 @@ export default function TeacherPerformanceDashboard({
             className="overflow-hidden space-y-3 pt-1"
           >
             {/* Search Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200/70">
-              <span className="text-[11px] font-extrabold text-slate-600">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#102B45] p-2 rounded-xl border border-[#284A68]/70">
+              <span className="text-[11px] font-extrabold text-[#B6C5D6]">
                 Operational Compliance Roster ({filteredTeachers.length})
               </span>
 
               <div className="relative w-36 sm:w-48 h-7">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-[#7F94AA]" />
                 <input
                   type="text"
                   placeholder="Search teacher..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-full w-full pl-7 pr-2 bg-slate-50 border border-slate-200 text-[10.5px] font-semibold rounded-lg focus:outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-400"
+                  className="h-full w-full pl-7 pr-2 bg-[#0A2238] border border-[#284A68] text-[10.5px] font-semibold rounded-lg focus:outline-none focus:bg-[#102B45] focus:border-[#F4B400] transition-all placeholder:text-[#7F94AA]"
                 />
               </div>
             </div>
 
             {/* Teacher Performance Table */}
-            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs">
+            <div className="bg-[#102B45] rounded-xl border border-[#284A68] overflow-hidden shadow-2xs">
               <div className="max-h-60 overflow-y-auto custom-scrollbar text-left">
                 {filteredTeachers.length === 0 ? (
-                  <div className="py-8 text-center text-xs font-bold text-slate-400">
+                  <div className="py-8 text-center text-xs font-bold text-[#7F94AA]">
                     No teacher records found.
                   </div>
                 ) : (
                   <table className="w-full text-left min-w-[700px] border-collapse">
-                    <thead className="bg-slate-50 border-b border-slate-100 text-[9.5px] font-black text-slate-400 uppercase tracking-wider sticky top-0 bg-slate-50 z-10">
+                    <thead className="bg-[#0A2238] border-b border-[#284A68] text-[9.5px] font-black text-[#7F94AA] uppercase tracking-wider sticky top-0 bg-[#0A2238] z-10">
                       <tr>
                         <th className="py-2 px-3">Teacher</th>
                         <th className="py-2 px-2">Classes</th>
@@ -203,22 +203,22 @@ export default function TeacherPerformanceDashboard({
                         <th className="py-2 px-3 text-center">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+                    <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC]">
                       {filteredTeachers.map(teacher => {
                         let statusBadge = "bg-emerald-50 text-emerald-700 border-emerald-200"
                         if (teacher.status === 'Needs Attention') statusBadge = "bg-amber-50 text-amber-800 border-amber-200"
                         else if (teacher.status === 'Action Required') statusBadge = "bg-rose-50 text-rose-700 border-rose-200 font-bold"
 
                         return (
-                          <tr key={teacher._id} className="hover:bg-slate-50/80 transition-colors">
+                          <tr key={teacher._id} className="hover:bg-[#0A2238]/80 transition-colors">
                             <td className="py-2 px-3">
                               <div className="flex items-center gap-2">
                                 <div className="h-7 w-7 rounded-full bg-brand-blue-50 text-brand-blue-700 text-[10px] font-black flex items-center justify-center shrink-0 border border-brand-blue-100">
                                   {teacher.firstName ? teacher.firstName[0].toUpperCase() : 'T'}
                                 </div>
                                 <div className="min-w-0">
-                                  <span className="font-extrabold text-slate-800 block truncate">{teacher.name}</span>
-                                  <span className="text-[9.5px] font-semibold text-slate-400 block truncate">{teacher.department}</span>
+                                  <span className="font-extrabold text-[#F8FAFC] block truncate">{teacher.name}</span>
+                                  <span className="text-[9.5px] font-semibold text-[#7F94AA] block truncate">{teacher.department}</span>
                                 </div>
                               </div>
                             </td>
@@ -227,7 +227,7 @@ export default function TeacherPerformanceDashboard({
                               {teacher.assignedClasses.length} Assigned
                             </td>
 
-                            <td className="py-2 px-2 text-center font-bold text-slate-700">
+                            <td className="py-2 px-2 text-center font-bold text-[#F8FAFC]">
                               {teacher.totalConducted}
                             </td>
 
@@ -235,7 +235,7 @@ export default function TeacherPerformanceDashboard({
                               {teacher.pending > 0 ? (
                                 <span className="text-amber-600 font-black">{teacher.pending}</span>
                               ) : (
-                                <span className="text-slate-400">0</span>
+                                <span className="text-[#7F94AA]">0</span>
                               )}
                             </td>
 
@@ -269,7 +269,7 @@ export default function TeacherPerformanceDashboard({
                                 </span>
                               )}
                               {teacher.trend === 'Stable' && (
-                                <span className="inline-flex items-center gap-0.5 text-slate-400 text-[10.5px] font-extrabold">
+                                <span className="inline-flex items-center gap-0.5 text-[#7F94AA] text-[10.5px] font-extrabold">
                                   <Minus className="h-3.5 w-3.5" />
                                   <span>Stable</span>
                                 </span>
@@ -281,7 +281,7 @@ export default function TeacherPerformanceDashboard({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedTeacherForDrawer(teacher)}
-                                  className="h-6 px-2 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 text-[10.5px] font-bold flex items-center gap-1 cursor-pointer"
+                                  className="h-6 px-2 rounded-md border border-[#284A68] hover:bg-[#163554] text-[#F8FAFC] text-[10.5px] font-bold flex items-center gap-1 cursor-pointer"
                                   title="View Detailed Performance Drawer"
                                 >
                                   <Eye className="h-3 w-3" />

@@ -30,18 +30,18 @@ export default function TimetableFilters({
     }
   }, [isExpanded, filters])
 
-  const selectClass = "h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 focus:bg-white focus:border-brand-blue-500 focus:outline-none cursor-pointer transition-colors"
+  const selectClass = "h-8 px-2.5 bg-[#0A2238] border border-[#284A68] rounded-lg text-[11px] font-bold text-[#F8FAFC] focus:bg-[#102B45] focus:border-brand-blue-500 focus:outline-none cursor-pointer transition-colors"
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200/80 shadow-sm transition-all select-none overflow-hidden">
+    <div className="bg-[#102B45] rounded-xl border border-[#284A68] shadow-sm transition-all select-none overflow-hidden">
       {/* Collapsed Header Bar */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
-        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-slate-50/50 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[#0A2238]/50 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2">
           <Filter className="h-3.5 w-3.5 text-brand-blue-600" />
-          <span className="text-[11px] font-black text-slate-700 uppercase tracking-wider">Filters</span>
+          <span className="text-[11px] font-black text-[#F8FAFC] uppercase tracking-wider">Filters</span>
           {activeCount > 0 && (
             <span className="h-4.5 px-1.5 rounded-full bg-brand-blue-50 text-brand-blue-600 border border-brand-blue-200 text-[9px] font-black flex items-center justify-center">
               {activeCount}
@@ -53,14 +53,14 @@ export default function TimetableFilters({
           {activeCount > 0 && (
             <span
               onClick={(e) => { e.stopPropagation(); onResetFilters(); }}
-              className="text-[10px] font-bold text-slate-400 hover:text-red-500 flex items-center gap-0.5 transition-colors cursor-pointer"
+              className="text-[10px] font-bold text-[#7F94AA] hover:text-red-500 flex items-center gap-0.5 transition-colors cursor-pointer"
             >
               <RotateCcw className="h-2.5 w-2.5" />
               <span>Reset</span>
             </span>
           )}
           <ChevronDown className={cn(
-            "h-3.5 w-3.5 text-slate-400 transition-transform duration-300",
+            "h-3.5 w-3.5 text-[#7F94AA] transition-transform duration-300",
             isExpanded && "rotate-180"
           )} />
         </div>
@@ -133,7 +133,7 @@ export default function TimetableFilters({
           </div>
 
           {/* Extended Filters Row */}
-          <div className="pt-1.5 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+          <div className="pt-1.5 border-t border-[#284A68] grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
             <select
               value={filters.section || ''}
               onChange={(e) => onFilterChange('section', e.target.value)}
@@ -163,7 +163,7 @@ export default function TimetableFilters({
               placeholder="Building..."
               value={filters.building || ''}
               onChange={(e) => onFilterChange('building', e.target.value)}
-              className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 focus:bg-white focus:border-brand-blue-500 focus:outline-none placeholder-slate-400"
+              className="h-8 px-2.5 bg-[#0A2238] border border-[#284A68] rounded-lg text-[11px] font-bold text-[#F8FAFC] focus:bg-[#102B45] focus:border-brand-blue-500 focus:outline-none placeholder-[#7F94AA]"
             />
 
             <input
@@ -171,7 +171,7 @@ export default function TimetableFilters({
               placeholder="Floor..."
               value={filters.floor || ''}
               onChange={(e) => onFilterChange('floor', e.target.value)}
-              className="h-8 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700 focus:bg-white focus:border-brand-blue-500 focus:outline-none placeholder-slate-400"
+              className="h-8 px-2.5 bg-[#0A2238] border border-[#284A68] rounded-lg text-[11px] font-bold text-[#F8FAFC] focus:bg-[#102B45] focus:border-brand-blue-500 focus:outline-none placeholder-[#7F94AA]"
             />
           </div>
         </div>

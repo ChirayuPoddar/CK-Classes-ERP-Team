@@ -74,7 +74,7 @@ export default function BulkActionBar({
           <button
             type="button"
             onClick={onSelectAllFiltered}
-            className="text-[11px] font-extrabold text-slate-300 hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
+            className="text-[11px] font-extrabold text-[#7F94AA] hover:text-white flex items-center gap-1 cursor-pointer transition-colors"
           >
             {isAllSelected ? <CheckSquare className="h-3.5 w-3.5 text-brand-blue-400" /> : <Square className="h-3.5 w-3.5" />}
             <span>{isAllSelected ? 'Deselect All' : `Select All (${totalFilteredCount})`}</span>
@@ -128,7 +128,7 @@ export default function BulkActionBar({
 
             <button
               onClick={() => handleTriggerActionWithConfirm('archive')}
-              className="h-8 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-8 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-[#7F94AA] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
               title="Archive Selected Sessions"
             >
               <Archive className="h-3.5 w-3.5" />
@@ -148,7 +148,7 @@ export default function BulkActionBar({
 
             <button
               onClick={onClearSelection}
-              className="h-8 w-8 rounded-full border border-slate-700 hover:bg-slate-800 flex items-center justify-center text-slate-400 hover:text-white cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-full border border-slate-700 hover:bg-slate-800 flex items-center justify-center text-[#7F94AA] hover:text-white cursor-pointer transition-colors"
               title="Clear Selection (Esc)"
             >
               <X className="h-4 w-4" />
@@ -165,24 +165,24 @@ export default function BulkActionBar({
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-white rounded-2xl border border-slate-200 p-5 max-w-md w-full shadow-2xl text-left space-y-4"
+              className="bg-[#102B45] rounded-2xl border border-[#284A68] p-5 max-w-md w-full shadow-2xl text-left space-y-4"
             >
               <div className="flex items-center gap-3 text-amber-600">
                 <AlertTriangle className="h-6 w-6 shrink-0" />
-                <h4 className="text-base font-black text-slate-800">
+                <h4 className="text-base font-black text-[#F8FAFC]">
                   Confirm Bulk {confirmModalAction.toUpperCase()}
                 </h4>
               </div>
 
-              <p className="text-xs font-semibold text-slate-600">
+              <p className="text-xs font-semibold text-[#B6C5D6]">
                 You are about to perform <strong>{confirmModalAction}</strong> on <strong>{selectedIds.length}</strong> selected attendance session(s). Are you sure you want to proceed?
               </p>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#284A68]">
                 <button
                   type="button"
                   onClick={() => setConfirmModalAction(null)}
-                  className="h-8.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  className="h-8.5 px-4 rounded-xl border border-[#284A68] text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] cursor-pointer"
                 >
                   Cancel
                 </button>

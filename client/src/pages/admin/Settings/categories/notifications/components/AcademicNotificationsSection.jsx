@@ -66,38 +66,38 @@ export const AcademicNotificationsSection = ({ initialData, sectionId, searchQue
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Term Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Term Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('semesterStarted')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Semester Started</span>
+                <input type="checkbox" {...register('semesterStarted')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Semester Started</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('semesterEnding')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Semester Ending</span>
+                <input type="checkbox" {...register('semesterEnding')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Semester Ending</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('holidayAnnounced')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Holiday Announced</span>
+                <input type="checkbox" {...register('holidayAnnounced')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Holiday Announced</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('eventReminder')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">School Event Reminder</span>
+                <input type="checkbox" {...register('eventReminder')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">School Event Reminder</span>
               </label>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Class & Exam Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Class & Exam Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('examSchedulePublished')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Exam Schedule Published</span>
+                <input type="checkbox" {...register('examSchedulePublished')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Exam Schedule Published</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('assignmentDeadline')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Assignment Deadline Approaching</span>
+                <input type="checkbox" {...register('assignmentDeadline')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Assignment Deadline Approaching</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('classCancelled')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Class Cancelled</span>
+                <input type="checkbox" {...register('classCancelled')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Class Cancelled</span>
               </label>
             </div>
 

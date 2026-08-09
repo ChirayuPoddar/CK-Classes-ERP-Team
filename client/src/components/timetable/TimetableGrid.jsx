@@ -44,11 +44,11 @@ export function TimetableCell({
           "h-[64px] max-h-[64px] w-full border border-dashed rounded-xl flex flex-col items-center justify-center transition-all duration-200 group select-none py-2 px-3.5 overflow-hidden relative",
           onClick ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-sm" : "cursor-default",
           isFilteredOut && "opacity-25 pointer-events-none",
-          isSelected && "border-blue-600 bg-blue-50/90 ring-2 ring-blue-400",
+          isSelected && "border-blue-600 bg-[#F4B400]/10/90 ring-2 ring-blue-400",
           !isHovered && (
             showTeacherView 
               ? "border-emerald-200/80 bg-emerald-50/30 hover:border-emerald-400 hover:bg-emerald-50/60"
-              : "border-slate-300 bg-slate-50/55 hover:border-blue-500 hover:bg-blue-50/65"
+              : "border-[#284A68] bg-[#0A2238]/55 hover:border-[#F4B400] hover:bg-[#F4B400]/10/65"
           ),
           isHovered && isValid && "border-2 border-emerald-500 bg-emerald-50/90 shadow-md ring-2 ring-emerald-300",
           isHovered && !isValid && "border-2 border-rose-500 bg-rose-50/90 ring-2 ring-rose-300"
@@ -70,8 +70,8 @@ export function TimetableCell({
           <span className="text-[10px] font-extrabold tracking-wider text-emerald-600/90 uppercase">FREE PERIOD</span>
         ) : onClick ? (
           <>
-            <span className="text-[12px] font-medium text-slate-400 group-hover:text-blue-550 leading-none transition-colors mb-0.5">+</span>
-            <span className="text-[11px] font-medium tracking-[0.08em] text-slate-400 uppercase group-hover:text-blue-600 transition-colors">Schedule</span>
+            <span className="text-[12px] font-medium text-[#7F94AA] group-hover:text-blue-550 leading-none transition-colors mb-0.5">+</span>
+            <span className="text-[11px] font-medium tracking-[0.08em] text-[#7F94AA] uppercase group-hover:text-[#F4B400] transition-colors">Schedule</span>
           </>
         ) : (
           <span className="text-[9px] font-bold text-slate-350">—</span>
@@ -101,10 +101,10 @@ export function TimetableCell({
       >
         <div className="absolute left-0 top-0 bottom-0 w-1 rounded-r-md" style={{ backgroundColor: subColor }} />
         <div className="pl-1 space-y-0.5 min-w-0">
-          <span className="text-[11px] font-black text-slate-800 truncate leading-none block">
+          <span className="text-[11px] font-black text-[#F8FAFC] truncate leading-none block">
             {slot.subject?.name || 'Subject'}
           </span>
-          <span className="text-[9.5px] font-bold text-slate-600 truncate leading-none block mt-1">
+          <span className="text-[9.5px] font-bold text-[#B6C5D6] truncate leading-none block mt-1">
             {slot.class} • {slot.room || 'No Room'}
           </span>
         </div>
@@ -130,10 +130,10 @@ export function TimetableCell({
       >
         <div className="absolute left-0 top-0 bottom-0 w-1 rounded-r-md" style={{ backgroundColor: subColor }} />
         <div className="pl-1.5 space-y-1">
-          <span className="text-[11px] font-black text-slate-800 truncate leading-none block uppercase">
+          <span className="text-[11px] font-black text-[#F8FAFC] truncate leading-none block uppercase">
             {showRoomView ? slot.class : `${slot.class} • ${slot.teacher ? `${slot.teacher.firstName || ''}` : 'Unassigned'}`}
           </span>
-          <span className="text-[8.5px] font-bold text-slate-500 truncate leading-none block">
+          <span className="text-[8.5px] font-bold text-[#B6C5D6] truncate leading-none block">
             {showRoomView ? (slot.subject?.name || 'Subject') : (slot.room || 'No Room')}
           </span>
         </div>
@@ -159,14 +159,14 @@ export function TimetableCell({
     >
       <div className="absolute left-0 top-0 bottom-0 w-1 rounded-r-md" style={{ backgroundColor: subColor }} />
       <div className="pl-1.5 space-y-1">
-        <span className="text-[11px] font-black text-slate-800 truncate leading-none block uppercase">
+        <span className="text-[11px] font-black text-[#F8FAFC] truncate leading-none block uppercase">
           {slot.subject?.name || 'Unassigned'}
         </span>
-        <span className="text-[8.5px] font-bold text-slate-500 truncate leading-none block">
+        <span className="text-[8.5px] font-bold text-[#B6C5D6] truncate leading-none block">
           {slot.teacher ? `${slot.teacher.firstName || ''} ${slot.teacher.lastName || ''}`.trim() : 'No Teacher'}
         </span>
       </div>
-      <div className="pl-1.5 flex items-center justify-between text-[8px] font-extrabold text-slate-400 uppercase tracking-wider">
+      <div className="pl-1.5 flex items-center justify-between text-[8px] font-extrabold text-[#7F94AA] uppercase tracking-wider">
         <span>{slot.room || 'No Room'}</span>
       </div>
     </div>
@@ -204,9 +204,9 @@ export default function TimetableGrid({
   return (
     <div className="overflow-y-auto overflow-x-auto custom-scrollbar flex-grow min-h-0 h-full flex flex-col">
       <table className="w-full text-left min-w-[1810px] border-collapse flex flex-col h-full">
-        <thead className="bg-slate-100/80 border-b-2 border-slate-200 text-[10px] font-black text-slate-500 uppercase tracking-widest select-none block shrink-0">
+        <thead className="bg-[#163554]/80 border-b-2 border-[#284A68] text-[10px] font-black text-[#B6C5D6] uppercase tracking-widest select-none block shrink-0">
           <tr className="flex w-full items-center h-11">
-            <th className="pl-5 text-left flex items-center shrink-0 border-r border-slate-200/80 h-full sticky left-0 z-30 bg-slate-100/80" style={{ width: '120px' }}>
+            <th className="pl-5 text-left flex items-center shrink-0 border-r border-[#284A68] h-full sticky left-0 z-30 bg-[#163554]/80" style={{ width: '120px' }}>
               Period
             </th>
             {safeDays.map(day => {
@@ -215,7 +215,7 @@ export default function TimetableGrid({
                 <th
                   key={day}
                   className={cn(
-                    "text-center flex-1 min-w-[230px] flex items-center justify-center border-r border-slate-200/80 tracking-widest font-black h-full",
+                    "text-center flex-1 min-w-[230px] flex items-center justify-center border-r border-[#284A68] tracking-widest font-black h-full",
                     isFilteredOut && "opacity-30"
                   )}
                 >
@@ -231,11 +231,11 @@ export default function TimetableGrid({
         <tbody className="divide-y-0 flex flex-col flex-1 min-h-0">
           {loading ? (
             <tr className="h-full flex items-center justify-center">
-              <td className="text-center text-xs font-bold text-slate-400">Loading grid...</td>
+              <td className="text-center text-xs font-bold text-[#7F94AA]">Loading grid...</td>
             </tr>
           ) : safePeriods.length === 0 ? (
             <tr className="h-full flex items-center justify-center">
-              <td className="text-center text-xs font-black text-slate-400">No periods available.</td>
+              <td className="text-center text-xs font-black text-[#7F94AA]">No periods available.</td>
             </tr>
           ) : (
             safePeriods.map((periodObj) => {
@@ -245,16 +245,16 @@ export default function TimetableGrid({
                 <tr
                   key={periodObj._id}
                   className={cn(
-                    "flex w-full items-stretch flex-1 min-h-[68px] transition-all duration-200 group border-b border-slate-100/80",
-                    isBreak ? "bg-amber-50/40" : "even:bg-slate-50/30 hover:bg-blue-50/20"
+                    "flex w-full items-stretch flex-1 min-h-[68px] transition-all duration-200 group border-b border-[#284A68]/80",
+                    isBreak ? "bg-amber-50/40" : "even:bg-[#0A2238]/30 hover:bg-[#F4B400]/10"
                   )}
                 >
                   {/* Period Sticky Label */}
-                  <td className="pl-5 font-extrabold text-slate-800 bg-white group-hover:bg-slate-50/80 border-r border-slate-200/80 text-left select-none pr-3 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors duration-200" style={{ width: '120px' }}>
-                    <div className="text-[12px] font-bold tracking-tight text-slate-800 leading-none">
+                  <td className="pl-5 font-extrabold text-[#F8FAFC] bg-[#102B45] group-hover:bg-[#0A2238]/80 border-r border-[#284A68] text-left select-none pr-3 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors duration-200" style={{ width: '120px' }}>
+                    <div className="text-[12px] font-bold tracking-tight text-[#F8FAFC] leading-none">
                       {periodObj.name}
                     </div>
-                    <div className="text-[10px] font-medium text-slate-400 mt-1.5 leading-none">
+                    <div className="text-[10px] font-medium text-[#7F94AA] mt-1.5 leading-none">
                       <span className="whitespace-nowrap">{periodObj.startTime} – {periodObj.endTime}</span>
                     </div>
                   </td>
@@ -283,8 +283,8 @@ export default function TimetableGrid({
                           if (!isFilteredOut && onDrop) onDrop(e, day, periodObj, slot)
                         }}
                         className={cn(
-                          "flex-1 min-w-[230px] px-2 border-r border-slate-100 text-center relative transition-all overflow-hidden flex flex-col justify-center h-full",
-                          isFilteredOut ? "opacity-20 cursor-not-allowed pointer-events-none" : "hover:bg-slate-50/50"
+                          "flex-1 min-w-[230px] px-2 border-r border-[#284A68] text-center relative transition-all overflow-hidden flex flex-col justify-center h-full",
+                          isFilteredOut ? "opacity-20 cursor-not-allowed pointer-events-none" : "hover:bg-[#0A2238]/50"
                         )}
                       >
                         <TimetableCell

@@ -23,13 +23,13 @@ export const SecuritySettings = ({ searchQuery }) => {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 space-y-6 animate-pulse">
-        <div className="h-8 bg-slate-100 rounded w-1/4 mb-8"></div>
+        <div className="h-8 bg-[#163554] rounded w-1/4 mb-8"></div>
         <div className="flex gap-8">
           <div className="flex-1 space-y-6">
-            {[1,2,3,4].map(i => <div key={i} className="h-64 bg-slate-100 rounded-xl w-full" />)}
+            {[1,2,3,4].map(i => <div key={i} className="h-64 bg-[#163554] rounded-xl w-full" />)}
           </div>
           <div className="w-1/3 hidden lg:block">
-            <div className="h-96 bg-slate-100 rounded-xl w-full sticky top-8" />
+            <div className="h-96 bg-[#163554] rounded-xl w-full sticky top-8" />
           </div>
         </div>
       </div>
@@ -40,8 +40,8 @@ export const SecuritySettings = ({ searchQuery }) => {
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6">
       
       <div className="mb-8">
-        <h2 className="text-2xl font-bold text-slate-900">Security & Identity</h2>
-        <p className="text-sm text-slate-500 mt-1">
+        <h2 className="text-2xl font-bold text-[#F8FAFC]">Security & Identity</h2>
+        <p className="text-sm text-[#B6C5D6] mt-1">
           Configure organization-wide authentication policies, session controls, and access restrictions.
         </p>
       </div>

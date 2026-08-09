@@ -556,12 +556,12 @@ export default function Announcements() {
         return 'bg-emerald-50 border-emerald-200 text-emerald-600'
       case 'Scheduled':
       default:
-        return 'bg-blue-50 border-blue-200 text-blue-600'
+        return 'bg-[#F4B400]/10 border-[#F4B400]/30 text-[#F4B400]'
     }
   }
 
   return (
-    <div className="flex-grow w-full h-full text-slate-800 flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -571,8 +571,8 @@ export default function Announcements() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -589,20 +589,20 @@ export default function Announcements() {
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div className="text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>ERP</span>
             <span>/</span>
             <span className="text-brand-blue-600">Announcements</span>
             {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-black leading-none">
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[9px] font-black leading-none">
                 Filters ({activeFiltersCount})
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
             Announcements Board
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1.5">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
             Broadcast notifications, alerts, schedule changes, and updates to classes, teachers, parents, or parents.
           </p>
         </div>
@@ -625,9 +625,9 @@ export default function Announcements() {
               placeholder="Search announcements, subjects..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-white shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
         </div>
       </div>
@@ -639,9 +639,9 @@ export default function Announcements() {
           value={stats?.total || 0}
           subtitle="Alerts logged"
           icon={Bell}
-          iconBgColor="bg-blue-50"
-          iconColor="text-blue-500"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          iconBgColor="bg-[#F4B400]/10"
+          iconColor="text-[#F4B400]"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Published"
@@ -651,7 +651,7 @@ export default function Announcements() {
           iconBgColor="bg-emerald-50"
           iconColor="text-emerald-500"
           valueColor="text-emerald-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Scheduled"
@@ -661,7 +661,7 @@ export default function Announcements() {
           iconBgColor="bg-amber-50"
           iconColor="text-amber-500"
           valueColor="text-amber-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Pinned"
@@ -671,19 +671,19 @@ export default function Announcements() {
           iconBgColor="bg-red-50"
           iconColor="text-red-500"
           valueColor="text-red-650"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
       </div>
 
       {/* 3. Table Panel Wrapper */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
       >
         <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
           <table className="w-full text-left min-w-[900px] border-collapse">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
-              <tr className="h-14 bg-slate-50 sticky top-0 z-10">
+            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
+              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
                 <th className="pl-6 text-left">
                   <TableHeadSort
                     title="Title"
@@ -694,7 +694,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="audience"
                     title="Audience"
@@ -707,7 +707,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -728,7 +728,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Publish Date"
                     sortField="publishAt"
@@ -738,7 +738,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -776,13 +776,13 @@ export default function Announcements() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100/50 text-[11px] font-bold text-slate-655">
+            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655">
               {loading && announcements.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-20 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading announcements board...</span>
+                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                      <span className="text-xs font-bold text-[#7F94AA]">Loading announcements board...</span>
                     </div>
                   </td>
                 </tr>
@@ -798,8 +798,8 @@ export default function Announcements() {
               ) : announcements.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2.5 text-slate-400">
-                      <Bell className="h-8 w-8 text-slate-300" />
+                    <div className="flex flex-col items-center justify-center gap-2.5 text-[#7F94AA]">
+                      <Bell className="h-8 w-8 text-[#7F94AA]" />
                       <span className="text-xs font-bold">No announcements found on the board.</span>
                     </div>
                   </td>
@@ -809,27 +809,27 @@ export default function Announcements() {
                   <tr 
                     key={ann._id}
                     onClick={() => handleOpenView(ann)}
-                    className="h-[68px] hover:bg-slate-50/50 transition-colors duration-150 border-b border-slate-100/50 last:border-b-0 cursor-pointer"
+                    className="h-[68px] hover:bg-[#0A2238]/50 transition-colors duration-150 border-b border-[#284A68]/50 last:border-b-0 cursor-pointer"
                   >
-                    <td className="pl-6 font-extrabold text-slate-800 max-w-[200px] truncate">
+                    <td className="pl-6 font-extrabold text-[#F8FAFC] max-w-[200px] truncate">
                       {ann.title}
                     </td>
 
-                    <td className="px-4 text-slate-500 text-left">
+                    <td className="px-4 text-[#B6C5D6] text-left">
                       <div className="flex flex-wrap gap-1">
                         {ann.audience?.map(aud => (
-                          <span key={aud} className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[9px] font-black leading-none">
+                          <span key={aud} className="px-2 py-0.5 rounded-md bg-[#163554] text-[#B6C5D6] text-[9px] font-black leading-none">
                             {aud}
                           </span>
                         ))}
                       </div>
                     </td>
 
-                    <td className="px-4 text-slate-500 text-left">
+                    <td className="px-4 text-[#B6C5D6] text-left">
                       {ann.class || '—'}
                     </td>
 
-                    <td className="px-4 text-slate-500 text-left">
+                    <td className="px-4 text-[#B6C5D6] text-left">
                       {formatDateDisplay(ann.publishAt)}
                     </td>
 
@@ -849,7 +849,7 @@ export default function Announcements() {
                           disabled={!isTeacherOrAdmin}
                           className={cn(
                             "p-1.5 rounded-full cursor-pointer transition-all active:scale-90",
-                            ann.isPinned ? "text-brand-blue-600 bg-blue-50 hover:bg-blue-100" : "text-slate-350 hover:bg-slate-100"
+                            ann.isPinned ? "text-brand-blue-600 bg-[#F4B400]/10 hover:bg-[#F4B400]/15" : "text-slate-350 hover:bg-[#163554]"
                           )}
                           title={ann.isPinned ? "Unpin announcement" : "Pin announcement"}
                         >
@@ -911,7 +911,7 @@ export default function Announcements() {
         title={currentAnnouncement ? "Edit Announcement" : "Create New Announcement"}
         size="lg"
       >
-        <form onSubmit={handleSaveAnnouncement} className="space-y-5 text-left text-xs font-bold text-slate-700">
+        <form onSubmit={handleSaveAnnouncement} className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
           <Input
             label="Announcement Title *"
             type="text"
@@ -934,17 +934,17 @@ export default function Announcements() {
 
           {/* Audience Multi-Select Targets Checklist */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Audience *</label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50/50 border border-slate-100 p-4 rounded-2xl">
+            <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Audience *</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#0A2238]/50 border border-[#284A68] p-4 rounded-2xl">
               {audiences.map(option => {
                 const isChecked = formFields.audience.includes(option)
                 return (
-                  <label key={option} className="flex items-center gap-2 text-xs font-semibold text-slate-600 select-none cursor-pointer">
+                  <label key={option} className="flex items-center gap-2 text-xs font-semibold text-[#B6C5D6] select-none cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isChecked}
                       onChange={() => handleAudienceCheckboxChange(option)}
-                      className="rounded border-slate-300 text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-3.5 w-3.5"
+                      className="rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-3.5 w-3.5"
                     />
                     <span>{option}</span>
                   </label>
@@ -959,14 +959,14 @@ export default function Announcements() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Class Grade Select - Enabled conditionally */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Class Grade</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Class Grade</label>
               <select
                 disabled={!formFields.audience.includes('Specific Class') && !formFields.audience.includes('Specific Subject')}
                 value={formFields.class}
                 onChange={(e) => handleFormClassChange(e.target.value)}
                 className={cn(
-                  "h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full",
-                  (!formFields.audience.includes('Specific Class') && !formFields.audience.includes('Specific Subject')) && "opacity-40 cursor-not-allowed bg-slate-50"
+                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
+                  (!formFields.audience.includes('Specific Class') && !formFields.audience.includes('Specific Subject')) && "opacity-40 cursor-not-allowed bg-[#0A2238]"
                 )}
               >
                 <option value="">Select Target Class...</option>
@@ -981,14 +981,14 @@ export default function Announcements() {
 
             {/* Subject Select - Enabled conditionally */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Subject</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Subject</label>
               <select
                 disabled={!formFields.audience.includes('Specific Subject')}
                 value={formFields.subject}
                 onChange={(e) => setFormFields(prev => ({ ...prev, subject: e.target.value }))}
                 className={cn(
-                  "h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full",
-                  !formFields.audience.includes('Specific Subject') && "opacity-40 cursor-not-allowed bg-slate-50"
+                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
+                  !formFields.audience.includes('Specific Subject') && "opacity-40 cursor-not-allowed bg-[#0A2238]"
                 )}
               >
                 <option value="">Select Target Subject...</option>
@@ -1010,14 +1010,14 @@ export default function Announcements() {
 
           {/* Multiline Plain Textarea Editor */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Announcement Message *</label>
+            <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Announcement Message *</label>
             <textarea
               placeholder="Provide announcement message content..."
               value={formFields.message}
               onChange={(e) => setFormFields(prev => ({ ...prev, message: e.target.value }))}
               rows="6"
               className={cn(
-                "w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none transition-all resize-none shadow-sm",
+                "w-full p-3.5 rounded-2xl border border-[#284A68] bg-[#102B45] text-xs font-semibold text-[#F8FAFC] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-all resize-none shadow-sm",
                 validationErrors.message && "border-red-500 focus:border-red-500"
               )}
             />
@@ -1026,17 +1026,17 @@ export default function Announcements() {
             )}
           </div>
 
-          <div className="flex flex-col gap-2 border border-slate-100 p-4 rounded-2xl bg-slate-50/50">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Publishing</span>
+          <div className="flex flex-col gap-2 border border-[#284A68] p-4 rounded-2xl bg-[#0A2238]/50">
+            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Publishing</span>
             
             {currentAnnouncement && currentAnnouncement.status === 'Published' ? (
-              <div className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 py-1">
+              <div className="text-xs font-semibold text-[#B6C5D6] flex items-center gap-1.5 py-1">
                 <Check className="h-4 w-4 text-emerald-500" />
                 <span>Published Immediately ({formatDateDisplay(currentAnnouncement.publishAt)})</span>
               </div>
             ) : (
               <div className="flex flex-col gap-2.5 mt-1 select-none">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#F8FAFC]">
                   <input
                     type="radio"
                     name="publishMode"
@@ -1047,7 +1047,7 @@ export default function Announcements() {
                   />
                   <span>Publish Instantly</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#F8FAFC]">
                   <input
                     type="radio"
                     name="publishMode"
@@ -1077,11 +1077,11 @@ export default function Announcements() {
           )}
 
           {/* Multiple File Attachments Selectors */}
-          <div className="flex flex-col gap-2 border border-slate-100 p-4.5 rounded-2xl bg-slate-50/50">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Attachments (PDF, Doc, Image, Excel, ZIP - max 20MB)</span>
+          <div className="flex flex-col gap-2 border border-[#284A68] p-4.5 rounded-2xl bg-[#0A2238]/50">
+            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Attachments (PDF, Doc, Image, Excel, ZIP - max 20MB)</span>
             
             <div className="flex items-center gap-3">
-              <label className="h-9 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 transition-colors bg-white select-none shadow-sm">
+              <label className="h-9 px-4 rounded-xl border border-[#284A68] hover:bg-[#163554] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-[#B6C5D6] transition-colors bg-[#102B45] select-none shadow-sm">
                 <Paperclip className="h-4 w-4" />
                 <span>Choose Files</span>
                 <input 
@@ -1102,18 +1102,18 @@ export default function Announcements() {
                   className="hidden" 
                 />
               </label>
-              <span className="text-[10px] text-slate-400 font-extrabold">{selectedFiles.length + (formFields.attachments?.length || 0)} files selected</span>
+              <span className="text-[10px] text-[#7F94AA] font-extrabold">{selectedFiles.length + (formFields.attachments?.length || 0)} files selected</span>
             </div>
 
             {/* Render files upload list preview */}
             <div className="space-y-1.5 mt-2">
               {/* Existing saved attachments */}
               {formFields.attachments?.map((file, idx) => (
-                <div key={file.fileId || idx} className="flex items-center justify-between bg-white border border-slate-200/60 rounded-xl px-3 py-2 text-xs font-semibold text-slate-600">
+                <div key={file.fileId || idx} className="flex items-center justify-between bg-[#102B45] border border-[#284A68] rounded-xl px-3 py-2 text-xs font-semibold text-[#B6C5D6]">
                   <div className="flex items-center gap-2 truncate">
                     <FileText className="h-4 w-4 text-brand-blue-500 shrink-0" />
                     <span className="truncate">{file.fileName}</span>
-                    <span className="text-[9px] text-slate-400 shrink-0">({(file.fileSize / 1024).toFixed(1)} KB)</span>
+                    <span className="text-[9px] text-[#7F94AA] shrink-0">({(file.fileSize / 1024).toFixed(1)} KB)</span>
                   </div>
                   <button 
                     type="button" 
@@ -1123,7 +1123,7 @@ export default function Announcements() {
                         attachments: prev.attachments.filter((_, i) => i !== idx)
                       }))
                     }}
-                    className="p-1 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                    className="p-1 rounded-full text-[#7F94AA] hover:text-red-500 hover:bg-red-50 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1132,19 +1132,19 @@ export default function Announcements() {
 
               {/* Newly selected files */}
               {selectedFiles.map((file, idx) => (
-                <div key={idx} className="flex items-center justify-between bg-blue-50/30 border border-blue-100 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700">
+                <div key={idx} className="flex items-center justify-between bg-[#F4B400]/10 border border-[#F4B400]/20 rounded-xl px-3 py-2 text-xs font-semibold text-[#F8FAFC]">
                   <div className="flex items-center gap-2 truncate">
-                    <FileText className="h-4 w-4 text-slate-400 shrink-0" />
+                    <FileText className="h-4 w-4 text-[#7F94AA] shrink-0" />
                     <span className="truncate">{file.name}</span>
-                    <span className="text-[9px] text-slate-400 shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
-                    <span className="text-[9px] text-blue-500 font-extrabold shrink-0 bg-blue-50 px-1 rounded">New</span>
+                    <span className="text-[9px] text-[#7F94AA] shrink-0">({(file.size / 1024).toFixed(1)} KB)</span>
+                    <span className="text-[9px] text-[#F4B400] font-extrabold shrink-0 bg-[#F4B400]/10 px-1 rounded">New</span>
                   </div>
                   <button 
                     type="button" 
                     onClick={() => {
                       setSelectedFiles(prev => prev.filter((_, i) => i !== idx))
                     }}
-                    className="p-1 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 cursor-pointer"
+                    className="p-1 rounded-full text-[#7F94AA] hover:text-red-500 hover:bg-red-50 cursor-pointer"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -1153,24 +1153,24 @@ export default function Announcements() {
             </div>
           </div>
 
-          <div className="flex items-center gap-6 border-t border-slate-100 pt-4 mt-2">
-            <label className="flex items-center gap-2 select-none cursor-pointer text-xs font-bold text-slate-700">
+          <div className="flex items-center gap-6 border-t border-[#284A68] pt-4 mt-2">
+            <label className="flex items-center gap-2 select-none cursor-pointer text-xs font-bold text-[#F8FAFC]">
               <input
                 type="checkbox"
                 checked={formFields.isPinned}
                 onChange={(e) => setFormFields(prev => ({ ...prev, isPinned: e.target.checked }))}
-                className="rounded border-slate-300 text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-4 w-4"
+                className="rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500 cursor-pointer h-4 w-4"
               />
               <span>Pin to Board Header</span>
             </label>
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 mt-4 select-none">
+          <div className="flex justify-end gap-2 border-t border-[#284A68] pt-4 mt-4 select-none">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsAddEditModalOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
             >
               Cancel
             </Button>
@@ -1200,9 +1200,9 @@ export default function Announcements() {
         size="md"
       >
         {currentAnnouncement && (
-          <div className="space-y-5 text-left text-xs font-semibold text-slate-600">
-            <div className="border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase mb-1">
+          <div className="space-y-5 text-left text-xs font-semibold text-[#B6C5D6]">
+            <div className="border-b border-[#284A68] pb-4">
+              <div className="flex items-center gap-2 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase mb-1">
                 <span>Status:</span>
                 <span className={cn(
                   "px-2 py-0.5 rounded-full border text-[8px] font-black tracking-widest",
@@ -1211,38 +1211,38 @@ export default function Announcements() {
                   {currentAnnouncement.status}
                 </span>
                 {currentAnnouncement.isPinned && (
-                  <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-[8px] font-black tracking-widest inline-flex items-center gap-0.5">
+                  <span className="px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[8px] font-black tracking-widest inline-flex items-center gap-0.5">
                     <Pin className="h-2 w-2 fill-blue-600" />
                     <span>PINNED</span>
                   </span>
                 )}
               </div>
-              <h3 className="text-lg font-black text-slate-800 tracking-tight mt-1.5 leading-snug">
+              <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight mt-1.5 leading-snug">
                 {currentAnnouncement.title}
               </h3>
               {currentAnnouncement.shortDescription && (
-                <p className="text-[11px] font-bold text-slate-400 mt-2">
+                <p className="text-[11px] font-bold text-[#7F94AA] mt-2">
                   {currentAnnouncement.shortDescription}
                 </p>
               )}
             </div>
 
             {/* Plain text message container preserving line breaks */}
-            <div className="bg-slate-50/50 border border-slate-100/80 p-4.5 rounded-2xl max-h-[300px] overflow-y-auto custom-scrollbar">
+            <div className="bg-[#0A2238]/50 border border-[#284A68]/80 p-4.5 rounded-2xl max-h-[300px] overflow-y-auto custom-scrollbar">
               <div 
-                className="whitespace-pre-line text-xs text-slate-700 leading-relaxed font-bold font-sans"
+                className="whitespace-pre-line text-xs text-[#F8FAFC] leading-relaxed font-bold font-sans"
               >
                 {currentAnnouncement.message}
               </div>
             </div>
 
             {/* Metadata information block */}
-            <div className="grid grid-cols-2 gap-4 border-t border-slate-100 pt-4.5 text-[11px]">
+            <div className="grid grid-cols-2 gap-4 border-t border-[#284A68] pt-4.5 text-[11px]">
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Audience</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Audience</span>
                 <div className="flex flex-wrap gap-1 mt-1">
                   {currentAnnouncement.audience?.map(aud => (
-                    <span key={aud} className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-black leading-none">
+                    <span key={aud} className="px-2 py-0.5 rounded bg-[#163554] text-[#B6C5D6] text-[9px] font-black leading-none">
                       {aud}
                     </span>
                   ))}
@@ -1251,8 +1251,8 @@ export default function Announcements() {
 
               {(currentAnnouncement.class || currentAnnouncement.subject) && (
                 <div>
-                  <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Target Specifics</span>
-                  <span className="text-slate-700 block mt-1 font-bold">
+                  <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Target Specifics</span>
+                  <span className="text-[#F8FAFC] block mt-1 font-bold">
                     {currentAnnouncement.class ? `Class: ${currentAnnouncement.class}` : ''}
                     {currentAnnouncement.class && currentAnnouncement.subject ? ' | ' : ''}
                     {currentAnnouncement.subject ? `Subject: ${currentAnnouncement.subject.name || currentAnnouncement.subject}` : ''}
@@ -1261,36 +1261,36 @@ export default function Announcements() {
               )}
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Created By</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Created By</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentAnnouncement.createdBy?.name || 'Academic Admin'} ({currentAnnouncement.createdBy?.role || 'Staff'})
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Publish Date</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Publish Date</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {formatDateDisplay(currentAnnouncement.publishAt)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Engagement stats</span>
-                <span className="text-slate-500 block mt-1 font-bold">
-                  <span className="text-slate-700 font-black">{currentAnnouncement.viewsCount || 0}</span> views | <span className="text-slate-700 font-black">{currentAnnouncement.acknowledgedCount || 0}</span> checks
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Engagement stats</span>
+                <span className="text-[#B6C5D6] block mt-1 font-bold">
+                  <span className="text-[#F8FAFC] font-black">{currentAnnouncement.viewsCount || 0}</span> views | <span className="text-[#F8FAFC] font-black">{currentAnnouncement.acknowledgedCount || 0}</span> checks
                 </span>
               </div>
             </div>
 
             {/* Attachments Section */}
             {currentAnnouncement.attachments && currentAnnouncement.attachments.length > 0 && (
-              <div className="border-t border-slate-100 pt-4.5 space-y-2">
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Attachments</span>
+              <div className="border-t border-[#284A68] pt-4.5 space-y-2">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Attachments</span>
                 <div className="space-y-1.5">
                   {currentAnnouncement.attachments.map((file, idx) => (
                     <div 
                       key={file.fileId || idx}
-                      className="flex items-center justify-between bg-white border border-slate-200/60 rounded-xl px-3.5 py-2 hover:border-slate-300 transition-colors select-none"
+                      className="flex items-center justify-between bg-[#102B45] border border-[#284A68] rounded-xl px-3.5 py-2 hover:border-[#284A68] transition-colors select-none"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <FileText className="h-4 w-4 text-brand-blue-500 shrink-0" />
@@ -1298,15 +1298,15 @@ export default function Announcements() {
                           href={file.url} 
                           target="_blank" 
                           rel="noopener noreferrer" 
-                          className="truncate hover:text-brand-blue-600 hover:underline text-xs font-bold text-slate-600 cursor-pointer"
+                          className="truncate hover:text-brand-blue-600 hover:underline text-xs font-bold text-[#B6C5D6] cursor-pointer"
                         >
                           {file.fileName}
                         </a>
-                        <span className="text-[9px] text-slate-400 shrink-0">({(file.fileSize / 1024).toFixed(1)} KB)</span>
+                        <span className="text-[9px] text-[#7F94AA] shrink-0">({(file.fileSize / 1024).toFixed(1)} KB)</span>
                       </div>
                       <button 
                         onClick={() => handleDownload(file)}
-                        className="h-7 w-7 rounded-full bg-slate-55 hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors flex items-center justify-center cursor-pointer border border-slate-200/40"
+                        className="h-7 w-7 rounded-full bg-slate-55 hover:bg-[#163554] text-[#B6C5D6] hover:text-[#F8FAFC] transition-colors flex items-center justify-center cursor-pointer border border-[#284A68]/40"
                         title="Download file"
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -1317,11 +1317,11 @@ export default function Announcements() {
               </div>
             )}
 
-            <div className="flex justify-end pt-4 border-t border-slate-100 select-none">
+            <div className="flex justify-end pt-4 border-t border-[#284A68] select-none">
               <Button
                 variant="outline"
                 onClick={() => setIsViewModalOpen(false)}
-                className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+                className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
               >
                 Close details
               </Button>
@@ -1337,7 +1337,7 @@ export default function Announcements() {
         title="Delete Announcement"
         size="sm"
       >
-        <div className="space-y-5 text-left text-xs font-bold text-slate-700">
+        <div className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
           <div className="flex items-start gap-3 bg-red-50 p-4.5 rounded-2xl border border-red-100 text-red-700">
             <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -1348,11 +1348,11 @@ export default function Announcements() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 select-none">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#284A68] select-none">
             <Button
               variant="outline"
               onClick={() => setIsDeleteConfirmOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
             >
               Cancel
             </Button>

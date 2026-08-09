@@ -70,11 +70,11 @@ export const TwoFactorAuthSection = ({ initialData, sectionId, searchQuery }) =>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="md:col-span-2 space-y-4">
-              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-slate-50 border border-slate-200 rounded-lg">
-                <input type="checkbox" {...register('enable2FA')} disabled={!isEditing} className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-[#0A2238] border border-[#284A68] rounded-lg">
+                <input type="checkbox" {...register('enable2FA')} disabled={!isEditing} className="h-5 w-5 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
                 <div>
-                  <span className="block text-sm font-semibold text-slate-900">Enable 2FA Organization-Wide</span>
-                  <span className="block text-xs text-slate-500 mt-0.5">Allows users to opt-in to Two-Factor Authentication.</span>
+                  <span className="block text-sm font-semibold text-[#F8FAFC]">Enable 2FA Organization-Wide</span>
+                  <span className="block text-xs text-[#B6C5D6] mt-0.5">Allows users to opt-in to Two-Factor Authentication.</span>
                 </div>
               </label>
 
@@ -88,31 +88,31 @@ export const TwoFactorAuthSection = ({ initialData, sectionId, searchQuery }) =>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Allowed 2FA Methods</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Allowed 2FA Methods</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('authenticatorApp')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Authenticator App (TOTP - Recommended)</span>
+                <input type="checkbox" {...register('authenticatorApp')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Authenticator App (TOTP - Recommended)</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('emailOTP')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Email OTP</span>
+                <input type="checkbox" {...register('emailOTP')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Email OTP</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('smsOTP')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">SMS OTP (Requires SMS Gateway Integration)</span>
+                <input type="checkbox" {...register('smsOTP')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">SMS OTP (Requires SMS Gateway Integration)</span>
               </label>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Device Trust</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Device Trust</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Trusted Device Lifespan (Days)</label>
-                <input type="number" {...register('trustedDevices')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-xs text-slate-500">Days to "Remember this device" before challenging again. 0 disables this feature.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Trusted Device Lifespan (Days)</label>
+                <input type="number" {...register('trustedDevices')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">Days to "Remember this device" before challenging again. 0 disables this feature.</p>
               </div>
               <label className="flex items-center space-x-3 cursor-pointer mt-4">
-                <input type="checkbox" {...register('backupCodes')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Allow users to generate offline Backup Codes</span>
+                <input type="checkbox" {...register('backupCodes')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Allow users to generate offline Backup Codes</span>
               </label>
             </div>
 

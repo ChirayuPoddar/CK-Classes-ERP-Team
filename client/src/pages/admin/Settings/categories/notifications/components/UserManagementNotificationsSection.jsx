@@ -68,42 +68,42 @@ export const UserManagementNotificationsSection = ({ initialData, sectionId, sea
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Account Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Account Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('userCreated')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">New User Created</span>
+                <input type="checkbox" {...register('userCreated')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">New User Created</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('roleAssigned')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Role Assigned</span>
+                <input type="checkbox" {...register('roleAssigned')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Role Assigned</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('roleChanged')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Role Changed</span>
+                <input type="checkbox" {...register('roleChanged')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Role Changed</span>
               </label>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Security Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Security Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('passwordReset')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Password Reset</span>
+                <input type="checkbox" {...register('passwordReset')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Password Reset</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('accountLocked')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Account Locked</span>
+                <input type="checkbox" {...register('accountLocked')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Account Locked</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('accountUnlocked')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Account Unlocked</span>
+                <input type="checkbox" {...register('accountUnlocked')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Account Unlocked</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('newLogin')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">New Login Detected (New Device)</span>
+                <input type="checkbox" {...register('newLogin')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">New Login Detected (New Device)</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('failedLogin')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Failed Login Attempts Alert</span>
+                <input type="checkbox" {...register('failedLogin')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Failed Login Attempts Alert</span>
               </label>
             </div>
 

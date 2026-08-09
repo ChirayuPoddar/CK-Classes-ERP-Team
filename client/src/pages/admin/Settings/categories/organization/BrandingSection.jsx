@@ -80,7 +80,7 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
         <form className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Primary Color</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Primary Color</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -90,14 +90,14 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
                 <input
                   type="text"
                   {...register('primaryColor')}
-                  className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
+                  className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
                 />
               </div>
               {errors.primaryColor && <p className="mt-1 text-sm text-red-600">{errors.primaryColor.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Secondary Color</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Secondary Color</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -107,13 +107,13 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
                 <input
                   type="text"
                   {...register('secondaryColor')}
-                  className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
+                  className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Accent Color</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Accent Color</label>
               <div className="flex items-center gap-3">
                 <input
                   type="color"
@@ -123,29 +123,29 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
                 <input
                   type="text"
                   {...register('accentColor')}
-                  className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
+                  className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm font-mono uppercase"
                 />
               </div>
             </div>
 
             {/* Theme Preview */}
             <div className="md:col-span-3 mt-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Live Theme Preview</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">Live Theme Preview</label>
               <div 
-                className="w-full h-32 rounded-xl border border-slate-200 shadow-sm flex overflow-hidden"
+                className="w-full h-32 rounded-xl border border-[#284A68] shadow-sm flex overflow-hidden"
                 style={{ backgroundColor: sColor || '#f1f5f9' }}
               >
                 <div 
                   className="w-16 h-full flex flex-col items-center py-4 gap-4"
                   style={{ backgroundColor: pColor || '#4f46e5' }}
                 >
-                  <div className="w-8 h-8 rounded bg-white/20" />
-                  <div className="w-8 h-8 rounded bg-white/20" />
-                  <div className="w-8 h-8 rounded bg-white/20" />
+                  <div className="w-8 h-8 rounded bg-[#102B45]/20" />
+                  <div className="w-8 h-8 rounded bg-[#102B45]/20" />
+                  <div className="w-8 h-8 rounded bg-[#102B45]/20" />
                 </div>
                 <div className="flex-1 p-6 relative">
-                  <div className="w-1/3 h-4 bg-slate-200 rounded mb-4" />
-                  <div className="w-1/2 h-4 bg-slate-200 rounded mb-4" />
+                  <div className="w-1/3 h-4 bg-[#163554] rounded mb-4" />
+                  <div className="w-1/2 h-4 bg-[#163554] rounded mb-4" />
                   <button 
                     type="button" 
                     className="absolute bottom-6 right-6 px-4 py-2 text-white text-xs font-bold rounded-lg shadow-sm"
@@ -157,8 +157,8 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
               </div>
             </div>
 
-            <div className="md:col-span-3 pt-4 border-t border-slate-100">
-              <h4 className="text-sm font-semibold text-slate-900 mb-4">Specific Logos</h4>
+            <div className="md:col-span-3 pt-4 border-t border-[#284A68]">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] mb-4">Specific Logos</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
                   { label: 'Favicon', name: 'faviconUrl' },
@@ -167,12 +167,12 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
                   { label: 'Certificate Logo', name: 'certificateLogoUrl' }
                 ].map((item) => (
                   <div key={item.name}>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1.5">{item.label}</label>
-                    <div className="relative group w-full h-24 rounded-lg border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 mb-2 overflow-hidden">
+                    <label className="block text-xs font-semibold text-[#B6C5D6] mb-1.5">{item.label}</label>
+                    <div className="relative group w-full h-24 rounded-lg border-2 border-dashed border-[#284A68] flex items-center justify-center bg-[#0A2238] mb-2 overflow-hidden">
                       {watch(item.name) ? (
                         <img src={watch(item.name)} alt={item.label} className="w-full h-full object-contain p-2" />
                       ) : (
-                        <ImageIcon className="h-6 w-6 text-slate-400" />
+                        <ImageIcon className="h-6 w-6 text-[#7F94AA]" />
                       )}
                     </div>
                     {isEditing && (
@@ -180,7 +180,7 @@ export const BrandingSection = ({ initialData, sectionId, searchQuery }) => {
                         type="text"
                         placeholder="Image URL"
                         {...register(item.name)}
-                        className="block w-full px-2 py-1 text-xs border border-slate-300 rounded focus:ring-indigo-500 focus:border-indigo-500"
+                        className="block w-full px-2 py-1 text-xs border border-[#284A68] rounded focus:ring-indigo-500 focus:border-indigo-500"
                       />
                     )}
                   </div>

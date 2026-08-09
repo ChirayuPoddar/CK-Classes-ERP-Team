@@ -60,7 +60,7 @@ export const ThemeSection = ({ initialData, sectionId, searchQuery }) => {
       >
         <form className="space-y-6">
           
-          <label className="block text-sm font-semibold text-slate-700 mb-4">Base Theme</label>
+          <label className="block text-sm font-semibold text-[#F8FAFC] mb-4">Base Theme</label>
           <Controller
             name="mode"
             control={control}
@@ -84,7 +84,7 @@ export const ThemeSection = ({ initialData, sectionId, searchQuery }) => {
                         "flex flex-col items-center justify-center p-4 rounded-xl border-2 transition-all",
                         isSelected 
                           ? "border-indigo-600 bg-indigo-50 text-indigo-700" 
-                          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300",
+                          : "border-[#284A68] bg-[#102B45] text-[#B6C5D6] hover:border-[#284A68]",
                         !isEditing && "opacity-70 cursor-not-allowed"
                       )}
                     >

@@ -72,7 +72,7 @@ export const NotificationsSection = ({ initialData, sectionId, searchQuery }) =>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Notification Channels *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">Notification Channels *</label>
               <Controller
                 name="channels"
                 control={control}
@@ -95,7 +95,7 @@ export const NotificationsSection = ({ initialData, sectionId, searchQuery }) =>
                             "px-4 py-2 rounded-lg text-sm font-medium transition-colors border",
                             isSelected 
                               ? "bg-indigo-50 text-indigo-700 border-indigo-200" 
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50",
+                              : "bg-[#102B45] text-[#B6C5D6] border-[#284A68] hover:bg-[#0A2238]",
                             !isEditing && "cursor-default opacity-70"
                           )}
                         >
@@ -109,46 +109,46 @@ export const NotificationsSection = ({ initialData, sectionId, searchQuery }) =>
               {errors.channels && <p className="mt-1 text-sm text-red-600">{errors.channels.message}</p>}
             </div>
 
-            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+            <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-[#284A68]">
               
               <div className="space-y-4">
-                <h4 className="text-sm font-semibold text-slate-900">Target Audiences</h4>
+                <h4 className="text-sm font-semibold text-[#F8FAFC]">Target Audiences</h4>
                 <label className="flex items-center space-x-3 cursor-pointer">
-                  <input type="checkbox" {...register('notifyStudents')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                  <span className="text-sm font-medium text-slate-700">Students</span>
+                  <input type="checkbox" {...register('notifyStudents')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                  <span className="text-sm font-medium text-[#F8FAFC]">Students</span>
                 </label>
                 <label className="flex items-center space-x-3 cursor-pointer">
-                  <input type="checkbox" {...register('notifyParents')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                  <span className="text-sm font-medium text-slate-700">Parents</span>
+                  <input type="checkbox" {...register('notifyParents')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                  <span className="text-sm font-medium text-[#F8FAFC]">Parents</span>
                 </label>
                 <label className="flex items-center space-x-3 cursor-pointer">
-                  <input type="checkbox" {...register('notifyTeachers')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                  <span className="text-sm font-medium text-slate-700">Teachers</span>
+                  <input type="checkbox" {...register('notifyTeachers')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                  <span className="text-sm font-medium text-[#F8FAFC]">Teachers</span>
                 </label>
               </div>
 
               <div className="space-y-4 md:col-span-2">
-                <h4 className="text-sm font-semibold text-slate-900">Automated Triggers</h4>
+                <h4 className="text-sm font-semibold text-[#F8FAFC]">Automated Triggers</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="flex items-center space-x-3 cursor-pointer">
-                    <input type="checkbox" {...register('attendanceReminder')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <span className="text-sm font-medium text-slate-700">Marking Reminder (Teachers)</span>
+                    <input type="checkbox" {...register('attendanceReminder')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                    <span className="text-sm font-medium text-[#F8FAFC]">Marking Reminder (Teachers)</span>
                   </label>
                   <label className="flex items-center space-x-3 cursor-pointer">
-                    <input type="checkbox" {...register('lowAttendanceWarning')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <span className="text-sm font-medium text-slate-700">Low Attendance Warning</span>
+                    <input type="checkbox" {...register('lowAttendanceWarning')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                    <span className="text-sm font-medium text-[#F8FAFC]">Low Attendance Warning</span>
                   </label>
                   <label className="flex items-center space-x-3 cursor-pointer">
-                    <input type="checkbox" {...register('lateArrivalAlert')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <span className="text-sm font-medium text-slate-700">Late Arrival Alert</span>
+                    <input type="checkbox" {...register('lateArrivalAlert')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                    <span className="text-sm font-medium text-[#F8FAFC]">Late Arrival Alert</span>
                   </label>
                   <label className="flex items-center space-x-3 cursor-pointer">
-                    <input type="checkbox" {...register('attendanceLockedNotification')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <span className="text-sm font-medium text-slate-700">Attendance Locked</span>
+                    <input type="checkbox" {...register('attendanceLockedNotification')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                    <span className="text-sm font-medium text-[#F8FAFC]">Attendance Locked</span>
                   </label>
                   <label className="flex items-center space-x-3 cursor-pointer">
-                    <input type="checkbox" {...register('approvalNotification')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                    <span className="text-sm font-medium text-slate-700">Approval Workflows</span>
+                    <input type="checkbox" {...register('approvalNotification')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                    <span className="text-sm font-medium text-[#F8FAFC]">Approval Workflows</span>
                   </label>
                 </div>
               </div>

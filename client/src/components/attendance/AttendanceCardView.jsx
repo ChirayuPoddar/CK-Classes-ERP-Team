@@ -15,7 +15,7 @@ export default function AttendanceCardView({
 }) {
   if (loading) {
     return (
-      <div className="py-24 text-center text-xs font-bold text-slate-400 flex flex-col items-center justify-center gap-2">
+      <div className="py-24 text-center text-xs font-bold text-[#7F94AA] flex flex-col items-center justify-center gap-2">
         <div className="h-6 w-6 border-2 border-brand-blue-600 border-t-transparent rounded-full animate-spin" />
         <span>Loading attendance cards...</span>
       </div>
@@ -24,8 +24,8 @@ export default function AttendanceCardView({
 
   if (sessions.length === 0) {
     return (
-      <div className="py-24 text-center text-xs font-black text-slate-400 flex flex-col items-center justify-center gap-2 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-        <Calendar className="h-8 w-8 text-slate-300" />
+      <div className="py-24 text-center text-xs font-black text-[#7F94AA] flex flex-col items-center justify-center gap-2 border border-dashed border-[#284A68] rounded-2xl bg-[#0A2238]/50">
+        <Calendar className="h-8 w-8 text-[#7F94AA]" />
         <span>No matching attendance sessions found for Card View.</span>
       </div>
     )
@@ -47,12 +47,12 @@ export default function AttendanceCardView({
             key={session._id}
             onClick={() => onOpenViewModal(session)}
             className={cn(
-              "bg-white rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer group relative overflow-hidden text-left",
-              isSelected ? "border-brand-blue-500 bg-brand-blue-50/20 ring-1 ring-brand-blue-500" : "border-slate-200/80 hover:border-brand-blue-300"
+              "bg-[#102B45] rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer group relative overflow-hidden text-left",
+              isSelected ? "border-brand-blue-500 bg-brand-blue-50/20 ring-1 ring-brand-blue-500" : "border-[#284A68] hover:border-brand-blue-300"
             )}
           >
             {/* Header: Checkbox, Class & Status Pill */}
-            <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div className="flex items-start justify-between gap-2 border-b border-[#284A68] pb-2.5">
               <div className="flex items-start gap-2.5 min-w-0">
                 {onToggleSelectSession && (
                   <input
@@ -62,7 +62,7 @@ export default function AttendanceCardView({
                       e.stopPropagation()
                       onToggleSelectSession(session._id)
                     }}
-                    className="h-4 w-4 rounded border-slate-300 text-brand-blue-600 focus:ring-brand-blue-500 cursor-pointer shrink-0 mt-0.5"
+                    className="h-4 w-4 rounded border-[#284A68] text-brand-blue-600 focus:ring-brand-blue-500 cursor-pointer shrink-0 mt-0.5"
                   />
                 )}
                 <div className="min-w-0">
@@ -70,11 +70,11 @@ export default function AttendanceCardView({
                     <span className="text-xs font-black text-brand-blue-700 bg-brand-blue-50 px-2.5 py-0.5 rounded-full border border-brand-blue-200">
                       {session.classId}
                     </span>
-                    <span className="text-[11px] font-extrabold text-slate-400">
+                    <span className="text-[11px] font-extrabold text-[#7F94AA]">
                       {new Date(session.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' })}
                     </span>
                   </div>
-                  <h4 className="text-sm font-black text-slate-800 tracking-tight mt-1 group-hover:text-brand-blue-600 transition-colors truncate">
+                  <h4 className="text-sm font-black text-[#F8FAFC] tracking-tight mt-1 group-hover:text-brand-blue-600 transition-colors truncate">
                     {session.subjectId?.name || 'Subject Session'}
                   </h4>
                 </div>
@@ -91,28 +91,28 @@ export default function AttendanceCardView({
             </div>
 
             {/* Middle: Details */}
-            <div className="py-2.5 space-y-1.5 text-xs font-bold text-slate-600">
+            <div className="py-2.5 space-y-1.5 text-xs font-bold text-[#B6C5D6]">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 font-semibold flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="text-[#7F94AA] font-semibold flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
                   Teacher:
                 </span>
-                <span className="font-extrabold text-slate-700 truncate max-w-[140px]">{teacherName}</span>
+                <span className="font-extrabold text-[#F8FAFC] truncate max-w-[140px]">{teacherName}</span>
               </div>
 
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-400 font-semibold flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="text-[#7F94AA] font-semibold flex items-center gap-1.5">
+                  <Clock className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
                   Period:
                 </span>
-                <span className="font-extrabold text-slate-700">
+                <span className="font-extrabold text-[#F8FAFC]">
                   {session.periodId?.name || 'Period'} ({session.periodId?.startTime || '09:00'})
                 </span>
               </div>
             </div>
 
             {/* Attendance Progress Bar & Metrics */}
-            <div className="bg-slate-50 border border-slate-100 rounded-xl p-2.5 my-1">
+            <div className="bg-[#0A2238] border border-[#284A68] rounded-xl p-2.5 my-1">
               <AttendanceProgress
                 percentage={pct}
                 presentCount={session.stats?.presentCount || 0}
@@ -125,8 +125,8 @@ export default function AttendanceCardView({
             </div>
 
             {/* Footer Action Buttons */}
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] font-bold" onClick={(e) => e.stopPropagation()}>
-              <span className="text-slate-400 text-[10px]">
+            <div className="flex items-center justify-between pt-2 border-t border-[#284A68] text-[11px] font-bold" onClick={(e) => e.stopPropagation()}>
+              <span className="text-[#7F94AA] text-[10px]">
                 {session.isLocked ? '🔒 Locked' : '🔓 Unlocked'}
               </span>
 
@@ -146,7 +146,7 @@ export default function AttendanceCardView({
 
                 <button
                   onClick={() => onTriggerEdit(session)}
-                  className="h-7 w-7 rounded-full border border-slate-200 hover:bg-slate-100 text-slate-600 flex items-center justify-center transition-colors"
+                  className="h-7 w-7 rounded-full border border-[#284A68] hover:bg-[#163554] text-[#B6C5D6] flex items-center justify-center transition-colors"
                   title="Edit Session Records"
                 >
                   <Edit3 className="h-3 w-3" />
@@ -154,7 +154,7 @@ export default function AttendanceCardView({
 
                 <button
                   onClick={() => onDeleteSession(session)}
-                  className="h-7 w-7 rounded-full border border-slate-200 hover:bg-rose-50 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                  className="h-7 w-7 rounded-full border border-[#284A68] hover:bg-rose-50 text-[#7F94AA] hover:text-rose-600 flex items-center justify-center transition-colors"
                   title="Delete Session"
                 >
                   <Trash2 className="h-3 w-3" />

@@ -74,18 +74,18 @@ export const BackupNotificationsSection = ({ initialData, sectionId, searchQuery
       >
         <form className="space-y-4">
           
-          <div className="hidden sm:grid grid-cols-12 gap-4 pb-2 border-b border-slate-200">
-            <div className="col-span-6 md:col-span-5 text-xs font-semibold text-slate-500 uppercase tracking-wider">Event Trigger</div>
-            <div className="col-span-6 md:col-span-7 flex justify-between px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="hidden sm:grid grid-cols-12 gap-4 pb-2 border-b border-[#284A68]">
+            <div className="col-span-6 md:col-span-5 text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">Event Trigger</div>
+            <div className="col-span-6 md:col-span-7 flex justify-between px-4 text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">
               {CHANNELS.map(ch => <span key={ch} className="w-16 text-center">{ch}</span>)}
             </div>
           </div>
 
-          <div className="space-y-4 sm:space-y-0 sm:divide-y sm:divide-slate-100">
+          <div className="space-y-4 sm:space-y-0 sm:divide-y sm:divide-[#284A68]">
             {NOTIFICATION_TYPES.map(notification => (
               <div key={notification.id} className="sm:py-3 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-4 items-center">
                 <div className="col-span-1 sm:col-span-6 md:col-span-5">
-                  <span className="text-sm font-medium text-slate-900">{notification.label}</span>
+                  <span className="text-sm font-medium text-[#F8FAFC]">{notification.label}</span>
                 </div>
                 <div className="col-span-1 sm:col-span-6 md:col-span-7 flex justify-between px-2 sm:px-4">
                   <Controller
@@ -97,7 +97,7 @@ export const BackupNotificationsSection = ({ initialData, sectionId, searchQuery
                           const isSelected = field.value?.includes(channel);
                           return (
                             <label key={channel} className="flex flex-col items-center cursor-pointer w-16">
-                              <span className="sm:hidden text-[10px] text-slate-400 mb-1">{channel}</span>
+                              <span className="sm:hidden text-[10px] text-[#7F94AA] mb-1">{channel}</span>
                               <input
                                 type="checkbox"
                                 disabled={!isEditing}
@@ -109,7 +109,7 @@ export const BackupNotificationsSection = ({ initialData, sectionId, searchQuery
                                     : (field.value || []).filter(c => c !== channel);
                                   field.onChange(newValue);
                                 }}
-                                className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
+                                className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
                               />
                             </label>
                           );

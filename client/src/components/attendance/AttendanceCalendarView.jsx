@@ -12,7 +12,7 @@ export default function AttendanceCalendarView({
 }) {
   if (loading) {
     return (
-      <div className="py-24 text-center text-xs font-bold text-slate-400 flex flex-col items-center justify-center gap-2">
+      <div className="py-24 text-center text-xs font-bold text-[#7F94AA] flex flex-col items-center justify-center gap-2">
         <div className="h-6 w-6 border-2 border-brand-blue-600 border-t-transparent rounded-full animate-spin" />
         <span>Loading calendar view...</span>
       </div>
@@ -21,8 +21,8 @@ export default function AttendanceCalendarView({
 
   if (sessions.length === 0) {
     return (
-      <div className="py-24 text-center text-xs font-black text-slate-400 flex flex-col items-center justify-center gap-2 border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-        <CalendarIcon className="h-8 w-8 text-slate-300" />
+      <div className="py-24 text-center text-xs font-black text-[#7F94AA] flex flex-col items-center justify-center gap-2 border border-dashed border-[#284A68] rounded-2xl bg-[#0A2238]/50">
+        <CalendarIcon className="h-8 w-8 text-[#7F94AA]" />
         <span>No matching attendance sessions found for Calendar View.</span>
       </div>
     )
@@ -55,19 +55,19 @@ export default function AttendanceCalendarView({
         return (
           <div
             key={dStr}
-            className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col gap-3"
+            className="bg-[#102B45] rounded-2xl border border-[#284A68] p-4 shadow-xs flex flex-col gap-3"
           >
             {/* Date Group Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div className="flex items-center justify-between border-b border-[#284A68] pb-2.5">
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-xl bg-brand-blue-50 text-brand-blue-600 flex items-center justify-center font-black">
                   <CalendarIcon className="h-4 w-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-black text-slate-850 leading-tight">
+                  <h4 className="text-xs font-black text-[#F8FAFC] leading-tight">
                     {formattedDate}
                   </h4>
-                  <span className="text-[10px] font-bold text-slate-400">
+                  <span className="text-[10px] font-bold text-[#7F94AA]">
                     {daySessions.length} Total Sessions
                   </span>
                 </div>
@@ -100,7 +100,7 @@ export default function AttendanceCalendarView({
                     onClick={() => onOpenViewModal(session)}
                     className={cn(
                       "p-3 rounded-xl border transition-all duration-200 flex items-center justify-between cursor-pointer group",
-                      isSelected ? "border-brand-blue-500 bg-brand-blue-50/20 ring-1 ring-brand-blue-500" : "border-slate-100 hover:border-brand-blue-300 bg-slate-50/50 hover:bg-white shadow-2xs hover:shadow-sm"
+                      isSelected ? "border-brand-blue-500 bg-brand-blue-50/20 ring-1 ring-brand-blue-500" : "border-[#284A68] hover:border-brand-blue-300 bg-[#0A2238]/50 hover:bg-[#102B45] shadow-2xs hover:shadow-sm"
                     )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -112,26 +112,26 @@ export default function AttendanceCalendarView({
                             e.stopPropagation()
                             onToggleSelectSession(session._id)
                           }}
-                          className="h-4 w-4 rounded border-slate-300 text-brand-blue-600 focus:ring-brand-blue-500 cursor-pointer shrink-0"
+                          className="h-4 w-4 rounded border-[#284A68] text-brand-blue-600 focus:ring-brand-blue-500 cursor-pointer shrink-0"
                         />
                       )}
-                      <div className="h-9 w-9 rounded-xl bg-white border border-slate-200/80 text-slate-700 font-mono text-[10px] font-black flex flex-col items-center justify-center shrink-0">
+                      <div className="h-9 w-9 rounded-xl bg-[#102B45] border border-[#284A68] text-[#F8FAFC] font-mono text-[10px] font-black flex flex-col items-center justify-center shrink-0">
                         <span>{session.periodId?.name || 'P'}</span>
-                        <span className="text-[8px] font-bold text-slate-400 leading-tight">
+                        <span className="text-[8px] font-bold text-[#7F94AA] leading-tight">
                           {session.periodId?.startTime || '09:00'}
                         </span>
                       </div>
 
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-black text-slate-800 truncate leading-tight group-hover:text-brand-blue-600 transition-colors">
+                          <span className="text-xs font-black text-[#F8FAFC] truncate leading-tight group-hover:text-brand-blue-600 transition-colors">
                             {session.subjectId?.name || 'Subject'}
                           </span>
-                          <span className="px-1.5 py-0.2 rounded bg-blue-100 text-blue-700 text-[9px] font-black shrink-0">
+                          <span className="px-1.5 py-0.2 rounded bg-[#F4B400]/15 text-[#F4B400] text-[9px] font-black shrink-0">
                             {session.classId}
                           </span>
                         </div>
-                        <span className="text-[10px] font-bold text-slate-400 block truncate mt-0.5">
+                        <span className="text-[10px] font-bold text-[#7F94AA] block truncate mt-0.5">
                           {teacherName}
                         </span>
                       </div>
@@ -147,7 +147,7 @@ export default function AttendanceCalendarView({
                         isLocked={session.isLocked}
                         compact
                       />
-                      <ArrowRight className="h-3.5 w-3.5 text-slate-300 group-hover:text-brand-blue-600 transition-colors" />
+                      <ArrowRight className="h-3.5 w-3.5 text-[#7F94AA] group-hover:text-brand-blue-600 transition-colors" />
                     </div>
                   </div>
                 )

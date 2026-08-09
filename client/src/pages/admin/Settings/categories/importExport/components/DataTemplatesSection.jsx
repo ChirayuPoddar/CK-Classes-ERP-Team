@@ -16,15 +16,15 @@ export const DataTemplatesSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <FileSpreadsheet className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Download Data Templates</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Use these pre-formatted CSV templates to ensure successful imports.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Download Data Templates</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Use these pre-formatted CSV templates to ensure successful imports.</p>
           </div>
         </div>
       </div>
@@ -33,13 +33,13 @@ export const DataTemplatesSection = ({ sectionId, searchQuery }) => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           
           {TEMPLATES.map(t => (
-            <div key={t.name} className="p-4 border border-slate-200 rounded-xl hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors flex items-center justify-between group cursor-pointer">
+            <div key={t.name} className="p-4 border border-[#284A68] rounded-xl hover:border-indigo-300 hover:bg-indigo-50/50 transition-colors flex items-center justify-between group cursor-pointer">
               <div className="pr-4">
-                <h4 className="text-sm font-bold text-slate-900 mb-1">{t.name}</h4>
-                <p className="text-xs text-slate-500 line-clamp-2">{t.desc}</p>
-                <span className="text-[10px] font-semibold text-slate-400 mt-2 block uppercase">{t.size} • CSV</span>
+                <h4 className="text-sm font-bold text-[#F8FAFC] mb-1">{t.name}</h4>
+                <p className="text-xs text-[#B6C5D6] line-clamp-2">{t.desc}</p>
+                <span className="text-[10px] font-semibold text-[#7F94AA] mt-2 block uppercase">{t.size} • CSV</span>
               </div>
-              <div className="p-2 bg-slate-100 text-slate-400 rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">
+              <div className="p-2 bg-[#163554] text-[#7F94AA] rounded-full group-hover:bg-indigo-600 group-hover:text-white transition-colors shrink-0">
                 <Download className="h-4 w-4" />
               </div>
             </div>

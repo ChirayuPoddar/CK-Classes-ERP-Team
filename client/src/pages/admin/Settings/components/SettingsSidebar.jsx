@@ -17,13 +17,13 @@ export const SettingsSidebar = ({
   });
 
   return (
-    <div className="w-full md:w-64 shrink-0 h-full overflow-y-auto border-r border-slate-200 bg-slate-50/50 p-4">
-      <h3 className="text-xs font-bold tracking-wider text-slate-400 uppercase mb-4 px-3">
+    <div className="w-full md:w-64 shrink-0 h-full overflow-y-auto border-r border-[#284A68] bg-[#0A2238]/50 p-4">
+      <h3 className="text-xs font-bold tracking-wider text-[#7F94AA] uppercase mb-4 px-3">
         Settings Menu
       </h3>
       
       {filteredCategories.length === 0 ? (
-        <div className="text-sm text-slate-500 px-3 py-4 text-center">
+        <div className="text-sm text-[#B6C5D6] px-3 py-4 text-center">
           No categories match your search.
         </div>
       ) : (
@@ -39,13 +39,13 @@ export const SettingsSidebar = ({
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group text-left",
                   isActive 
-                    ? "bg-white text-indigo-700 shadow-sm border border-slate-200/60" 
-                    : "text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 border border-transparent"
+                    ? "bg-[#102B45] text-indigo-700 shadow-sm border border-[#284A68]" 
+                    : "text-[#B6C5D6] hover:bg-[#163554]/50 hover:text-[#F8FAFC] border border-transparent"
                 )}
               >
                 <div className={cn(
                   "p-1.5 rounded-md transition-colors",
-                  isActive ? "bg-indigo-50 text-indigo-600" : "bg-white text-slate-400 group-hover:text-slate-600 shadow-sm border border-slate-100"
+                  isActive ? "bg-indigo-50 text-indigo-600" : "bg-[#102B45] text-[#7F94AA] group-hover:text-[#B6C5D6] shadow-sm border border-[#284A68]"
                 )}>
                   <Icon className="h-4 w-4" />
                 </div>

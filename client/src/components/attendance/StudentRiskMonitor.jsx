@@ -165,15 +165,15 @@ export default function StudentRiskMonitor({
   })
 
   return (
-    <div className="shrink-0 print:hidden select-none space-y-2 bg-slate-50/70 p-3 rounded-2xl border border-slate-200/80 transition-all">
+    <div className="shrink-0 print:hidden select-none space-y-2 bg-[#0A2238]/70 p-3 rounded-2xl border border-[#284A68] transition-all">
       {/* 1. Summary Strip Header */}
       <div
         onClick={toggleExpanded}
-        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer border-b border-slate-200/60 pb-2 select-none group"
+        className="flex flex-wrap items-center justify-between gap-2 cursor-pointer border-b border-[#284A68] pb-2 select-none group"
       >
         <div className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-rose-500 shrink-0" />
-          <h3 className="text-xs font-black text-slate-850 uppercase tracking-wider group-hover:text-brand-blue-600 transition-colors">
+          <h3 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider group-hover:text-brand-blue-600 transition-colors">
             Student Risk Monitor & Early Intervention
           </h3>
           {riskAnalysis.kpis.totalAtRisk > 0 && (
@@ -226,7 +226,7 @@ export default function StudentRiskMonitor({
 
           <button
             type="button"
-            className="h-6 w-6 rounded-full hover:bg-slate-200/80 flex items-center justify-center text-slate-500 transition-transform duration-200"
+            className="h-6 w-6 rounded-full hover:bg-[#163554]/80 flex items-center justify-center text-[#B6C5D6] transition-transform duration-200"
             title={isExpanded ? "Collapse Risk Monitor" : "Expand Risk Monitor"}
           >
             <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", isExpanded && "rotate-180")} />
@@ -245,7 +245,7 @@ export default function StudentRiskMonitor({
             className="overflow-hidden space-y-3 pt-1"
           >
             {/* Filter Tabs & Search Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 bg-white p-2 rounded-xl border border-slate-200/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-[#102B45] p-2 rounded-xl border border-[#284A68]/70">
               <div className="flex items-center gap-1 overflow-x-auto custom-scrollbar text-[11px] font-extrabold">
                 {['All', 'At Risk', 'Critical', 'High Risk', 'Warning', 'Improving'].map(tab => (
                   <button
@@ -256,7 +256,7 @@ export default function StudentRiskMonitor({
                       "px-2.5 py-1 rounded-lg transition-colors cursor-pointer border shrink-0",
                       riskFilter === tab
                         ? "bg-slate-800 text-white border-slate-800"
-                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                        : "bg-[#0A2238] text-[#B6C5D6] border-[#284A68] hover:bg-[#163554]"
                     )}
                   >
                     {tab}
@@ -265,27 +265,27 @@ export default function StudentRiskMonitor({
               </div>
 
               <div className="relative w-36 sm:w-48 h-7">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3 w-3 text-[#7F94AA]" />
                 <input
                   type="text"
                   placeholder="Find student..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-full w-full pl-7 pr-2 bg-slate-50 border border-slate-200 text-[10.5px] font-semibold rounded-lg focus:outline-none focus:bg-white focus:border-blue-500 transition-all placeholder:text-slate-400"
+                  className="h-full w-full pl-7 pr-2 bg-[#0A2238] border border-[#284A68] text-[10.5px] font-semibold rounded-lg focus:outline-none focus:bg-[#102B45] focus:border-[#F4B400] transition-all placeholder:text-[#7F94AA]"
                 />
               </div>
             </div>
 
             {/* Student Risk List Table */}
-            <div className="bg-white rounded-xl border border-slate-200/80 overflow-hidden shadow-2xs">
+            <div className="bg-[#102B45] rounded-xl border border-[#284A68] overflow-hidden shadow-2xs">
               <div className="max-h-60 overflow-y-auto custom-scrollbar">
                 {filteredStudents.length === 0 ? (
-                  <div className="py-8 text-center text-xs font-bold text-slate-400">
+                  <div className="py-8 text-center text-xs font-bold text-[#7F94AA]">
                     No students match the current risk monitor criteria.
                   </div>
                 ) : (
                   <table className="w-full text-left min-w-[700px] border-collapse">
-                    <thead className="bg-slate-50 border-b border-slate-100 text-[9.5px] font-black text-slate-400 uppercase tracking-wider sticky top-0 bg-slate-50 z-10">
+                    <thead className="bg-[#0A2238] border-b border-[#284A68] text-[9.5px] font-black text-[#7F94AA] uppercase tracking-wider sticky top-0 bg-[#0A2238] z-10">
                       <tr>
                         <th className="py-2 px-3">Student</th>
                         <th className="py-2 px-2">Class</th>
@@ -296,24 +296,24 @@ export default function StudentRiskMonitor({
                         <th className="py-2 px-3 text-center">Quick Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+                    <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC]">
                       {filteredStudents.map(student => {
-                        let riskBadge = "bg-slate-100 text-slate-700 border-slate-200"
+                        let riskBadge = "bg-[#163554] text-[#F8FAFC] border-[#284A68]"
                         if (student.riskLevel === 'Critical') riskBadge = "bg-rose-100 text-rose-800 border-rose-300 font-black"
                         else if (student.riskLevel === 'High Risk') riskBadge = "bg-rose-50 text-rose-700 border-rose-200"
                         else if (student.riskLevel === 'Warning') riskBadge = "bg-amber-50 text-amber-800 border-amber-200"
                         else if (student.riskLevel === 'Normal') riskBadge = "bg-emerald-50 text-emerald-700 border-emerald-200"
 
                         return (
-                          <tr key={student.id} className="hover:bg-slate-50/80 transition-colors">
+                          <tr key={student.id} className="hover:bg-[#0A2238]/80 transition-colors">
                             <td className="py-2 px-3">
                               <div className="flex items-center gap-2">
-                                <div className="h-7 w-7 rounded-full bg-slate-100 border border-slate-200 text-slate-600 text-[10px] font-black flex items-center justify-center shrink-0">
+                                <div className="h-7 w-7 rounded-full bg-[#163554] border border-[#284A68] text-[#B6C5D6] text-[10px] font-black flex items-center justify-center shrink-0">
                                   {student.name[0]}
                                 </div>
                                 <div className="min-w-0">
-                                  <span className="font-extrabold text-slate-800 block truncate">{student.name}</span>
-                                  <span className="text-[9.5px] font-semibold text-slate-400">ID: {student.rollNo}</span>
+                                  <span className="font-extrabold text-[#F8FAFC] block truncate">{student.name}</span>
+                                  <span className="text-[9.5px] font-semibold text-[#7F94AA]">ID: {student.rollNo}</span>
                                 </div>
                               </div>
                             </td>
@@ -352,14 +352,14 @@ export default function StudentRiskMonitor({
                                 </span>
                               )}
                               {student.trend === 'Stable' && (
-                                <span className="inline-flex items-center gap-0.5 text-slate-400 text-[10.5px] font-extrabold">
+                                <span className="inline-flex items-center gap-0.5 text-[#7F94AA] text-[10.5px] font-extrabold">
                                   <Minus className="h-3.5 w-3.5" />
                                   <span>Stable</span>
                                 </span>
                               )}
                             </td>
 
-                            <td className="py-2 px-3 text-slate-600 text-[10.5px] truncate max-w-[200px]">
+                            <td className="py-2 px-3 text-[#B6C5D6] text-[10.5px] truncate max-w-[200px]">
                               {student.reasons[0]}
                             </td>
 
@@ -368,7 +368,7 @@ export default function StudentRiskMonitor({
                                 {onOpenHistory && (
                                   <button
                                     onClick={() => onOpenHistory(student)}
-                                    className="h-6 w-6 rounded-md border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
+                                    className="h-6 w-6 rounded-md border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] cursor-pointer"
                                     title="View Student Attendance History"
                                   >
                                     <History className="h-3 w-3" />
@@ -378,7 +378,7 @@ export default function StudentRiskMonitor({
                                 {onOpenProfile && (
                                   <button
                                     onClick={() => onOpenProfile(student)}
-                                    className="h-6 w-6 rounded-md border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-600 cursor-pointer"
+                                    className="h-6 w-6 rounded-md border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] cursor-pointer"
                                     title="Open Student Profile"
                                   >
                                     <User className="h-3 w-3" />

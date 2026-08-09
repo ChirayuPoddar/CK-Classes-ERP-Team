@@ -1227,7 +1227,7 @@ export default function Teachers() {
   }
 
   return (
-    <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-5 select-none min-h-0 bg-transparent">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
 
       {/* Toast notifications */}
       <AnimatePresence>
@@ -1237,8 +1237,8 @@ export default function Teachers() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -1256,15 +1256,15 @@ export default function Teachers() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left space-y-1">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Teachers</span>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Teacher Management
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
             Create, view, edit, and organize coaching class teacher profiles
           </p>
         </div>
@@ -1275,7 +1275,7 @@ export default function Teachers() {
             <>
               <button
                 onClick={() => setIsBulkStatusModalOpen(true)}
-                className="h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
               >
                 <span>Change Status</span>
               </button>
@@ -1303,16 +1303,16 @@ export default function Teachers() {
               placeholder="Search teachers..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/50"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
 
           {/* Three-Dot Dropdown Menu for Secondary Actions */}
           <div className="relative">
             <button
               onClick={() => setIsSecondaryMenuOpen(!isSecondaryMenuOpen)}
-              className="h-10 w-10 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-all"
+              className="h-10 w-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shadow-sm transition-all"
             >
               <MoreHorizontal className="h-5 w-5" />
             </button>
@@ -1320,15 +1320,15 @@ export default function Teachers() {
             {isSecondaryMenuOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setIsSecondaryMenuOpen(false)} />
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-20 text-left">
+                <div className="absolute right-0 mt-2 w-48 bg-[#102B45] rounded-2xl shadow-xl border border-[#284A68] py-1.5 z-20 text-left">
                   <button
                     onClick={() => {
                       setIsSecondaryMenuOpen(false);
                       handleDownloadTemplate();
                     }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                   >
-                    <Download className="h-4 w-4 text-blue-500" />
+                    <Download className="h-4 w-4 text-[#F4B400]" />
                     <span>Download Template</span>
                   </button>
                   <div className="relative w-full">
@@ -1341,7 +1341,7 @@ export default function Teachers() {
                       }}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
-                    <div className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                    <div className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer">
                       <Upload className="h-4 w-4 text-emerald-500" />
                       <span>Import Teachers</span>
                     </div>
@@ -1351,9 +1351,9 @@ export default function Teachers() {
                       setIsSecondaryMenuOpen(false);
                       handleExportCSV();
                     }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                   >
-                    <Download className="h-4 w-4 text-slate-500" />
+                    <Download className="h-4 w-4 text-[#B6C5D6]" />
                     <span>Export Teachers</span>
                   </button>
                 </div>
@@ -1368,15 +1368,15 @@ export default function Teachers() {
         <div
           onClick={clearFilters}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-blue-200 group active:scale-[0.98]",
-            !hasActiveFilters ? "border-blue-500 ring-1 ring-blue-500/20 bg-blue-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-[#F4B400]/30 group active:scale-[0.98]",
+            !hasActiveFilters ? "border-[#F4B400] ring-1 ring-blue-500/20 bg-[#F4B400]/10/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-blue-600 transition-colors">Total Teachers</span>
-            <span className="text-xl font-black text-slate-800 leading-tight block mt-0.5">{stats?.total || 0}</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">Total Teachers</span>
+            <span className="text-xl font-black text-[#F8FAFC] leading-tight block mt-0.5">{stats?.total || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-9 w-9 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center group-hover:scale-110 transition-transform">
             <Briefcase className="h-4.5 w-4.5" />
           </div>
         </div>
@@ -1384,12 +1384,12 @@ export default function Teachers() {
         <div
           onClick={() => { setStatusFilter(statusFilter === 'Active' ? '' : 'Active'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
-            statusFilter === 'Active' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            statusFilter === 'Active' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active Teachers</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active Teachers</span>
             <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.active || 0}</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1400,15 +1400,15 @@ export default function Teachers() {
         <div
           onClick={() => { setStatusFilter(statusFilter === 'Inactive' ? '' : 'Inactive'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
-            statusFilter === 'Inactive' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
+            statusFilter === 'Inactive' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive Teachers</span>
-            <span className="text-xl font-black text-slate-500 leading-tight block mt-0.5">{stats?.inactive || 0}</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive Teachers</span>
+            <span className="text-xl font-black text-[#B6C5D6] leading-tight block mt-0.5">{stats?.inactive || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-9 w-9 rounded-xl bg-[#0A2238] text-[#B6C5D6] flex items-center justify-center group-hover:scale-110 transition-transform">
             <X className="h-4.5 w-4.5" />
           </div>
         </div>
@@ -1419,10 +1419,10 @@ export default function Teachers() {
             setSortOrder('desc')
             setPage(1)
           }}
-          className="bg-white px-5 py-3.5 rounded-2xl border border-slate-100 transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]"
+          className="bg-[#102B45] px-5 py-3.5 rounded-2xl border border-[#284A68] transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]"
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Average Experience</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Average Experience</span>
             <span className="text-xl font-black text-indigo-600 leading-tight block mt-0.5">{stats?.avgExperience || 0} Yrs</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1433,24 +1433,24 @@ export default function Teachers() {
 
       {/* 3. Main Data Card / Listing Section */}
       <div
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
       >
         <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
           <table className="w-full text-left min-w-[900px]">
-            <thead className="sticky top-0 bg-slate-50 z-30 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none shadow-sm">
+            <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
               <tr className="h-14">
-                <th className="pl-6 w-[50px] bg-slate-50">
+                <th className="pl-6 w-[50px] bg-[#0A2238]">
                   <input
                     ref={headerCheckboxRef}
                     type="checkbox"
                     checked={total > 0 && selectedTeachers.length === total}
                     onChange={handleHeaderCheckboxClick}
-                    className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
                   />
                 </th>
-                <th className="px-4 w-[80px] hidden sm:table-cell bg-slate-50">Photo</th>
-                <th className="px-4 w-[130px] bg-slate-50 text-left">
+                <th className="px-4 w-[80px] hidden sm:table-cell bg-[#0A2238]">Photo</th>
+                <th className="px-4 w-[130px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Teacher ID"
                     sortField="teacherId"
@@ -1459,7 +1459,7 @@ export default function Teachers() {
                     onClick={() => handleSort('teacherId')}
                   />
                 </th>
-                <th className="px-4 w-[240px] bg-slate-50 text-left">
+                <th className="px-4 w-[240px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Full Name"
                     sortField="firstName"
@@ -1468,7 +1468,7 @@ export default function Teachers() {
                     onClick={() => handleSort('firstName')}
                   />
                 </th>
-                <th className="px-4 w-[140px] bg-slate-50 text-left">
+                <th className="px-4 w-[140px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Qualification"
                     sortField="qualification"
@@ -1477,7 +1477,7 @@ export default function Teachers() {
                     onClick={() => handleSort('qualification')}
                   />
                 </th>
-                <th className="px-4 w-[130px] bg-slate-50 text-left">
+                <th className="px-4 w-[130px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Experience"
                     sortField="experience"
@@ -1486,11 +1486,11 @@ export default function Teachers() {
                     onClick={() => handleSort('experience')}
                   />
                 </th>
-                <th className="px-4 w-[160px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[160px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="subject"
                     title={
-                      <span className="py-4 text-[10px] font-black uppercase text-slate-400 tracking-wider">Subjects</span>
+                      <span className="py-4 text-[10px] font-black uppercase text-[#7F94AA] tracking-wider">Subjects</span>
                     }
                     activeFilter={subjectFilter}
                     isOpen={activeHeaderFilterDropdown === 'subject'}
@@ -1500,7 +1500,7 @@ export default function Teachers() {
                     options={dbSubjects.map(s => s.name)}
                   />
                 </th>
-                <th className="px-4 w-[120px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[120px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -1520,27 +1520,27 @@ export default function Teachers() {
                     options={['Active', 'Inactive']}
                   />
                 </th>
-                <th className="pr-6 text-right w-[80px] bg-slate-50">Actions</th>
+                <th className="pr-6 text-right w-[80px] bg-[#0A2238]">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC] bg-[#102B45]">
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="h-[78px] animate-pulse">
                     <td className="pl-6 py-4.5">
-                      <div className="h-4 w-4 bg-slate-100 rounded" />
+                      <div className="h-4 w-4 bg-[#163554] rounded" />
                     </td>
                     <td className="px-4 py-4.5 hidden sm:table-cell">
-                      <div className="h-12 w-12 rounded-full bg-slate-100" />
+                      <div className="h-12 w-12 rounded-full bg-[#163554]" />
                     </td>
-                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-4 w-32 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-3 w-24 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-slate-100 rounded-full" /></td>
-                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-slate-100 rounded-full ml-auto" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-32 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-3 w-24 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-[#163554] rounded-full" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-[#163554] rounded-full ml-auto" /></td>
                   </tr>
                 ))
               ) : error ? (
@@ -1552,10 +1552,10 @@ export default function Teachers() {
                 </tr>
               ) : teachers.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="text-center py-24 text-slate-400 font-bold">
-                    <Briefcase className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                    <span className="text-[14px] text-slate-500 font-extrabold block">No teachers found</span>
-                    <span className="text-xs text-slate-400 block mt-1 font-semibold">Try modifying your search or filters</span>
+                  <td colSpan="9" className="text-center py-24 text-[#7F94AA] font-bold">
+                    <Briefcase className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
+                    <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No teachers found</span>
+                    <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filters</span>
                   </td>
                 </tr>
               ) : (
@@ -1568,8 +1568,8 @@ export default function Teachers() {
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "h-[78px] hover:bg-slate-50/40 transition-colors",
-                        isChecked && "bg-blue-50/15 hover:bg-blue-50/20"
+                        "h-[78px] hover:bg-[#0A2238]/40 transition-colors",
+                        isChecked && "bg-[#F4B400]/10 hover:bg-[#F4B400]/10"
                       )}
                     >
                       <td className="pl-6 py-3">
@@ -1577,7 +1577,7 @@ export default function Teachers() {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => handleSelectTeacher(teacher)}
-                          className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
                         />
                       </td>
                       <td className="px-4 py-3 hidden sm:table-cell">
@@ -1585,7 +1585,7 @@ export default function Teachers() {
                           <img
                             src={teacher.photo.secure_url}
                             alt={teacher.firstName}
-                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-slate-200/50"
+                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-[#284A68]/50"
                           />
                         ) : (
                           <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm select-none">
@@ -1593,28 +1593,28 @@ export default function Teachers() {
                           </div>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-800 font-bold">{teacher.teacherId || 'N/A'}</td>
+                      <td className="px-4 py-3 text-[#F8FAFC] font-bold">{teacher.teacherId || 'N/A'}</td>
                       <td className="px-4 py-3">
-                        <span className="text-[14px] font-bold text-slate-800 block">
+                        <span className="text-[14px] font-bold text-[#F8FAFC] block">
                           {teacher.firstName} {teacher.middleName ? teacher.middleName + ' ' : ''}{teacher.lastName}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">{teacher.email}</span>
+                        <span className="text-[11px] text-[#7F94AA] font-semibold block mt-0.5">{teacher.email}</span>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                           {teacher.qualification || 'N/A'}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-400 font-bold">{teacher.experience || 0} Years</td>
+                      <td className="px-4 py-3 text-[#7F94AA] font-bold">{teacher.experience || 0} Years</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap gap-1 max-w-[170px]">
                           {(teacher.subjects || []).slice(0, 2).map((sub, index) => (
-                            <span key={index} className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                            <span key={index} className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                               {sub}
                             </span>
                           ))}
                           {(teacher.subjects || []).length > 2 && (
-                            <span className="inline-flex px-1.5 py-0.5 rounded-full text-[9px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                            <span className="inline-flex px-1.5 py-0.5 rounded-full text-[9px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                               +{(teacher.subjects || []).length - 2}
                             </span>
                           )}
@@ -1633,7 +1633,7 @@ export default function Teachers() {
                         <div className="flex justify-end relative">
                           <button
                             onClick={(e) => handleDropdownClick(e, teacher._id)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-colors select-none"
+                            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shadow-sm transition-colors select-none"
                             title="Actions"
                           >
                             <MoreVertical className="h-4.5 w-4.5" />
@@ -1646,7 +1646,7 @@ export default function Teachers() {
                                 onClick={() => setOpenRowMenuId(null)}
                               />
                               <div className={cn(
-                                "absolute right-0 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-left select-none",
+                                "absolute right-0 w-44 bg-[#102B45] rounded-xl shadow-lg border border-[#284A68] py-1 text-left select-none",
                                 openDropdownDirection === 'up' ? "bottom-full mb-2 z-[60]" : "top-full mt-2 z-[60]"
                               )}>
                                 <button
@@ -1654,9 +1654,9 @@ export default function Teachers() {
                                     setOpenRowMenuId(null);
                                     handleOpenView(teacher);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
-                                  <Eye className="h-4 w-4 text-slate-400" />
+                                  <Eye className="h-4 w-4 text-[#7F94AA]" />
                                   <span>Teacher Profile</span>
                                 </button>
                                 <button
@@ -1664,9 +1664,9 @@ export default function Teachers() {
                                     setOpenRowMenuId(null);
                                     handleOpenEdit(teacher);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
-                                  <Edit3 className="h-4 w-4 text-slate-400" />
+                                  <Edit3 className="h-4 w-4 text-[#7F94AA]" />
                                   <span>Edit Teacher</span>
                                 </button>
                                 <button
@@ -1674,9 +1674,9 @@ export default function Teachers() {
                                     setOpenRowMenuId(null);
                                     handleDownloadIDCard(teacher);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
-                                  <Download className="h-4 w-4 text-slate-400" />
+                                  <Download className="h-4 w-4 text-[#7F94AA]" />
                                   <span>Download ID Card</span>
                                 </button>
                                 <button
@@ -1707,15 +1707,15 @@ export default function Teachers() {
           const startIndex = total === 0 ? 0 : (page - 1) * limit + 1;
           const endIndex = Math.min(page * limit, total);
           return (
-            <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-4 select-none">
-              <span className="text-[11px] text-slate-400 font-black">
+            <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none">
+              <span className="text-[11px] text-[#7F94AA] font-black">
                 Showing {startIndex}–{endIndex} of {total} teachers
               </span>
               <div className="flex gap-2">
                 <button 
                   disabled={page === 1}
                   onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                  className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                   <span>Previous</span>
@@ -1723,7 +1723,7 @@ export default function Teachers() {
                 <button 
                   disabled={page === pages}
                   onClick={() => setPage(prev => Math.min(prev + 1, pages))}
-                  className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                  className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" />
@@ -1744,30 +1744,30 @@ export default function Teachers() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-4xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-7 w-full max-w-4xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
               {/* Close trigger */}
               <button
                 type="button"
                 onClick={() => { if (!submitting) setIsAddEditModalOpen(false); }}
                 disabled={submitting}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
+              <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                 {currentTeacher ? 'Edit Teacher Profile' : 'Register New Teacher'}
               </h3>
-              <p className="text-[11px] font-bold text-slate-400 mb-6">
+              <p className="text-[11px] font-bold text-[#7F94AA] mb-6">
                 Fill in the professional, personal, contact, and upload info to document the teacher file
               </p>
 
               <div className="space-y-6">
                 {/* SECTION 1: PERSONAL DETAILS */}
                 <div className="space-y-4">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <User className="h-4.5 w-4.5" />
                     <span>Personal Details</span>
                   </h4>
@@ -1775,13 +1775,13 @@ export default function Teachers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* First Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">First Name *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">First Name *</label>
                       <input
                         type="text"
                         required
                         value={formFields.firstName}
                         onChange={(e) => setFormFields({ ...formFields, firstName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.firstName && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.firstName}</p>
@@ -1790,24 +1790,24 @@ export default function Teachers() {
 
                     {/* Middle Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Middle Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Middle Name</label>
                       <input
                         type="text"
                         value={formFields.middleName}
                         onChange={(e) => setFormFields({ ...formFields, middleName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Last Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Last Name *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Last Name *</label>
                       <input
                         type="text"
                         required
                         value={formFields.lastName}
                         onChange={(e) => setFormFields({ ...formFields, lastName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.lastName && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.lastName}</p>
@@ -1816,11 +1816,11 @@ export default function Teachers() {
 
                     {/* Gender */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Gender</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Gender</label>
                       <select
                         value={formFields.gender}
                         onChange={(e) => setFormFields({ ...formFields, gender: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -1830,14 +1830,14 @@ export default function Teachers() {
 
                     {/* DOB */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Date of Birth *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Date of Birth *</label>
                       <input
                         type="text"
                         required
                         placeholder="DD/MM/YYYY"
                         value={formFields.dateOfBirth}
                         onChange={(e) => setFormFields({ ...formFields, dateOfBirth: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.dateOfBirth && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.dateOfBirth}</p>
@@ -1846,23 +1846,23 @@ export default function Teachers() {
 
                     {/* Blood Group */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Blood Group</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Blood Group</label>
                       <input
                         type="text"
                         placeholder="e.g. A+, O-, AB+"
                         value={formFields.bloodGroup}
                         onChange={(e) => setFormFields({ ...formFields, bloodGroup: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Category */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Category</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Category</label>
                       <select
                         value={formFields.category}
                         onChange={(e) => setFormFields({ ...formFields, category: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="General">General</option>
                         <option value="OBC">OBC</option>
@@ -1874,24 +1874,24 @@ export default function Teachers() {
 
                     {/* Religion */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Religion</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Religion</label>
                       <input
                         type="text"
                         value={formFields.religion}
                         onChange={(e) => setFormFields({ ...formFields, religion: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         placeholder="e.g. Hinduism, Islam..."
                       />
                     </div>
 
                     {/* Aadhaar Number */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Aadhaar Number (12 Digits)</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Aadhaar Number (12 Digits)</label>
                       <input
                         type="text"
                         value={formFields.aadhaarNumber}
                         onChange={(e) => setFormFields({ ...formFields, aadhaarNumber: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         placeholder="XXXX XXXX XXXX"
                       />
                       {validationErrors.aadhaarNumber && (
@@ -1902,8 +1902,8 @@ export default function Teachers() {
                 </div>
 
                 {/* SECTION 2: PROFESSIONAL DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Briefcase className="h-4.5 w-4.5" />
                     <span>Professional Details</span>
                   </h4>
@@ -1913,13 +1913,13 @@ export default function Teachers() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       {/* Joining Date */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Joining Date</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Joining Date</label>
                         <input
                           type="text"
                           placeholder="DD/MM/YYYY"
                           value={formFields.joiningDate}
                           onChange={(e) => setFormFields({ ...formFields, joiningDate: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         />
                         {validationErrors.joiningDate && (
                           <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.joiningDate}</p>
@@ -1928,11 +1928,11 @@ export default function Teachers() {
 
                       {/* Designation */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Designation *</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Designation *</label>
                         <select
                           value={formFields.designation}
                           onChange={(e) => setFormFields({ ...formFields, designation: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                         >
                           {designations.map(d => (
                             <option key={d} value={d}>{d}</option>
@@ -1942,13 +1942,13 @@ export default function Teachers() {
 
                       {/* Qualification */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Qualification *</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Qualification *</label>
                         <input
                           type="text"
                           required
                           value={formFields.qualification}
                           onChange={(e) => setFormFields({ ...formFields, qualification: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                           placeholder="e.g. M.Sc B.Ed"
                         />
                         {validationErrors.qualification && (
@@ -1961,14 +1961,14 @@ export default function Teachers() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                       {/* Experience */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Experience (Years) *</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Experience (Years) *</label>
                         <input
                           type="number"
                           required
                           min="0"
                           value={formFields.experience}
                           onChange={(e) => setFormFields({ ...formFields, experience: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         />
                         {validationErrors.experience && (
                           <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.experience}</p>
@@ -1977,14 +1977,14 @@ export default function Teachers() {
 
                       {/* Salary */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Salary (Monthly) *</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Salary (Monthly) *</label>
                         <input
                           type="number"
                           required
                           min="0"
                           value={formFields.salary}
                           onChange={(e) => setFormFields({ ...formFields, salary: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         />
                         {validationErrors.salary && (
                           <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.salary}</p>
@@ -1993,11 +1993,11 @@ export default function Teachers() {
 
                       {/* Employment Type */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Employment Type</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Employment Type</label>
                         <select
                           value={formFields.employmentType}
                           onChange={(e) => setFormFields({ ...formFields, employmentType: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                         >
                           {employmentTypes.map(t => (
                             <option key={t} value={t}>{t}</option>
@@ -2007,11 +2007,11 @@ export default function Teachers() {
 
                       {/* Status */}
                       <div className="space-y-1.5">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Status</label>
+                        <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Status</label>
                         <select
                           value={formFields.status}
                           onChange={(e) => setFormFields({ ...formFields, status: e.target.value })}
-                          className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                          className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                         >
                           <option value="Active">Active</option>
                           <option value="Inactive">Inactive</option>
@@ -2022,8 +2022,8 @@ export default function Teachers() {
                 </div>
 
                 {/* SECTION 3: CONTACT DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Mail className="h-4.5 w-4.5" />
                     <span>Contact Details</span>
                   </h4>
@@ -2031,13 +2031,13 @@ export default function Teachers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Primary Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Primary Phone (10 Digits) *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Primary Phone (10 Digits) *</label>
                       <input
                         type="text"
                         required
                         value={formFields.phone}
                         onChange={(e) => setFormFields({ ...formFields, phone: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.phone && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.phone}</p>
@@ -2046,13 +2046,13 @@ export default function Teachers() {
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Email Address *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Email Address *</label>
                       <input
                         type="email"
                         required
                         value={formFields.email}
                         onChange={(e) => setFormFields({ ...formFields, email: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.email && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.email}</p>
@@ -2061,13 +2061,13 @@ export default function Teachers() {
 
                     {/* Alternate Phone List (dynamic list with + and - buttons) */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Alternate Phone</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Alternate Phone</label>
                       <div className="flex gap-2 items-center">
                         <input
                           type="text"
                           value={formFields.alternatePhone}
                           onChange={(e) => setFormFields({ ...formFields, alternatePhone: e.target.value })}
-                          className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="flex-1 h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                           placeholder="Primary alternate number"
                         />
                         <button
@@ -2078,7 +2078,7 @@ export default function Teachers() {
                               additionalAlternatePhones: [...(formFields.additionalAlternatePhones || []), '']
                             })
                           }}
-                          className="h-10 w-10 shrink-0 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition font-black text-lg flex items-center justify-center cursor-pointer"
+                          className="h-10 w-10 shrink-0 bg-[#F4B400]/10 text-[#F4B400] rounded-xl hover:bg-[#F4B400]/15 transition font-black text-lg flex items-center justify-center cursor-pointer"
                         >
                           +
                         </button>
@@ -2095,7 +2095,7 @@ export default function Teachers() {
                               updated[idx] = e.target.value
                               setFormFields({ ...formFields, additionalAlternatePhones: updated })
                             }}
-                            className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                            className="flex-1 h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                             placeholder={`Alt phone ${idx + 2}`}
                           />
                           <button
@@ -2115,32 +2115,32 @@ export default function Teachers() {
 
                     {/* Address Info */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Full Address</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Full Address</label>
                       <input
                         type="text"
                         value={formFields.address}
                         onChange={(e) => setFormFields({ ...formFields, address: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">City</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">City</label>
                       <input
                         type="text"
                         value={formFields.city}
                         onChange={(e) => setFormFields({ ...formFields, city: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Pincode (6 Digits)</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Pincode (6 Digits)</label>
                       <input
                         type="text"
                         value={formFields.pincode}
                         onChange={(e) => setFormFields({ ...formFields, pincode: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.pincode && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.pincode}</p>
@@ -2150,8 +2150,8 @@ export default function Teachers() {
                 </div>
 
                 {/* SECTION 4: EMERGENCY CONTACT */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Phone className="h-4.5 w-4.5" />
                     <span>Emergency Contact Details</span>
                   </h4>
@@ -2159,7 +2159,7 @@ export default function Teachers() {
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Emergency Contact Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Name</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact.name}
@@ -2167,13 +2167,13 @@ export default function Teachers() {
                           ...formFields,
                           emergencyContact: { ...formFields.emergencyContact, name: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Emergency Contact Relation */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Relation</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Relation</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact.relation}
@@ -2181,14 +2181,14 @@ export default function Teachers() {
                           ...formFields,
                           emergencyContact: { ...formFields.emergencyContact, relation: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         placeholder="e.g. Spouse, Father..."
                       />
                     </div>
 
                     {/* Emergency Contact Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Phone (10 Digits)</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Phone (10 Digits)</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact.phone}
@@ -2196,22 +2196,22 @@ export default function Teachers() {
                           ...formFields,
                           emergencyContact: { ...formFields.emergencyContact, phone: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 5: PROFILE PHOTO */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Camera className="h-4.5 w-4.5" />
                     <span>Profile Photo</span>
                   </h4>
 
                   <div className="flex flex-col sm:flex-row gap-6 items-center">
                     <div className={cn(
-                      "flex-1 w-full border-2 border-dashed border-slate-200 hover:border-blue-500 rounded-2xl p-6 text-center transition-colors relative cursor-pointer",
+                      "flex-1 w-full border-2 border-dashed border-[#284A68] hover:border-[#F4B400] rounded-2xl p-6 text-center transition-colors relative cursor-pointer",
                       submitting && "pointer-events-none opacity-50"
                     )}>
                       <input
@@ -2220,8 +2220,8 @@ export default function Teachers() {
                         onChange={handlePhotoDrop}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       />
-                      <Camera className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                      <span className="text-xs font-bold text-slate-500 block">
+                      <Camera className="h-8 w-8 text-[#7F94AA] mx-auto mb-2" />
+                      <span className="text-xs font-bold text-[#B6C5D6] block">
                         {formPhotoFile ? formPhotoFile.name : 'Drag & drop profile picture or click to select'}
                       </span>
                     </div>
@@ -2233,7 +2233,7 @@ export default function Teachers() {
                           <img
                             src={formPhotoPreview}
                             alt="Preview"
-                            className="h-20 w-20 rounded-2xl object-cover border border-slate-200 shadow-sm"
+                            className="h-20 w-20 rounded-2xl object-cover border border-[#284A68] shadow-sm"
                           />
                           <button
                             type="button"
@@ -2244,7 +2244,7 @@ export default function Teachers() {
                           </button>
                         </div>
                       ) : (
-                        <div className="h-20 w-20 rounded-2xl bg-slate-50 border border-slate-200 text-slate-300 flex items-center justify-center font-bold text-xs uppercase select-none">
+                        <div className="h-20 w-20 rounded-2xl bg-[#0A2238] border border-[#284A68] text-[#7F94AA] flex items-center justify-center font-bold text-xs uppercase select-none">
                           No Photo
                         </div>
                       )}
@@ -2254,17 +2254,17 @@ export default function Teachers() {
               </div>
 
               {/* Footer Buttons */}
-              <div className="flex justify-end gap-3 pt-5 border-t border-slate-100 mt-8">
+              <div className="flex justify-end gap-3 pt-5 border-t border-[#284A68] mt-8">
                 <button
                   type="button"
                   onClick={() => setIsAddEditModalOpen(false)}
-                  className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors active:scale-95"
+                  className="h-10 px-5 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors active:scale-95"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
+                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                 >
                   {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>{submitting ? (currentTeacher ? 'Saving...' : 'Creating...') : (currentTeacher ? 'Save Changes' : 'Register Teacher')}</span>
@@ -2284,23 +2284,23 @@ export default function Teachers() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
               <button
                 onClick={() => setIsViewModalOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
               {/* Header Summary */}
-              <div className="flex flex-col sm:flex-row gap-6 items-start pb-4 border-b border-slate-100">
+              <div className="flex flex-col sm:flex-row gap-6 items-start pb-4 border-b border-[#284A68]">
                 {currentTeacher.photo?.secure_url ? (
                   <img
                     src={currentTeacher.photo.secure_url}
                     alt={currentTeacher.firstName}
-                    className="h-20 w-20 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0"
+                    className="h-20 w-20 rounded-2xl object-cover shadow-sm border border-[#284A68]/50 shrink-0"
                   />
                 ) : (
                   <div className="h-20 w-20 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm select-none shrink-0">
@@ -2310,7 +2310,7 @@ export default function Teachers() {
 
                 <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                       ID: {currentTeacher.teacherId}
                     </span>
                     <span className={cn(
@@ -2321,16 +2321,16 @@ export default function Teachers() {
                       {currentTeacher.status}
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mt-1">
+                  <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
                     {currentTeacher.firstName} {currentTeacher.middleName ? currentTeacher.middleName + ' ' : ''}{currentTeacher.lastName}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 font-semibold mt-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#7F94AA] font-semibold mt-1">
                     <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> {currentTeacher.email}</span>
                     <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" /> {currentTeacher.phone}</span>
                   </div>
                   <div className="mt-2.5 flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold text-slate-500">Profile Complete: {calculateCompleteness(currentTeacher)}%</span>
-                    <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <span className="text-[10px] font-extrabold text-[#B6C5D6]">Profile Complete: {calculateCompleteness(currentTeacher)}%</span>
+                    <div className="w-24 h-1.5 bg-[#163554] rounded-full overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${calculateCompleteness(currentTeacher)}%` }} />
                     </div>
                   </div>
@@ -2341,50 +2341,50 @@ export default function Teachers() {
               <div className="space-y-8 mt-6">
 
                 {/* Academic & Professional Records */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[#284A68]">
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Professional details</h4>
+                    <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Professional details</h4>
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Designation:</span><span className="font-extrabold text-slate-700">{currentTeacher.designation || 'Teacher'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Qualification:</span><span className="font-extrabold text-slate-700">{currentTeacher.qualification}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Experience:</span><span className="font-extrabold text-slate-700">{currentTeacher.experience || 0} Years</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Joining Date:</span><span className="font-extrabold text-slate-700">{currentTeacher.joiningDate ? formatDateToDDMMYYYY(currentTeacher.joiningDate) : 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Monthly Salary:</span><span className="font-extrabold text-slate-700">Rs. {Number(currentTeacher.salary || 0).toLocaleString()}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Employment Type:</span><span className="font-extrabold text-slate-700">{currentTeacher.employmentType || 'Full-Time'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Designation:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.designation || 'Teacher'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Qualification:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.qualification}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Experience:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.experience || 0} Years</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Joining Date:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.joiningDate ? formatDateToDDMMYYYY(currentTeacher.joiningDate) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Monthly Salary:</span><span className="font-extrabold text-[#F8FAFC]">Rs. {Number(currentTeacher.salary || 0).toLocaleString()}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Employment Type:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.employmentType || 'Full-Time'}</span></div>
                     </div>
                   </div>
 
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
+                    <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Personal Details</h4>
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentTeacher.gender}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentTeacher.dateOfBirth ? formatDateToDDMMYYYY(currentTeacher.dateOfBirth) : 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentTeacher.bloodGroup || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Category:</span><span className="font-extrabold text-slate-700">{currentTeacher.category || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Religion:</span><span className="font-extrabold text-slate-700">{currentTeacher.religion || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Aadhaar Number:</span><span className="font-extrabold text-slate-700">{currentTeacher.aadhaarNumber || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Gender:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.gender}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Date of Birth:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.dateOfBirth ? formatDateToDDMMYYYY(currentTeacher.dateOfBirth) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Blood Group:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.bloodGroup || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Category:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.category || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Religion:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.religion || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Aadhaar Number:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.aadhaarNumber || 'N/A'}</span></div>
                     </div>
                   </div>
                 </div>
 
                 {/* Assigned Subjects & Classes */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[#284A68]">
                   <div className="space-y-2.5">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Assigned Subjects</span>
+                    <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Assigned Subjects</span>
                     <div className="flex flex-wrap gap-1.5">
                       {(currentTeacher.subjects || []).map((sub, index) => (
-                        <span key={index} className="inline-flex px-3 py-1 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-100/50">
+                        <span key={index} className="inline-flex px-3 py-1 rounded-xl text-xs font-bold bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                           {sub}
                         </span>
                       ))}
                       {(currentTeacher.subjects || []).length === 0 && (
-                        <span className="text-slate-400 italic text-xs">No subjects assigned.</span>
+                        <span className="text-[#7F94AA] italic text-xs">No subjects assigned.</span>
                       )}
                     </div>
                   </div>
 
                   <div className="space-y-2.5">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Assigned Classes</span>
+                    <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Assigned Classes</span>
                     <div className="flex flex-wrap gap-1.5">
                       {(currentTeacher.classesTeaching || []).map((cls, index) => (
                         <span key={index} className="inline-flex px-3 py-1 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100/50">
@@ -2392,35 +2392,35 @@ export default function Teachers() {
                         </span>
                       ))}
                       {(currentTeacher.classesTeaching || []).length === 0 && (
-                        <span className="text-slate-400 italic text-xs">No classes assigned.</span>
+                        <span className="text-[#7F94AA] italic text-xs">No classes assigned.</span>
                       )}
                     </div>
                   </div>
                 </div>
 
                 {/* Contact Details */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Contact Details</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Contact Details</h4>
                   <div className="space-y-3 text-xs">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Primary Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.phone}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Alternate Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.alternatePhone || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Primary Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.phone}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Alternate Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.alternatePhone || 'N/A'}</span></div>
                     </div>
                     {currentTeacher.additionalAlternatePhones && currentTeacher.additionalAlternatePhones.length > 0 && (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {currentTeacher.additionalAlternatePhones.map((ph, index) => (
-                          <div key={index} className="flex justify-between border-b border-slate-100 pb-1.5">
-                            <span className="text-slate-400 font-semibold">Alternate Phone {index + 2}:</span>
-                            <span className="font-extrabold text-slate-700">{ph}</span>
+                          <div key={index} className="flex justify-between border-b border-[#284A68] pb-1.5">
+                            <span className="text-[#7F94AA] font-semibold">Alternate Phone {index + 2}:</span>
+                            <span className="font-extrabold text-[#F8FAFC]">{ph}</span>
                           </div>
                         ))}
                       </div>
                     )}
                     {currentTeacher.address && (
                       <div className="space-y-2 mt-2">
-                        <span className="text-slate-400 font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
-                        <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
-                          <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span className="text-[#7F94AA] font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
+                        <div className="text-xs text-[#B6C5D6] font-semibold flex items-start gap-2 bg-[#0A2238] p-3 rounded-xl border border-[#284A68]/50">
+                          <MapPin className="h-4.5 w-4.5 text-[#7F94AA] shrink-0 mt-0.5" />
                           <span>{currentTeacher.address}, {currentTeacher.city} - {currentTeacher.pincode}</span>
                         </div>
                       </div>
@@ -2429,29 +2429,29 @@ export default function Teachers() {
                 </div>
 
                 {/* Emergency Contact */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Details</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Contact Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Name:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.name || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Relation:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.relation || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Phone:</span><span className="font-extrabold text-slate-700">{currentTeacher.emergencyContact?.phone || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Name:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.emergencyContact?.name || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Relation:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.emergencyContact?.relation || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentTeacher.emergencyContact?.phone || 'N/A'}</span></div>
                   </div>
                 </div>
 
                 {/* Portal Account Access Details */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Portal Account Details</h4>
-                  <div className="bg-slate-50/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6 text-xs">
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Portal Account Details</h4>
+                  <div className="bg-[#0A2238]/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6 text-xs">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div className="space-y-1.5 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Registered Email</span>
-                        <span className="text-xs font-extrabold text-slate-700 block bg-white px-4 py-2.5 rounded-xl border border-slate-200/60 shadow-sm">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Registered Email</span>
+                        <span className="text-xs font-extrabold text-[#F8FAFC] block bg-[#102B45] px-4 py-2.5 rounded-xl border border-[#284A68] shadow-sm">
                           {currentTeacher.portalAccount?.email || currentTeacher.email}
                         </span>
                       </div>
                       <div className="space-y-1.5 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Activation Status</span>
-                        <div className="flex items-center h-10 bg-white px-4 py-2 rounded-xl border border-slate-200/60 shadow-sm">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Activation Status</span>
+                        <div className="flex items-center h-10 bg-[#102B45] px-4 py-2 rounded-xl border border-[#284A68] shadow-sm">
                           <span className={cn(
                             "font-black px-2.5 py-0.5 rounded-full border text-[10px] flex items-center gap-1.5",
                             currentTeacher.portalAccount
@@ -2465,10 +2465,10 @@ export default function Teachers() {
                       </div>
                     </div>
 
-                    <div className="pt-5 border-t border-slate-200/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="pt-5 border-t border-[#284A68] flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Portal Access</span>
-                        <p className="text-xs font-semibold text-slate-500 leading-normal">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Portal Access</span>
+                        <p className="text-xs font-semibold text-[#B6C5D6] leading-normal">
                           Enable or disable this teacher's access to their private portal panel.
                         </p>
                       </div>
@@ -2499,30 +2499,30 @@ export default function Teachers() {
                 </div>
 
                 {/* Documents Upload Section */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Documents</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Documents</h4>
                   <div className="space-y-4 text-xs">
                     {/* Document Upload Form */}
-                    <form onSubmit={handleDocumentSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-4">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Upload Profile Verification Document</p>
+                    <form onSubmit={handleDocumentSubmit} className="bg-[#0A2238] border border-slate-150 p-4 rounded-2xl space-y-4">
+                      <p className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Upload Profile Verification Document</p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black text-slate-400">Document Name</label>
+                          <label className="text-[9px] font-black text-[#7F94AA]">Document Name</label>
                           <input
                             type="text"
                             required
                             value={docName}
                             onChange={(e) => setDocName(e.target.value)}
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            className="w-full h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45]"
                             placeholder="e.g. Resume, Certificate"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black text-slate-400">Document Type</label>
+                          <label className="text-[9px] font-black text-[#7F94AA]">Document Type</label>
                           <select
                             value={docType}
                             onChange={(e) => setDocType(e.target.value)}
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
+                            className="w-full h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45] cursor-pointer"
                           >
                             <option value="Aadhaar">Aadhaar Card</option>
                             <option value="PAN">PAN Card</option>
@@ -2539,12 +2539,12 @@ export default function Teachers() {
                           type="file"
                           required
                           onChange={(e) => setDocFile(e.target.files[0])}
-                          className="text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                          className="text-xs text-[#B6C5D6] file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#F4B400]/10 file:text-[#F4B400] hover:file:bg-[#F4B400]/15 cursor-pointer"
                         />
                         <button
                           type="submit"
                           disabled={uploadingDoc}
-                          className="h-9 px-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
                         >
                           {uploadingDoc ? 'Uploading...' : 'Upload'}
                         </button>
@@ -2554,14 +2554,14 @@ export default function Teachers() {
                     {/* Document List */}
                     <div className="space-y-3">
                       {(!currentTeacher.documents || currentTeacher.documents.length === 0) ? (
-                        <p className="text-slate-400 italic">No documents uploaded for this teacher.</p>
+                        <p className="text-[#7F94AA] italic">No documents uploaded for this teacher.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {currentTeacher.documents.map((doc, idx) => (
-                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm">
                               <div>
-                                <p className="font-extrabold text-slate-800 leading-tight">{doc.name}</p>
-                                <p className="text-[10px] font-semibold text-slate-400 mt-1">
+                                <p className="font-extrabold text-[#F8FAFC] leading-tight">{doc.name}</p>
+                                <p className="text-[10px] font-semibold text-[#7F94AA] mt-1">
                                   {doc.type} &bull; Uploaded on {new Date(doc.uploadDate).toLocaleDateString()} &bull; {(doc.fileSize / 1024).toFixed(1)} KB
                                 </p>
                               </div>
@@ -2570,7 +2570,7 @@ export default function Teachers() {
                                   href={doc.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="h-7 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                                  className="h-7 px-3 rounded-lg border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center font-bold text-[#B6C5D6] hover:text-[#F8FAFC] cursor-pointer"
                                 >
                                   View
                                 </a>
@@ -2592,8 +2592,8 @@ export default function Teachers() {
                 </div>
 
                 {/* Internal Notes Section */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Internal Notes</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Internal Notes</h4>
                   <div className="space-y-4 text-xs">
                     <form onSubmit={handleNoteSubmit} className="space-y-3">
                       <textarea
@@ -2601,7 +2601,7 @@ export default function Teachers() {
                         placeholder="Add an internal note visible only to staff..."
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
-                        className="w-full p-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-20 resize-none bg-slate-50/50"
+                        className="w-full p-3 rounded-2xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none h-20 resize-none bg-[#0A2238]/50"
                       />
                       <button
                         type="submit"
@@ -2614,13 +2614,13 @@ export default function Teachers() {
 
                     <div className="space-y-3">
                       {(!currentTeacher.internalNotes || currentTeacher.internalNotes.length === 0) ? (
-                        <p className="text-slate-400 italic">No notes added yet.</p>
+                        <p className="text-[#7F94AA] italic">No notes added yet.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {currentTeacher.internalNotes.map((note, idx) => (
-                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm relative">
-                              <p className="text-slate-700 font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
-                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-slate-400 font-bold">
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm relative">
+                              <p className="text-[#F8FAFC] font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
+                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-[#7F94AA] font-bold">
                                 <span>By: {note.createdBy} &bull; {new Date(note.createdAt).toLocaleString()}</span>
                                 <button
                                   type="button"
@@ -2639,21 +2639,21 @@ export default function Teachers() {
                 </div>
 
                 {/* Activity History Logs */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Activity History</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Activity History</h4>
                   <div className="space-y-4 text-xs">
                     {(!currentTeacher.history || currentTeacher.history.length === 0) ? (
-                      <p className="text-slate-400 italic">No historical logs found.</p>
+                      <p className="text-[#7F94AA] italic">No historical logs found.</p>
                     ) : (
                       <div className="space-y-2.5">
                         {currentTeacher.history.slice().reverse().map((log, idx) => (
-                          <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                          <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm">
                             <div className="flex justify-between items-center">
-                              <span className="font-extrabold text-slate-800">{log.action}</span>
-                              <span className="text-[9px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleString()}</span>
+                              <span className="font-extrabold text-[#F8FAFC]">{log.action}</span>
+                              <span className="text-[9px] text-[#7F94AA] font-bold">{new Date(log.timestamp).toLocaleString()}</span>
                             </div>
-                            <p className="text-slate-500 font-semibold mt-1 text-[11px]">{log.details}</p>
-                            <p className="text-[9px] text-slate-400 font-bold mt-1.5">By: {log.performedBy}</p>
+                            <p className="text-[#B6C5D6] font-semibold mt-1 text-[11px]">{log.details}</p>
+                            <p className="text-[9px] text-[#7F94AA] font-bold mt-1.5">By: {log.performedBy}</p>
                           </div>
                         ))}
                       </div>
@@ -2676,24 +2676,24 @@ export default function Teachers() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
             >
               <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
                 <Trash2 className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Delete Teacher Profile
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   Are you sure you want to delete this profile? This action is permanent and cannot be undone.
                 </p>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsDeleteConfirmOpen(false)}
-                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer"
+                  className="flex-1 h-9.5 rounded-full border border-[#284A68] text-xs font-bold text-[#B6C5D6] hover:bg-[#0A2238] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2718,24 +2718,24 @@ export default function Teachers() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
             >
               <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
                 <Trash2 className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Delete Selected Teachers
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   Are you sure you want to delete the {selectedTeachers.length} selected teachers? This action cannot be reverted.
                 </p>
               </div>
               <div className="flex gap-2">
                 <button
                   onClick={() => setIsBulkDeleteConfirmOpen(false)}
-                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer"
+                  className="flex-1 h-9.5 rounded-full border border-[#284A68] text-xs font-bold text-[#B6C5D6] hover:bg-[#0A2238] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2761,24 +2761,24 @@ export default function Teachers() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative space-y-4 text-left"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative space-y-4 text-left"
             >
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Change Bulk Status
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   Select the status you wish to apply to the {selectedTeachers.length} selected profiles.
                 </p>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Target Status</label>
+                <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Target Status</label>
                 <select
                   value={bulkTargetStatus}
                   onChange={(e) => setBulkTargetStatus(e.target.value)}
-                  className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                  className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                 >
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
@@ -2788,14 +2788,14 @@ export default function Teachers() {
               <div className="flex gap-2 pt-2">
                 <button
                   onClick={() => setIsBulkStatusModalOpen(false)}
-                  className="flex-1 h-9.5 rounded-full border border-slate-200 text-xs font-bold text-slate-500 hover:bg-slate-50 cursor-pointer text-center"
+                  className="flex-1 h-9.5 rounded-full border border-[#284A68] text-xs font-bold text-[#B6C5D6] hover:bg-[#0A2238] cursor-pointer text-center"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleBulkStatusUpdate}
                   disabled={bulkStatusUpdating}
-                  className="flex-1 h-9.5 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-bold text-white cursor-pointer shadow-sm text-center disabled:opacity-50"
+                  className="flex-1 h-9.5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-bold text-white cursor-pointer shadow-sm text-center disabled:opacity-50"
                 >
                   {bulkStatusUpdating ? 'Updating...' : 'Update Status'}
                 </button>

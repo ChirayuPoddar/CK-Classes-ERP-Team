@@ -220,12 +220,12 @@ export const AIChatWidget = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ type: 'spring', stiffness: 350, damping: 25 }}
-            className="mb-4 w-[360px] sm:w-[410px] h-[520px] max-h-[80vh] bg-white rounded-2xl shadow-2xl border border-slate-200/80 flex flex-col overflow-hidden"
+            className="mb-4 w-[360px] sm:w-[410px] h-[520px] max-h-[80vh] bg-[#102B45] rounded-2xl shadow-2xl border border-[#284A68] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 p-4 text-white flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="h-9 w-9 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
+                <div className="h-9 w-9 rounded-xl bg-[#102B45]/20 backdrop-blur-md flex items-center justify-center border border-white/30">
                   <Sparkles className="h-5 w-5 text-amber-300 animate-pulse" />
                 </div>
                 <div>
@@ -243,7 +243,7 @@ export const AIChatWidget = () => {
                   onClick={() => setAutoRead(!autoRead)}
                   title={autoRead ? "Disable auto-speak responses" : "Enable auto-speak responses"}
                   className={`p-1.5 rounded-lg transition ${
-                    autoRead ? 'bg-amber-400 text-slate-900 font-bold' : 'hover:bg-white/20 text-indigo-100 hover:text-white'
+                    autoRead ? 'bg-amber-400 text-[#F8FAFC] font-bold' : 'hover:bg-[#102B45]/20 text-indigo-100 hover:text-white'
                   }`}
                 >
                   <Volume2 className="h-4 w-4" />
@@ -251,7 +251,7 @@ export const AIChatWidget = () => {
                 <button
                   onClick={clearChat}
                   title="Clear Conversation"
-                  className="p-1.5 rounded-lg hover:bg-white/20 transition text-indigo-100 hover:text-white"
+                  className="p-1.5 rounded-lg hover:bg-[#102B45]/20 transition text-indigo-100 hover:text-white"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -261,7 +261,7 @@ export const AIChatWidget = () => {
                     setSpeakingIndex(null)
                     setIsOpen(false)
                   }}
-                  className="p-1.5 rounded-lg hover:bg-white/20 transition text-indigo-100 hover:text-white"
+                  className="p-1.5 rounded-lg hover:bg-[#102B45]/20 transition text-indigo-100 hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -269,7 +269,7 @@ export const AIChatWidget = () => {
             </div>
 
             {/* Chat Body */}
-            <div className="flex-1 p-4 overflow-y-auto bg-slate-50/50 space-y-3.5">
+            <div className="flex-1 p-4 overflow-y-auto bg-[#0A2238]/50 space-y-3.5">
               {messages.map((msg, idx) => (
                 <div
                   key={idx}
@@ -287,7 +287,7 @@ export const AIChatWidget = () => {
                         ? 'bg-indigo-600 text-white rounded-br-none'
                         : msg.isError
                         ? 'bg-red-50 text-red-700 border border-red-200 rounded-bl-none'
-                        : 'bg-white text-slate-800 border border-slate-200/80 rounded-bl-none'
+                        : 'bg-[#102B45] text-[#F8FAFC] border border-[#284A68] rounded-bl-none'
                     }`}
                   >
                     <p className="whitespace-pre-wrap">{msg.text}</p>
@@ -295,7 +295,7 @@ export const AIChatWidget = () => {
                     <div className="flex items-center justify-between mt-1 pt-0.5 border-t border-black/5">
                       <span
                         className={`text-[10px] ${
-                          msg.role === 'user' ? 'text-indigo-200' : 'text-slate-400'
+                          msg.role === 'user' ? 'text-indigo-200' : 'text-[#7F94AA]'
                         }`}
                       >
                         {msg.time}
@@ -309,7 +309,7 @@ export const AIChatWidget = () => {
                           className={`ml-2 text-xs p-1 rounded-md transition ${
                             speakingIndex === idx
                               ? 'text-indigo-600 bg-indigo-100 font-bold animate-pulse'
-                              : 'text-slate-400 hover:text-indigo-600 hover:bg-slate-100'
+                              : 'text-[#7F94AA] hover:text-indigo-600 hover:bg-[#163554]'
                           }`}
                         >
                           {speakingIndex === idx ? (
@@ -335,7 +335,7 @@ export const AIChatWidget = () => {
                   <div className="h-7 w-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 border border-indigo-200">
                     <Bot className="h-4 w-4" />
                   </div>
-                  <div className="bg-white border border-slate-200/80 rounded-2xl rounded-bl-none px-4 py-3 shadow-sm flex items-center gap-2 text-slate-500 text-sm">
+                  <div className="bg-[#102B45] border border-[#284A68] rounded-2xl rounded-bl-none px-4 py-3 shadow-sm flex items-center gap-2 text-[#B6C5D6] text-sm">
                     <Loader2 className="h-4 w-4 animate-spin text-indigo-600" />
                     <span>Thinking...</span>
                   </div>
@@ -356,12 +356,12 @@ export const AIChatWidget = () => {
 
             {/* Quick Suggested Chips (show if fewer than 4 messages) */}
             {messages.length <= 3 && !isLoading && (
-              <div className="px-3 py-2 bg-slate-100/70 border-t border-slate-200/60 overflow-x-auto flex gap-1.5 scrollbar-none">
+              <div className="px-3 py-2 bg-[#163554]/70 border-t border-[#284A68] overflow-x-auto flex gap-1.5 scrollbar-none">
                 {suggestedPrompts.map((prompt, i) => (
                   <button
                     key={i}
                     onClick={() => handleSend(prompt)}
-                    className="whitespace-nowrap text-xs bg-white text-indigo-700 hover:bg-indigo-50 border border-indigo-200 rounded-full px-3 py-1 font-medium transition active:scale-95 shadow-2xs"
+                    className="whitespace-nowrap text-xs bg-[#102B45] text-indigo-700 hover:bg-indigo-50 border border-indigo-200 rounded-full px-3 py-1 font-medium transition active:scale-95 shadow-2xs"
                   >
                     {prompt}
                   </button>
@@ -370,7 +370,7 @@ export const AIChatWidget = () => {
             )}
 
             {/* Input Footer */}
-            <div className="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2">
+            <div className="p-3 bg-[#102B45] border-t border-[#284A68] flex items-center gap-2">
               <input
                 type="text"
                 value={input}
@@ -378,7 +378,7 @@ export const AIChatWidget = () => {
                 onKeyDown={handleKeyDown}
                 placeholder={isListening ? "Listening to voice..." : "Ask ERP Assistant..."}
                 disabled={isLoading}
-                className="flex-1 bg-slate-100 hover:bg-slate-100/80 focus:bg-white text-slate-800 text-sm rounded-xl px-3.5 py-2.5 outline-none border border-transparent focus:border-indigo-500 transition"
+                className="flex-1 bg-[#163554] hover:bg-[#163554]/80 focus:bg-[#102B45] text-[#F8FAFC] text-sm rounded-xl px-3.5 py-2.5 outline-none border border-transparent focus:border-indigo-500 transition"
               />
 
               {/* Voice Mic Button */}
@@ -390,7 +390,7 @@ export const AIChatWidget = () => {
                 className={`h-10 w-10 rounded-xl flex items-center justify-center transition active:scale-95 shrink-0 border ${
                   isListening
                     ? 'bg-red-500 text-white border-red-600 animate-bounce'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-600 border-slate-200'
+                    : 'bg-[#163554] hover:bg-[#163554] text-[#B6C5D6] border-[#284A68]'
                 }`}
               >
                 {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}

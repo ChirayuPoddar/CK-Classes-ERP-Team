@@ -66,33 +66,33 @@ export const TeacherRulesSection = ({ initialData, sectionId, searchQuery }) => 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Max Classes / Day *</label>
-              <input type="number" {...register('maxClassesPerDay')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Max Classes / Day *</label>
+              <input type="number" {...register('maxClassesPerDay')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.maxClassesPerDay && <p className="mt-1 text-sm text-red-600">{errors.maxClassesPerDay.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Max Classes / Week *</label>
-              <input type="number" {...register('maxClassesPerWeek')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Max Classes / Week *</label>
+              <input type="number" {...register('maxClassesPerWeek')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.maxClassesPerWeek && <p className="mt-1 text-sm text-red-600">{errors.maxClassesPerWeek.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Min Gap Between Classes</label>
-              <input type="number" {...register('minGapBetweenClasses')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Min Gap Between Classes</label>
+              <input type="number" {...register('minGapBetweenClasses')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.minGapBetweenClasses && <p className="mt-1 text-sm text-red-600">{errors.minGapBetweenClasses.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Max Consecutive Classes</label>
-              <input type="number" {...register('maxConsecutiveClasses')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Max Consecutive Classes</label>
+              <input type="number" {...register('maxConsecutiveClasses')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.maxConsecutiveClasses && <p className="mt-1 text-sm text-red-600">{errors.maxConsecutiveClasses.message}</p>}
             </div>
 
-            <div className="md:col-span-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-4 pt-4 border-t border-[#284A68] grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Preferred Free Period</label>
-                <select {...register('preferredFreePeriod')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+                <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Preferred Free Period</label>
+                <select {...register('preferredFreePeriod')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                   <option value="Morning">Morning (First 3 Periods)</option>
                   <option value="Afternoon">Afternoon (After Lunch)</option>
                   <option value="None">No Preference</option>
@@ -100,8 +100,8 @@ export const TeacherRulesSection = ({ initialData, sectionId, searchQuery }) => 
               </div>
 
               <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-1.5">Teacher Leave Handling</label>
-                <select {...register('handleTeacherLeave')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+                <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Teacher Leave Handling</label>
+                <select {...register('handleTeacherLeave')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                   <option value="Auto-Substitute">Auto-Substitute Available Teacher</option>
                   <option value="Leave Empty">Leave Empty</option>
                   <option value="Manual Override">Manual Override Only</option>
@@ -110,8 +110,8 @@ export const TeacherRulesSection = ({ initialData, sectionId, searchQuery }) => 
 
               <div className="flex items-center">
                 <label className="flex items-center space-x-3 cursor-pointer mt-6">
-                  <input type="checkbox" {...register('partTimeSupport')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                  <span className="text-sm font-medium text-slate-700">Support Part-Time Availability</span>
+                  <input type="checkbox" {...register('partTimeSupport')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                  <span className="text-sm font-medium text-[#F8FAFC]">Support Part-Time Availability</span>
                 </label>
               </div>
             </div>

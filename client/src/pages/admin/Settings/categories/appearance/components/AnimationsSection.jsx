@@ -69,40 +69,40 @@ export const AnimationsSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="md:col-span-2 space-y-4">
-              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-slate-50 border border-slate-200 rounded-lg">
-                <input type="checkbox" {...register('reducedMotion')} disabled={!isEditing} className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-[#0A2238] border border-[#284A68] rounded-lg">
+                <input type="checkbox" {...register('reducedMotion')} disabled={!isEditing} className="h-5 w-5 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
                 <div>
-                  <span className="block text-sm font-semibold text-slate-900">Reduced Motion Mode</span>
-                  <span className="block text-xs text-slate-500 mt-0.5">Overrides all animation settings to disable motion for users with vestibular disorders.</span>
+                  <span className="block text-sm font-semibold text-[#F8FAFC]">Reduced Motion Mode</span>
+                  <span className="block text-xs text-[#B6C5D6] mt-0.5">Overrides all animation settings to disable motion for users with vestibular disorders.</span>
                 </div>
               </label>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: reducedMotion ? 0.5 : 1, pointerEvents: reducedMotion ? 'none' : 'auto' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Core Animations</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Core Animations</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('pageAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Page Load Animations</span>
+                <input type="checkbox" {...register('pageAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Page Load Animations</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('cardAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Card Entry Animations</span>
+                <input type="checkbox" {...register('cardAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Card Entry Animations</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('loadingAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Advanced Loading Skeletons</span>
+                <input type="checkbox" {...register('loadingAnimations')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Advanced Loading Skeletons</span>
               </label>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: reducedMotion ? 0.5 : 1, pointerEvents: reducedMotion ? 'none' : 'auto' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Interactions</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Interactions</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('hoverEffects')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Rich Hover Effects</span>
+                <input type="checkbox" {...register('hoverEffects')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Rich Hover Effects</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('transitions')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Smooth State Transitions</span>
+                <input type="checkbox" {...register('transitions')} disabled={!isEditing || reducedMotion} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Smooth State Transitions</span>
               </label>
             </div>
 

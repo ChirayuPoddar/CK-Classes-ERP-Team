@@ -71,20 +71,20 @@ export const AutomaticBackupsSection = ({ initialData, sectionId, searchQuery })
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="md:col-span-2 space-y-4">
-              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-slate-50 border border-slate-200 rounded-lg">
-                <input type="checkbox" {...register('enabled')} disabled={!isEditing} className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <label className="flex items-center space-x-3 cursor-pointer p-4 bg-[#0A2238] border border-[#284A68] rounded-lg">
+                <input type="checkbox" {...register('enabled')} disabled={!isEditing} className="h-5 w-5 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
                 <div>
-                  <span className="block text-sm font-semibold text-slate-900">Enable Automated System Backups</span>
-                  <span className="block text-xs text-slate-500 mt-0.5">Highly recommended. Prevents catastrophic data loss.</span>
+                  <span className="block text-sm font-semibold text-[#F8FAFC]">Enable Automated System Backups</span>
+                  <span className="block text-xs text-[#B6C5D6] mt-0.5">Highly recommended. Prevents catastrophic data loss.</span>
                 </div>
               </label>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Schedule & Lifecycle</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Schedule & Lifecycle</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Backup Frequency</label>
-                <select {...register('frequency')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Backup Frequency</label>
+                <select {...register('frequency')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="Daily">Daily</option>
                   <option value="Weekly">Weekly (Sundays)</option>
                   <option value="Monthly">Monthly (1st of Month)</option>
@@ -92,31 +92,31 @@ export const AutomaticBackupsSection = ({ initialData, sectionId, searchQuery })
               </div>
               <div className="flex gap-4">
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Execution Time</label>
-                  <input type="time" {...register('backupTime')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Execution Time</label>
+                  <input type="time" {...register('backupTime')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
                   {errors.backupTime && <p className="text-xs text-red-500 mt-1">{errors.backupTime.message}</p>}
                 </div>
                 <div className="flex-1">
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Retention (Days)</label>
-                  <input type="number" {...register('retentionPolicy')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Retention (Days)</label>
+                  <input type="number" {...register('retentionPolicy')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
                   {errors.retentionPolicy && <p className="text-xs text-red-500 mt-1">{errors.retentionPolicy.message}</p>}
                 </div>
               </div>
             </div>
 
             <div className="space-y-4 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
-              <h4 className="text-sm font-semibold text-slate-900">Processing Rules</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Processing Rules</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Compression Level</label>
-                <select {...register('compression')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Compression Level</label>
+                <select {...register('compression')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="None">None (Fastest)</option>
                   <option value="Standard">Standard (Balanced)</option>
                   <option value="High">High (Saves Storage, Slower)</option>
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Encryption Algorithm</label>
-                <select {...register('encryption')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Encryption Algorithm</label>
+                <select {...register('encryption')} disabled={!isEditing || !isEnabled} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="None">None (Not Recommended)</option>
                   <option value="AES-128">AES-128</option>
                   <option value="AES-256">AES-256 (Highest Security)</option>
@@ -124,14 +124,14 @@ export const AutomaticBackupsSection = ({ initialData, sectionId, searchQuery })
               </div>
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100 flex flex-wrap gap-6 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68] flex flex-wrap gap-6 opacity-100 transition-opacity" style={{ opacity: isEnabled ? 1 : 0.5, pointerEvents: isEnabled ? 'auto' : 'none' }}>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('verifyAfterCompletion')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Auto-verify integrity after completion</span>
+                <input type="checkbox" {...register('verifyAfterCompletion')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Auto-verify integrity after completion</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('retryFailedBackup')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Retry once upon failure (after 30 mins)</span>
+                <input type="checkbox" {...register('retryFailedBackup')} disabled={!isEditing || !isEnabled} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Retry once upon failure (after 30 mins)</span>
               </label>
             </div>
 

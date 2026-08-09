@@ -72,12 +72,12 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden my-auto"
+        className="bg-[#102B45] rounded-2xl shadow-2xl border border-[#284A68] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden my-auto"
       >
         {/* Modal Header */}
         <div className="bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 p-4 text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
+            <div className="h-10 w-10 rounded-xl bg-[#102B45]/20 backdrop-blur-md flex items-center justify-center border border-white/30">
               <Sparkles className="h-5 w-5 text-amber-300 animate-pulse" />
             </div>
             <div>
@@ -87,35 +87,35 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/20 transition text-indigo-100 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-[#102B45]/20 transition text-indigo-100 hover:text-white cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 p-5 overflow-y-auto space-y-5 bg-slate-50/50">
+        <div className="flex-1 p-5 overflow-y-auto space-y-5 bg-[#0A2238]/50">
           {/* Options Form */}
-          <form onSubmit={handleGenerate} className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-4">
+          <form onSubmit={handleGenerate} className="bg-[#102B45] p-4 rounded-xl border border-[#284A68] shadow-2xs space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Topic / Subject</label>
+                <label className="block text-xs font-semibold text-[#F8FAFC] mb-1">Topic / Subject</label>
                 <input
                   type="text"
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g. Quadratic Equations"
                   required
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:border-indigo-500 outline-none"
+                  className="w-full bg-[#0A2238] border border-[#284A68] rounded-lg px-3 py-2 text-sm focus:bg-[#102B45] focus:border-indigo-500 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Target Class</label>
+                <label className="block text-xs font-semibold text-[#F8FAFC] mb-1">Target Class</label>
                 <select
                   value={className}
                   onChange={(e) => setClassName(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:border-indigo-500 outline-none"
+                  className="w-full bg-[#0A2238] border border-[#284A68] rounded-lg px-3 py-2 text-sm focus:bg-[#102B45] focus:border-indigo-500 outline-none"
                 >
                   <option value="Class 9">Class 9</option>
                   <option value="Class 10">Class 10</option>
@@ -127,11 +127,11 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Number of Questions</label>
+                <label className="block text-xs font-semibold text-[#F8FAFC] mb-1">Number of Questions</label>
                 <select
                   value={count}
                   onChange={(e) => setCount(Number(e.target.value))}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:border-indigo-500 outline-none"
+                  className="w-full bg-[#0A2238] border border-[#284A68] rounded-lg px-3 py-2 text-sm focus:bg-[#102B45] focus:border-indigo-500 outline-none"
                 >
                   <option value={3}>3 Questions (Quick Quiz)</option>
                   <option value={5}>5 Questions (Unit Test)</option>
@@ -143,11 +143,11 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Difficulty Level</label>
+                <label className="block text-xs font-semibold text-[#F8FAFC] mb-1">Difficulty Level</label>
                 <select
                   value={difficulty}
                   onChange={(e) => setDifficulty(e.target.value)}
-                  className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm focus:bg-white focus:border-indigo-500 outline-none"
+                  className="w-full bg-[#0A2238] border border-[#284A68] rounded-lg px-3 py-2 text-sm focus:bg-[#102B45] focus:border-indigo-500 outline-none"
                 >
                   <option value="Easy">Easy (Conceptual)</option>
                   <option value="Medium">Medium (Standard Exam)</option>
@@ -179,16 +179,16 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
 
           {/* Generated Result Container */}
           {quizData && (
-            <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden print:shadow-none print:border-none">
+            <div className="bg-[#102B45] rounded-xl border border-[#284A68] shadow-sm overflow-hidden print:shadow-none print:border-none">
               {/* Toolbar */}
-              <div className="bg-slate-100/80 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between print:hidden">
+              <div className="bg-[#163554]/80 px-4 py-2.5 border-b border-[#284A68] flex items-center justify-between print:hidden">
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setActiveTab('paper')}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
                       activeTab === 'paper'
                         ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'text-slate-600 hover:bg-slate-200'
+                        : 'text-[#B6C5D6] hover:bg-[#163554]'
                     }`}
                   >
                     <FileText className="h-3.5 w-3.5" />
@@ -199,7 +199,7 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 ${
                       activeTab === 'answers'
                         ? 'bg-indigo-600 text-white shadow-2xs'
-                        : 'text-slate-600 hover:bg-slate-200'
+                        : 'text-[#B6C5D6] hover:bg-[#163554]'
                     }`}
                   >
                     <Key className="h-3.5 w-3.5" />
@@ -210,7 +210,7 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handleCopy}
-                    className="p-1.5 text-xs bg-white border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-700 font-medium flex items-center gap-1 transition"
+                    className="p-1.5 text-xs bg-[#102B45] border border-[#284A68] rounded-lg hover:bg-[#0A2238] text-[#F8FAFC] font-medium flex items-center gap-1 transition"
                   >
                     {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied ? 'Copied' : 'Copy JSON'}
@@ -228,10 +228,10 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
               {/* Printable Question Paper */}
               <div className="p-6 space-y-6">
                 {/* Institutional Header */}
-                <div className="text-center border-b border-slate-200 pb-4">
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">{user?.tenantName ? user.tenantName.toUpperCase() + ' ACADEMIC ASSESSMENT' : 'ACADEMIC ASSESSMENT'}</h2>
+                <div className="text-center border-b border-[#284A68] pb-4">
+                  <h2 className="text-xl font-bold text-[#F8FAFC] tracking-tight">{user?.tenantName ? user.tenantName.toUpperCase() + ' ACADEMIC ASSESSMENT' : 'ACADEMIC ASSESSMENT'}</h2>
                   <p className="text-sm font-semibold text-indigo-600 mt-0.5">{quizData.title || `${quizData.topic} Test Paper`}</p>
-                  <div className="flex items-center justify-between text-xs text-slate-500 mt-3 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-xs text-[#B6C5D6] mt-3 pt-2 border-t border-[#284A68]">
                     <span><strong>Class:</strong> {quizData.className}</span>
                     <span><strong>Topic:</strong> {quizData.topic}</span>
                     <span><strong>Max Marks:</strong> {quizData.totalMarks || 20}</span>
@@ -240,7 +240,7 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                 </div>
 
                 {/* Candidate Info Box */}
-                <div className="border border-slate-200 rounded-lg p-3 grid grid-cols-2 gap-4 text-xs text-slate-600 bg-slate-50/50 print:bg-transparent">
+                <div className="border border-[#284A68] rounded-lg p-3 grid grid-cols-2 gap-4 text-xs text-[#B6C5D6] bg-[#0A2238]/50 print:bg-transparent">
                   <div><strong>Student Name:</strong> ______________________</div>
                   <div><strong>Roll Number:</strong> ______________________</div>
                   <div><strong>Date:</strong> ______________________</div>
@@ -250,19 +250,19 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                 {/* Tab Content: Paper vs Answer Key */}
                 {activeTab === 'paper' ? (
                   <div className="space-y-5">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 border-b border-slate-200 pb-1">Question Paper</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#7F94AA] border-b border-[#284A68] pb-1">Question Paper</h4>
                     {quizData.questions && quizData.questions.length > 0 ? (
                       quizData.questions.map((q, i) => (
                         <div key={i} className="space-y-2 text-sm">
-                          <div className="flex justify-between items-start font-medium text-slate-800">
+                          <div className="flex justify-between items-start font-medium text-[#F8FAFC]">
                             <span>Q{i + 1}. {q.question}</span>
-                            <span className="text-xs font-semibold text-slate-400 shrink-0 ml-2">[{q.marks || 2} Marks]</span>
+                            <span className="text-xs font-semibold text-[#7F94AA] shrink-0 ml-2">[{q.marks || 2} Marks]</span>
                           </div>
 
                           {q.options && q.options.length > 0 && (
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-4 pt-1">
                               {q.options.map((opt, optIdx) => (
-                                <div key={optIdx} className="text-xs text-slate-600 bg-slate-50 p-2 rounded-md border border-slate-100">
+                                <div key={optIdx} className="text-xs text-[#B6C5D6] bg-[#0A2238] p-2 rounded-md border border-[#284A68]">
                                   {opt}
                                 </div>
                               ))}
@@ -271,7 +271,7 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                         </div>
                       ))
                     ) : (
-                      <p className="text-sm text-slate-600 whitespace-pre-wrap">{quizData.rawText}</p>
+                      <p className="text-sm text-[#B6C5D6] whitespace-pre-wrap">{quizData.rawText}</p>
                     )}
                   </div>
                 ) : (
@@ -279,20 +279,20 @@ export const AIQuizGeneratorModal = ({ isOpen, onClose, initialResource = null }
                     <h4 className="text-xs font-bold uppercase tracking-wider text-indigo-600 border-b border-indigo-200 pb-1">Teacher Answer Key & Explanations</h4>
                     {quizData.questions && quizData.questions.length > 0 ? (
                       quizData.questions.map((q, i) => (
-                        <div key={i} className="space-y-1.5 text-sm bg-white p-3 rounded-lg border border-indigo-100 shadow-2xs">
-                          <p className="font-semibold text-slate-900">Q{i + 1}. {q.question}</p>
+                        <div key={i} className="space-y-1.5 text-sm bg-[#102B45] p-3 rounded-lg border border-indigo-100 shadow-2xs">
+                          <p className="font-semibold text-[#F8FAFC]">Q{i + 1}. {q.question}</p>
                           <p className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded inline-block">
                             Correct Answer: {q.answer}
                           </p>
                           {q.explanation && (
-                            <p className="text-xs text-slate-600 bg-slate-50 p-2 rounded border border-slate-100 mt-1">
+                            <p className="text-xs text-[#B6C5D6] bg-[#0A2238] p-2 rounded border border-[#284A68] mt-1">
                               <strong>Explanation:</strong> {q.explanation}
                             </p>
                           )}
                         </div>
                       ))
                     ) : (
-                      <p className="text-sm text-slate-700 whitespace-pre-wrap">{quizData.rawText}</p>
+                      <p className="text-sm text-[#F8FAFC] whitespace-pre-wrap">{quizData.rawText}</p>
                     )}
                   </div>
                 )}

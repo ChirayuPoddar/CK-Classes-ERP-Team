@@ -76,103 +76,103 @@ export const ContactSection = ({ initialData, sectionId, searchQuery }) => {
         <form className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Primary Email *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Primary Email *</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Mail className="h-4 w-4 text-slate-400" />
+                  <Mail className="h-4 w-4 text-[#7F94AA]" />
                 </div>
                 <input
                   type="email"
                   {...register('primaryEmail')}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
               {errors.primaryEmail && <p className="mt-1 text-sm text-red-600">{errors.primaryEmail.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Support Email</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Support Email</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <LifeBuoy className="h-4 w-4 text-slate-400" />
+                  <LifeBuoy className="h-4 w-4 text-[#7F94AA]" />
                 </div>
                 <input
                   type="email"
                   {...register('supportEmail')}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
               {errors.supportEmail && <p className="mt-1 text-sm text-red-600">{errors.supportEmail.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Primary Phone *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Primary Phone *</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Phone className="h-4 w-4 text-slate-400" />
+                  <Phone className="h-4 w-4 text-[#7F94AA]" />
                 </div>
                 <input
                   type="text"
                   {...register('primaryPhone')}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
               {errors.primaryPhone && <p className="mt-1 text-sm text-red-600">{errors.primaryPhone.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Secondary Phone</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Secondary Phone</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Phone className="h-4 w-4 text-slate-400" />
+                  <Phone className="h-4 w-4 text-[#7F94AA]" />
                 </div>
                 <input
                   type="text"
                   {...register('secondaryPhone')}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Website URL</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Website URL</label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Globe className="h-4 w-4 text-slate-400" />
+                  <Globe className="h-4 w-4 text-[#7F94AA]" />
                 </div>
                 <input
                   type="url"
                   {...register('website')}
-                  className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
               </div>
               {errors.website && <p className="mt-1 text-sm text-red-600">{errors.website.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Emergency Contact</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Emergency Contact</label>
               <input
                 type="text"
                 {...register('emergencyContact')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Admission Contact</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Admission Contact</label>
               <input
                 type="text"
                 {...register('admissionContact')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Support Contact</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Support Contact</label>
               <input
                 type="text"
                 {...register('supportContact')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
           </div>

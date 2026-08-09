@@ -99,29 +99,29 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[85vh]"
+        className="bg-[#102B45] w-full max-w-2xl rounded-3xl shadow-2xl border border-[#284A68] overflow-hidden flex flex-col max-h-[85vh]"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between bg-[#0A2238]/50">
           <div>
-            <h3 className="text-base font-black text-slate-800">Classroom & Lab Management</h3>
-            <p className="text-xs font-semibold text-slate-400">Configure rooms, capacity limits, buildings, and smart facilities</p>
+            <h3 className="text-base font-black text-[#F8FAFC]">Classroom & Lab Management</h3>
+            <p className="text-xs font-semibold text-[#7F94AA]">Configure rooms, capacity limits, buildings, and smart facilities</p>
           </div>
           <button
             onClick={onClose}
-            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Tab switcher */}
-        <div className="px-6 pt-4 flex items-center gap-2 border-b border-slate-100">
+        <div className="px-6 pt-4 flex items-center gap-2 border-b border-[#284A68]">
           <button
             onClick={() => { setActiveTab('list'); setEditingRoom(null); }}
             className={cn(
               "pb-3 text-xs font-black border-b-2 transition-all cursor-pointer",
-              activeTab === 'list' ? "border-brand-blue-600 text-brand-blue-600" : "border-transparent text-slate-400"
+              activeTab === 'list' ? "border-brand-blue-600 text-brand-blue-600" : "border-transparent text-[#7F94AA]"
             )}
           >
             All Rooms ({rooms.length})
@@ -142,7 +142,7 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
             }}
             className={cn(
               "pb-3 text-xs font-black border-b-2 transition-all cursor-pointer flex items-center gap-1",
-              activeTab === 'add' ? "border-brand-blue-600 text-brand-blue-600" : "border-transparent text-slate-400"
+              activeTab === 'add' ? "border-brand-blue-600 text-brand-blue-600" : "border-transparent text-[#7F94AA]"
             )}
           >
             <Plus className="h-3.5 w-3.5" />
@@ -155,37 +155,37 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
           {activeTab === 'list' ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {rooms.length === 0 ? (
-                <div className="col-span-2 text-center py-12 text-slate-400 text-xs font-bold">No rooms created yet.</div>
+                <div className="col-span-2 text-center py-12 text-[#7F94AA] text-xs font-bold">No rooms created yet.</div>
               ) : (
                 rooms.map(r => (
-                  <div key={r._id} className="p-4 rounded-2xl border border-slate-200/80 hover:border-slate-300 bg-white hover:shadow-xs transition-all space-y-2">
+                  <div key={r._id} className="p-4 rounded-2xl border border-[#284A68] hover:border-[#284A68] bg-[#102B45] hover:shadow-xs transition-all space-y-2">
                     <div className="flex items-start justify-between">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-black text-slate-800">{r.name}</span>
-                          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-brand-blue-600 text-[10px] font-black">{r.type}</span>
+                          <span className="text-sm font-black text-[#F8FAFC]">{r.name}</span>
+                          <span className="px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-brand-blue-600 text-[10px] font-black">{r.type}</span>
                         </div>
-                        <span className="text-[11px] font-bold text-slate-400 flex items-center gap-1 mt-0.5">
+                        <span className="text-[11px] font-bold text-[#7F94AA] flex items-center gap-1 mt-0.5">
                           <Building className="h-3 w-3" />
                           <span>{r.building || 'Main Block'} • {r.floor || 'Ground'}</span>
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <button onClick={() => startEdit(r)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 cursor-pointer">
+                        <button onClick={() => startEdit(r)} className="p-1.5 rounded-lg hover:bg-[#163554] text-[#7F94AA] hover:text-[#F8FAFC] cursor-pointer">
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
-                        <button onClick={() => handleDelete(r._id)} className="p-1.5 rounded-lg hover:bg-red-50 text-slate-400 hover:text-red-600 cursor-pointer">
+                        <button onClick={() => handleDelete(r._id)} className="p-1.5 rounded-lg hover:bg-red-50 text-[#7F94AA] hover:text-red-600 cursor-pointer">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
-                      <span>Capacity: <strong className="text-slate-800">{r.capacity} seats</strong></span>
+                    <div className="pt-2 border-t border-[#284A68] flex items-center justify-between text-[11px] font-bold text-[#B6C5D6]">
+                      <span>Capacity: <strong className="text-[#F8FAFC]">{r.capacity} seats</strong></span>
                       <div className="flex items-center gap-1 text-[10px]">
-                        {r.facilities?.projector && <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">Projector</span>}
-                        {r.facilities?.ac && <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">AC</span>}
-                        {r.facilities?.smartBoard && <span className="px-1.5 py-0.5 bg-slate-100 rounded text-slate-600 font-bold">Smart Board</span>}
+                        {r.facilities?.projector && <span className="px-1.5 py-0.5 bg-[#163554] rounded text-[#B6C5D6] font-bold">Projector</span>}
+                        {r.facilities?.ac && <span className="px-1.5 py-0.5 bg-[#163554] rounded text-[#B6C5D6] font-bold">AC</span>}
+                        {r.facilities?.smartBoard && <span className="px-1.5 py-0.5 bg-[#163554] rounded text-[#B6C5D6] font-bold">Smart Board</span>}
                       </div>
                     </div>
                   </div>
@@ -203,37 +203,37 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400">Room Name / Number *</label>
+                  <label className="text-[10px] font-black uppercase text-[#7F94AA]">Room Name / Number *</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Room 101, Physics Lab"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="w-full h-10 px-3.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:bg-white focus:border-brand-blue-500 focus:outline-none"
+                    className="w-full h-10 px-3.5 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:bg-[#102B45] focus:border-brand-blue-500 focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400">Seating Capacity *</label>
+                  <label className="text-[10px] font-black uppercase text-[#7F94AA]">Seating Capacity *</label>
                   <input
                     type="number"
                     required
                     min="1"
                     value={form.capacity}
                     onChange={(e) => setForm({ ...form, capacity: parseInt(e.target.value) || 40 })}
-                    className="w-full h-10 px-3.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:bg-white focus:border-brand-blue-500 focus:outline-none"
+                    className="w-full h-10 px-3.5 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:bg-[#102B45] focus:border-brand-blue-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400">Room Type</label>
+                  <label className="text-[10px] font-black uppercase text-[#7F94AA]">Room Type</label>
                   <select
                     value={form.type}
                     onChange={(e) => setForm({ ...form, type: e.target.value })}
-                    className="w-full h-10 px-3 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:outline-none"
+                    className="w-full h-10 px-3 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:outline-none"
                   >
                     <option value="Classroom">Classroom</option>
                     <option value="Lab">Lab</option>
@@ -244,31 +244,31 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400">Building</label>
+                  <label className="text-[10px] font-black uppercase text-[#7F94AA]">Building</label>
                   <input
                     type="text"
                     placeholder="e.g. Main Block"
                     value={form.building}
                     onChange={(e) => setForm({ ...form, building: e.target.value })}
-                    className="w-full h-10 px-3.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:outline-none"
+                    className="w-full h-10 px-3.5 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:outline-none"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-black uppercase text-slate-400">Floor</label>
+                  <label className="text-[10px] font-black uppercase text-[#7F94AA]">Floor</label>
                   <input
                     type="text"
                     placeholder="e.g. 1st Floor"
                     value={form.floor}
                     onChange={(e) => setForm({ ...form, floor: e.target.value })}
-                    className="w-full h-10 px-3.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:outline-none"
+                    className="w-full h-10 px-3.5 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Facilities Checkboxes */}
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-slate-400 block">Facilities Available</label>
+                <label className="text-[10px] font-black uppercase text-[#7F94AA] block">Facilities Available</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
                   {[
                     { key: 'projector', label: 'Projector' },
@@ -276,7 +276,7 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
                     { key: 'smartBoard', label: 'Smart Board' },
                     { key: 'computerLab', label: 'Computers' }
                   ].map(f => (
-                    <label key={f.key} className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer hover:bg-white">
+                    <label key={f.key} className="flex items-center gap-2 p-2.5 rounded-xl border border-[#284A68] bg-[#0A2238] text-xs font-bold text-[#F8FAFC] cursor-pointer hover:bg-[#102B45]">
                       <input
                         type="checkbox"
                         checked={!!form.facilities?.[f.key]}
@@ -292,11 +292,11 @@ export default function RoomManager({ isOpen, onClose, onRefresh }) {
                 </div>
               </div>
 
-              <div className="pt-3 flex justify-end gap-2 border-t border-slate-100">
+              <div className="pt-3 flex justify-end gap-2 border-t border-[#284A68]">
                 <button
                   type="button"
                   onClick={() => setActiveTab('list')}
-                  className="h-9 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="h-9 px-4 rounded-xl border border-[#284A68] text-xs font-bold text-[#B6C5D6] hover:bg-[#0A2238] cursor-pointer"
                 >
                   Cancel
                 </button>

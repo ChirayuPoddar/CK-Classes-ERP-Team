@@ -9,7 +9,7 @@ const VIEWS = [
 
 export default function TimetableViewTabs({ activeView = 'class', onChange }) {
   return (
-    <div className="flex items-center gap-1.5 p-1.5 bg-slate-100/80 rounded-2xl border border-slate-200/60 overflow-x-auto custom-scrollbar select-none">
+    <div className="flex items-center gap-1.5 p-1.5 bg-[#163554]/80 rounded-2xl border border-[#284A68] overflow-x-auto custom-scrollbar select-none">
       {VIEWS.map((v) => {
         const Icon = v.icon
         const isActive = activeView === v.id
@@ -20,11 +20,11 @@ export default function TimetableViewTabs({ activeView = 'class', onChange }) {
             className={cn(
               "flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer whitespace-nowrap",
               isActive
-                ? "bg-white text-brand-blue-600 shadow-sm border border-slate-200/50 scale-[1.02]"
-                : "text-slate-500 hover:text-slate-800 hover:bg-slate-200/50"
+                ? "bg-[#102B45] text-brand-blue-600 shadow-sm border border-[#284A68]/50 scale-[1.02]"
+                : "text-[#B6C5D6] hover:text-[#F8FAFC] hover:bg-[#163554]/50"
             )}
           >
-            <Icon className={cn("h-3.5 w-3.5", isActive ? "text-brand-blue-600" : "text-slate-400")} />
+            <Icon className={cn("h-3.5 w-3.5", isActive ? "text-brand-blue-600" : "text-[#7F94AA]")} />
             <span>{v.label}</span>
           </button>
         )

@@ -68,8 +68,8 @@ export const LanguageLocalizationSection = ({ initialData, sectionId, searchQuer
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">System Language</label>
-                <select {...register('locale')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">System Language</label>
+                <select {...register('locale')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="en-US">English (US)</option>
                   <option value="en-GB">English (UK)</option>
                   <option value="es-ES">Spanish</option>
@@ -77,8 +77,8 @@ export const LanguageLocalizationSection = ({ initialData, sectionId, searchQuer
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Time Zone</label>
-                <select {...register('timeZone')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Default Time Zone</label>
+                <select {...register('timeZone')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="Asia/Kolkata">Asia/Kolkata (IST)</option>
                   <option value="America/New_York">America/New_York (EST)</option>
                   <option value="Europe/London">Europe/London (GMT)</option>
@@ -89,41 +89,41 @@ export const LanguageLocalizationSection = ({ initialData, sectionId, searchQuer
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Date Format</label>
-                  <select {...register('dateFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Date Format</label>
+                  <select {...register('dateFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                     <option value="MM/DD/YYYY">MM/DD/YYYY</option>
                     <option value="DD/MM/YYYY">DD/MM/YYYY</option>
                     <option value="YYYY-MM-DD">YYYY-MM-DD</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Time Format</label>
-                  <select {...register('timeFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Time Format</label>
+                  <select {...register('timeFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                     <option value="12h">12 Hour (AM/PM)</option>
                     <option value="24h">24 Hour</option>
                   </select>
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Week Starts On</label>
-                <select {...register('weekStartsOn')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Week Starts On</label>
+                <select {...register('weekStartsOn')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="Sunday">Sunday</option>
                   <option value="Monday">Monday</option>
                 </select>
               </div>
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100 flex gap-6">
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68] flex gap-6">
               <div className="flex-1">
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Number Format</label>
-                <select {...register('numberFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Number Format</label>
+                <select {...register('numberFormat')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="1,234.56">1,234.56 (Comma separated)</option>
                   <option value="1.234,56">1.234,56 (Dot separated)</option>
                 </select>
               </div>
               <div className="flex-1">
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Default Currency</label>
-                <select {...register('currency')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Default Currency</label>
+                <select {...register('currency')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="INR">INR (₹)</option>
                   <option value="USD">USD ($)</option>
                   <option value="EUR">EUR (€)</option>

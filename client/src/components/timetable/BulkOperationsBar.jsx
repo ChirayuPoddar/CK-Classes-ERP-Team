@@ -56,7 +56,7 @@ export default function BulkOperationsBar({
 
         <button
           onClick={onClearSelection}
-          className="p-1 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer"
+          className="p-1 rounded-full hover:bg-slate-800 text-[#7F94AA] hover:text-white cursor-pointer"
         >
           <X className="h-4 w-4" />
         </button>

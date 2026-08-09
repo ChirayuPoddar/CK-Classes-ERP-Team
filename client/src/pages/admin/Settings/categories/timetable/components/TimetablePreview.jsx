@@ -16,24 +16,24 @@ export const TimetablePreview = ({ settings }) => {
   const isColorCoded = appearance?.colorCoding !== 'None';
 
   return (
-    <div className="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-      <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
+    <div className="bg-[#102B45] rounded-2xl shadow-xl border border-[#284A68] overflow-hidden">
+      <div className="px-6 py-4 border-b border-[#284A68] bg-[#0A2238] flex items-center justify-between">
         <div className="flex items-center">
           <CalendarIcon className="h-5 w-5 text-indigo-600 mr-2" />
-          <h3 className="text-sm font-bold text-slate-900">Live Preview</h3>
+          <h3 className="text-sm font-bold text-[#F8FAFC]">Live Preview</h3>
         </div>
         <span className="text-xs font-medium px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full">
           {general.defaultView} View
         </span>
       </div>
 
-      <div className="p-6 bg-slate-50">
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4">
+      <div className="p-6 bg-[#0A2238]">
+        <div className="bg-[#102B45] rounded-xl shadow-sm border border-[#284A68] p-4">
           {/* Header Row */}
           <div className="grid grid-cols-6 gap-2 mb-2">
-            <div className="text-xs font-bold text-slate-400 uppercase text-center py-2">Time</div>
+            <div className="text-xs font-bold text-[#7F94AA] uppercase text-center py-2">Time</div>
             {['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(day => (
-              <div key={day} className="text-xs font-bold text-slate-700 uppercase text-center py-2 bg-slate-50 rounded-md">
+              <div key={day} className="text-xs font-bold text-[#F8FAFC] uppercase text-center py-2 bg-[#0A2238] rounded-md">
                 {day}
               </div>
             ))}
@@ -44,7 +44,7 @@ export const TimetablePreview = ({ settings }) => {
             {Array.from({ length: Math.min(periods, 6) }).map((_, i) => (
               <React.Fragment key={i}>
                 <div className="grid grid-cols-6 gap-2">
-                  <div className="text-[10px] font-medium text-slate-500 flex items-center justify-center border-r border-slate-100">
+                  <div className="text-[10px] font-medium text-[#B6C5D6] flex items-center justify-center border-r border-[#284A68]">
                     {8 + i}:00
                   </div>
                   {['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(day => (
@@ -53,14 +53,14 @@ export const TimetablePreview = ({ settings }) => {
                       className={`
                         rounded-lg border flex items-center justify-center flex-col text-center
                         ${isCompact ? 'py-2' : 'py-3'}
-                        ${isColorCoded ? 'bg-indigo-50 border-indigo-100' : 'bg-white border-slate-200'}
+                        ${isColorCoded ? 'bg-indigo-50 border-indigo-100' : 'bg-[#102B45] border-[#284A68]'}
                       `}
                     >
-                      <span className={`text-[10px] font-bold ${isColorCoded ? 'text-indigo-700' : 'text-slate-700'}`}>
+                      <span className={`text-[10px] font-bold ${isColorCoded ? 'text-indigo-700' : 'text-[#F8FAFC]'}`}>
                         MATH
                       </span>
                       {!isCompact && (
-                        <span className="text-[9px] text-slate-400 mt-1">Mr. Smith</span>
+                        <span className="text-[9px] text-[#7F94AA] mt-1">Mr. Smith</span>
                       )}
                     </div>
                   ))}
@@ -88,7 +88,7 @@ export const TimetablePreview = ({ settings }) => {
           </div>
         </div>
 
-        <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+        <div className="mt-4 flex items-center justify-between text-xs text-[#B6C5D6]">
           <p>Mock data based on current settings.</p>
           <p>Total Periods: {periods}</p>
         </div>

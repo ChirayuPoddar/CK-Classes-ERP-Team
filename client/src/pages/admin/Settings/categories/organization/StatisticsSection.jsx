@@ -5,14 +5,14 @@ import { SectionCard } from '../../components/organization/SectionCard';
 export const StatisticsSection = ({ sectionId, searchQuery }) => {
   // In a real app, this would use React Query to fetch real data from the dashboard endpoint
   const stats = [
-    { label: 'Total Students', value: '1,245', icon: GraduationCap, color: 'text-blue-600', bg: 'bg-blue-100' },
+    { label: 'Total Students', value: '1,245', icon: GraduationCap, color: 'text-[#F4B400]', bg: 'bg-[#F4B400]/15' },
     { label: 'Total Teachers', value: '84', icon: Users, color: 'text-indigo-600', bg: 'bg-indigo-100' },
     { label: 'Departments', value: '12', icon: Building, color: 'text-emerald-600', bg: 'bg-emerald-100' },
     { label: 'Subjects', value: '48', icon: BookOpen, color: 'text-amber-600', bg: 'bg-amber-100' },
     { label: 'Classes', value: '36', icon: Users, color: 'text-purple-600', bg: 'bg-purple-100' },
     { label: 'Rooms', value: '42', icon: Building, color: 'text-rose-600', bg: 'bg-rose-100' },
     { label: 'Attendance Rate', value: '94.2%', icon: BarChart3, color: 'text-teal-600', bg: 'bg-teal-100' },
-    { label: 'Timetables Gen.', value: '142', icon: BarChart3, color: 'text-slate-600', bg: 'bg-slate-100' },
+    { label: 'Timetables Gen.', value: '142', icon: BarChart3, color: 'text-[#B6C5D6]', bg: 'bg-[#163554]' },
   ];
 
   const isMatch = searchQuery && (
@@ -34,12 +34,12 @@ export const StatisticsSection = ({ sectionId, searchQuery }) => {
           {stats.map((stat, idx) => {
             const Icon = stat.icon;
             return (
-              <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center text-center">
+              <div key={idx} className="bg-[#0A2238] border border-[#284A68] rounded-xl p-4 flex flex-col items-center justify-center text-center">
                 <div className={`p-2 rounded-lg ${stat.bg} mb-3`}>
                   <Icon className={`h-5 w-5 ${stat.color}`} />
                 </div>
-                <h4 className="text-2xl font-bold text-slate-900 mb-1">{stat.value}</h4>
-                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">{stat.label}</p>
+                <h4 className="text-2xl font-bold text-[#F8FAFC] mb-1">{stat.value}</h4>
+                <p className="text-xs font-medium text-[#B6C5D6] uppercase tracking-wider">{stat.label}</p>
               </div>
             );
           })}

@@ -47,20 +47,20 @@ export default function AutoGeneratorModal({
         initial={{ scale: 0.95, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.95, opacity: 0 }}
-        className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col"
+        className="bg-[#102B45] w-full max-w-md rounded-3xl shadow-2xl border border-[#284A68] overflow-hidden flex flex-col"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between bg-[#0A2238]/50">
           <div className="flex items-center gap-2">
             <Cpu className="h-5 w-5 text-brand-blue-600" />
             <div>
-              <h3 className="text-base font-black text-slate-800">Auto Timetable Generator</h3>
-              <p className="text-xs font-semibold text-slate-400">Constraint-based intelligent scheduler</p>
+              <h3 className="text-base font-black text-[#F8FAFC]">Auto Timetable Generator</h3>
+              <p className="text-xs font-semibold text-[#7F94AA]">Constraint-based intelligent scheduler</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -92,16 +92,16 @@ export default function AutoGeneratorModal({
           ) : (
             <>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-black uppercase text-slate-400">Target Class *</label>
+                <label className="text-[10px] font-black uppercase text-[#7F94AA]">Target Class *</label>
                 <input
                   type="text"
                   value={targetClass}
                   onChange={(e) => setTargetClass(e.target.value)}
-                  className="w-full h-10 px-3.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 focus:bg-white focus:outline-none"
+                  className="w-full h-10 px-3.5 border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] bg-[#0A2238] focus:bg-[#102B45] focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer">
+              <label className="flex items-center gap-2 p-3 rounded-xl border border-[#284A68] bg-[#0A2238] text-xs font-bold text-[#F8FAFC] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={overwrite}
@@ -111,11 +111,11 @@ export default function AutoGeneratorModal({
                 <span>Overwrite existing schedule for this class</span>
               </label>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-[#284A68] flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="h-9 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                  className="h-9 px-4 rounded-xl border border-[#284A68] text-xs font-bold text-[#B6C5D6] hover:bg-[#0A2238] cursor-pointer"
                 >
                   Cancel
                 </button>

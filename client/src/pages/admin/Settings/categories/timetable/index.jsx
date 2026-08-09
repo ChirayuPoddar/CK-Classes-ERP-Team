@@ -25,7 +25,7 @@ export const TimetableSettings = ({ searchQuery, setHasUnsavedChanges }) => {
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 space-y-6 animate-pulse">
-        {[1,2,3,4].map(i => <div key={i} className="h-64 bg-slate-100 rounded-xl w-full" />)}
+        {[1,2,3,4].map(i => <div key={i} className="h-64 bg-[#163554] rounded-xl w-full" />)}
       </div>
     );
   }
@@ -36,8 +36,8 @@ export const TimetableSettings = ({ searchQuery, setHasUnsavedChanges }) => {
       {/* Left Column - Configuration Sections */}
       <div className="flex-1 space-y-8 min-w-0">
         <div>
-          <h2 className="text-2xl font-bold text-slate-900">Timetable Settings</h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <h2 className="text-2xl font-bold text-[#F8FAFC]">Timetable Settings</h2>
+          <p className="text-sm text-[#B6C5D6] mt-1">
             Configure scheduling rules, appearance, and auto-generation algorithms.
           </p>
         </div>

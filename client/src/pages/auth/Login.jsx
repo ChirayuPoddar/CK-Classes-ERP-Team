@@ -136,7 +136,7 @@ export default function Login() {
           Sign In
         </Button>
 
-        <div className="pt-3 border-t border-[var(--border-light)] text-center text-xs font-semibold text-slate-500">
+        <div className="pt-3 border-t border-[var(--border-light)] text-center text-xs font-semibold text-[#B6C5D6]">
           Received an activation code?{' '}
           <Link to="/auth/activate" className="font-bold text-brand-blue-500 hover:text-brand-blue-600 transition-colors">
             Activate your account

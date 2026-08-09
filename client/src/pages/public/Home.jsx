@@ -499,7 +499,7 @@ export default function Home() {
           </div>
 
           {/* Footer */}
-          <footer className="border-t border-slate-800/80 pt-8 pb-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-300 font-medium gap-4">
+          <footer className="border-t border-slate-800/80 pt-8 pb-4 flex flex-col sm:flex-row items-center justify-between text-xs text-[#7F94AA] font-medium gap-4">
             <p>© {new Date().getFullYear()} {user?.tenantName || 'Institutional ERP Platform'}. All rights reserved.</p>
             <div className="flex items-center gap-6">
               <Link to="/login" className="hover:text-[#FFE4D6] transition">Portal Login</Link>

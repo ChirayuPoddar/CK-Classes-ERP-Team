@@ -64,23 +64,23 @@ export const AnalyticsSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('enableAnalytics')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Enable Analytics Engine</span>
+              <input type="checkbox" {...register('enableAnalytics')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Enable Analytics Engine</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('teacherWorkload')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Track Teacher Workload</span>
+              <input type="checkbox" {...register('teacherWorkload')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Track Teacher Workload</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('roomUtilization')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Track Room Utilization</span>
+              <input type="checkbox" {...register('roomUtilization')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Track Room Utilization</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('conflictReports')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Generate Conflict Reports</span>
+              <input type="checkbox" {...register('conflictReports')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Generate Conflict Reports</span>
             </label>
 
           </div>

@@ -50,9 +50,9 @@ const getStatusBadge = (status) => {
     case 'Late':
       return 'bg-amber-50 text-amber-700 border-amber-100'
     case 'Leave':
-      return 'bg-blue-50 text-blue-700 border-blue-100'
+      return 'bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/20'
     default:
-      return 'bg-slate-50 text-slate-700 border-slate-100'
+      return 'bg-[#0A2238] text-[#F8FAFC] border-[#284A68]'
   }
 }
 
@@ -66,9 +66,9 @@ const getSessionStatusBadge = (status) => {
     case 'Overridden':
       return 'bg-amber-50 text-amber-700 border-amber-150'
     case 'Pending':
-      return 'border-dashed border-slate-200 bg-slate-50/50 text-slate-500'
+      return 'border-dashed border-[#284A68] bg-[#0A2238]/50 text-[#B6C5D6]'
     default:
-      return 'bg-slate-50 text-slate-600 border-slate-100'
+      return 'bg-[#0A2238] text-[#B6C5D6] border-[#284A68]'
   }
 }
 
@@ -504,7 +504,7 @@ export default function AttendanceHistoryPage() {
   }
 
   return (
-    <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-5 select-none min-h-0 bg-transparent">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
       
       {/* Toast popup */}
       <AnimatePresence>
@@ -514,8 +514,8 @@ export default function AttendanceHistoryPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-850" : "border-red-200 text-slate-850"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -532,21 +532,21 @@ export default function AttendanceHistoryPage() {
       {/* Header and Breadcrumbs */}
       <div className="flex items-center gap-4 shrink-0 justify-between">
         <div className="text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-650 cursor-pointer" onClick={() => navigate('/admin/attendance')}>Attendance</span>
             <span>/</span>
-            <span className="text-slate-500">History</span>
+            <span className="text-[#B6C5D6]">History</span>
           </div>
           <div className="flex items-center gap-3 mt-1">
             <button
               onClick={() => navigate('/admin/attendance')}
-              className="h-8.5 w-8.5 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer"
+              className="h-8.5 w-8.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
-            <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">
+            <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
               Attendance History
             </h2>
           </div>
@@ -555,27 +555,27 @@ export default function AttendanceHistoryPage() {
 
       {/* Advanced Filters Block */}
       <div 
-        style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-        className="py-5 px-6 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.01)] shrink-0 flex flex-col gap-4"
+        style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+        className="py-5 px-6 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] shrink-0 flex flex-col gap-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             {/* Search bar */}
             <div className="relative w-64 h-10">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F94AA]" />
               <input
                 type="text"
                 placeholder="Search Subject, Class, Teacher..."
                 value={searchVal}
                 onChange={(e) => setSearchVal(e.target.value)}
-                className="h-full w-full pl-10 pr-4 bg-slate-50/50 border border-slate-200 focus:border-blue-500 focus:bg-white text-xs font-semibold rounded-full focus:outline-none transition-all placeholder:text-slate-400"
+                className="h-full w-full pl-10 pr-4 bg-[#0A2238]/50 border border-[#284A68] focus:border-[#F4B400] focus:bg-[#102B45] text-xs font-semibold rounded-full focus:outline-none transition-all placeholder:text-[#7F94AA]"
               />
             </div>
 
             <select
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              className="h-10 w-36 px-4 bg-white border border-slate-200 rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="h-10 w-36 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer"
             >
               <option value="">All Classes</option>
               {classesList.map(c => <option key={c} value={c}>{c}</option>)}
@@ -584,7 +584,7 @@ export default function AttendanceHistoryPage() {
             <select
               value={teacherFilter}
               onChange={(e) => setTeacherFilter(e.target.value)}
-              className="h-10 w-44 px-4 bg-white border border-slate-200 rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="h-10 w-44 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer"
             >
               <option value="">All Teachers</option>
               {teachers.map(t => (
@@ -597,7 +597,7 @@ export default function AttendanceHistoryPage() {
             <select
               value={subjectFilter}
               onChange={(e) => setSubjectFilter(e.target.value)}
-              className="h-10 w-40 px-4 bg-white border border-slate-200 rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="h-10 w-40 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer"
             >
               <option value="">All Subjects</option>
               {subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}
@@ -606,7 +606,7 @@ export default function AttendanceHistoryPage() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-10 w-40 px-4 bg-white border border-slate-200 rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-blue-500 cursor-pointer"
+              className="h-10 w-40 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer"
             >
               <option value="">All Statuses</option>
               <option value="Pending">Pending</option>
@@ -615,26 +615,26 @@ export default function AttendanceHistoryPage() {
               <option value="Overridden">Overridden</option>
             </select>
 
-            <div className="flex items-center gap-1.5 h-10 px-3 bg-slate-50 border border-slate-200 rounded-full">
-              <span className="text-[9px] font-black text-slate-400 uppercase pr-1.5 border-r border-slate-200">Range</span>
+            <div className="flex items-center gap-1.5 h-10 px-3 bg-[#0A2238] border border-[#284A68] rounded-full">
+              <span className="text-[9px] font-black text-[#7F94AA] uppercase pr-1.5 border-r border-[#284A68]">Range</span>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="bg-transparent text-[11px] font-bold text-slate-600 focus:outline-none cursor-pointer"
+                className="bg-transparent text-[11px] font-bold text-[#B6C5D6] focus:outline-none cursor-pointer"
               />
               <span className="text-[10px] text-slate-350 font-black">—</span>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="bg-transparent text-[11px] font-bold text-slate-600 focus:outline-none cursor-pointer"
+                className="bg-transparent text-[11px] font-bold text-[#B6C5D6] focus:outline-none cursor-pointer"
               />
             </div>
 
             <button
               onClick={handleClearFilters}
-              className="h-10 px-4.5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full flex items-center justify-center cursor-pointer transition-colors active:scale-95 shadow-sm"
+              className="h-10 px-4.5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full flex items-center justify-center cursor-pointer transition-colors active:scale-95 shadow-sm"
               title="Clear All Filters"
             >
               Clear Filters
@@ -649,10 +649,10 @@ export default function AttendanceHistoryPage() {
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
-              className="flex items-center justify-between border-t border-slate-100 pt-3 select-none"
+              className="flex items-center justify-between border-t border-[#284A68] pt-3 select-none"
             >
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide mr-2">
+                <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide mr-2">
                   Selected {selectedSessionIds.length} items:
                 </span>
                 <button
@@ -671,14 +671,14 @@ export default function AttendanceHistoryPage() {
                 </button>
                 <button
                   onClick={() => handleBulkAction('Delete')}
-                  className="h-8 px-3.5 border border-slate-200 hover:bg-slate-50 text-[10px] font-black uppercase text-slate-600 rounded-full flex items-center gap-1 transition-all"
+                  className="h-8 px-3.5 border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-black uppercase text-[#B6C5D6] rounded-full flex items-center gap-1 transition-all"
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Bulk Delete</span>
                 </button>
                 <button
                   onClick={handleBulkExportExcel}
-                  className="h-8 px-3.5 bg-blue-50 border border-blue-100 hover:bg-blue-100/50 text-[10px] font-black uppercase text-blue-600 rounded-full flex items-center gap-1 transition-all"
+                  className="h-8 px-3.5 bg-[#F4B400]/10 border border-[#F4B400]/20 hover:bg-[#F4B400]/15/50 text-[10px] font-black uppercase text-[#F4B400] rounded-full flex items-center gap-1 transition-all"
                 >
                   <Download className="h-3 w-3" />
                   <span>Bulk Export</span>
@@ -691,12 +691,12 @@ export default function AttendanceHistoryPage() {
 
       {/* Main History Grid Table Card */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC', padding: '28px' }}
-        className="bg-white shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between overflow-hidden min-h-0"
+        style={{ borderRadius: '28px', border: '1px solid #284A68', padding: '28px' }}
+        className="bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between overflow-hidden min-h-0"
       >
         <div className="overflow-y-auto overflow-x-auto custom-scrollbar flex-grow min-h-0 pr-1">
           <table className="w-full text-left min-w-[1150px] border-collapse">
-            <thead className="bg-slate-50/55 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none sticky top-0 bg-white z-10">
+            <thead className="bg-[#0A2238]/55 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none sticky top-0 bg-[#102B45] z-10">
               <tr>
                 <th className="py-4 pl-5 text-center w-12">
                   <input
@@ -709,7 +709,7 @@ export default function AttendanceHistoryPage() {
                         setSelectedSessionIds([])
                       }
                     }}
-                    className="rounded border-slate-300 text-brand-blue-500 focus:ring-brand-blue-500"
+                    className="rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500"
                   />
                 </th>
                 <th className="py-4 px-4 text-left">Date</th>
@@ -726,13 +726,13 @@ export default function AttendanceHistoryPage() {
                 <th className="py-4 px-7 text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 font-semibold text-xs text-slate-700">
+            <tbody className="divide-y divide-slate-50 font-semibold text-xs text-[#F8FAFC]">
               {loading ? (
                 <tr>
                   <td colSpan="13" className="py-24 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading history logs...</span>
+                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                      <span className="text-xs font-bold text-[#7F94AA]">Loading history logs...</span>
                     </div>
                   </td>
                 </tr>
@@ -749,7 +749,7 @@ export default function AttendanceHistoryPage() {
                 sessions.map((session) => (
                   <tr 
                     key={session._id} 
-                    className="hover:bg-slate-50/65 group transition-colors cursor-pointer"
+                    className="hover:bg-[#0A2238]/65 group transition-colors cursor-pointer"
                     onClick={() => handleOpenViewDrawer(session)}
                   >
                     <td className="py-4 pl-5 text-center" onClick={(e) => e.stopPropagation()}>
@@ -758,25 +758,25 @@ export default function AttendanceHistoryPage() {
                         checked={selectedSessionIds.includes(session._id)}
                         disabled={session.status === 'Pending'}
                         onChange={() => handleRowSelectToggle(session._id)}
-                        className="rounded border-slate-300 text-brand-blue-500 focus:ring-brand-blue-500 disabled:opacity-40"
+                        className="rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500 disabled:opacity-40"
                       />
                     </td>
-                    <td className="py-4 px-4 text-slate-800 font-extrabold">
+                    <td className="py-4 px-4 text-[#F8FAFC] font-extrabold">
                       {new Date(session.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="py-4 px-4 font-black text-brand-blue-700">{session.classId}</td>
-                    <td className="py-4 px-4 text-slate-800 font-bold">
+                    <td className="py-4 px-4 text-[#F8FAFC] font-bold">
                       {session.subjectId?.name || (session.timetableSlotId?.subject?.name || 'N/A')}
                     </td>
-                    <td className="py-4 px-4 text-slate-500">
+                    <td className="py-4 px-4 text-[#B6C5D6]">
                       {session.teacherId 
                         ? `${session.teacherId.firstName || ''} ${session.teacherId.lastName || ''}`.trim()
                         : (session.timetableSlotId?.teacher 
                             ? `${session.timetableSlotId.teacher.firstName || ''} ${session.timetableSlotId.teacher.lastName || ''}`.trim()
                             : 'Unassigned')}
                     </td>
-                    <td className="py-4 px-4 text-slate-400">
-                      <span className="font-extrabold text-slate-650">
+                    <td className="py-4 px-4 text-[#7F94AA]">
+                      <span className="font-extrabold text-[#B6C5D6]">
                         {session.periodId?.name || (session.timetableSlotId?.period?.name || 'N/A')}
                       </span>
                     </td>
@@ -813,7 +813,7 @@ export default function AttendanceHistoryPage() {
                         {/* View Button */}
                         <button
                           onClick={() => handleOpenViewDrawer(session)}
-                          className="h-8 w-8 rounded-full border border-slate-100 hover:bg-slate-50 text-slate-400 hover:text-slate-700 flex items-center justify-center transition-all"
+                          className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[#7F94AA] hover:text-[#F8FAFC] flex items-center justify-center transition-all"
                           title="View Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -838,7 +838,7 @@ export default function AttendanceHistoryPage() {
                         {/* Edit Button */}
                         <button
                           onClick={() => handleOpenEditModal(session)}
-                          className="h-8 w-8 rounded-full border border-slate-100 hover:bg-slate-50 text-slate-555 hover:text-blue-600 flex items-center justify-center transition-all"
+                          className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-slate-555 hover:text-[#F4B400] flex items-center justify-center transition-all"
                           title="Edit / Override Session Records"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
@@ -848,7 +848,7 @@ export default function AttendanceHistoryPage() {
                         {session.status !== 'Pending' && (
                           <button
                             onClick={() => handleDeleteTrigger(session)}
-                            className="h-8 w-8 rounded-full border border-slate-100 hover:bg-red-50 text-slate-555 hover:text-red-655 flex items-center justify-center transition-all"
+                            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-red-50 text-slate-555 hover:text-red-655 flex items-center justify-center transition-all"
                             title="Delete Session"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -865,20 +865,20 @@ export default function AttendanceHistoryPage() {
 
         {/* Footer & Server-side Pagination controls */}
         {!loading && (
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-slate-100 pt-5 mt-4 select-none shrink-0 text-left">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-t border-[#284A68] pt-5 mt-4 select-none shrink-0 text-left">
             <div className="flex items-center gap-4">
-              <span className="text-[11px] font-bold text-slate-400">
-                Showing <span className="font-extrabold text-slate-650">{(page - 1) * limit + 1}</span>–
-                <span className="font-extrabold text-slate-650">{Math.min(page * limit, totalCount)}</span> of{' '}
-                <span className="font-extrabold text-slate-650">{totalCount}</span> records
+              <span className="text-[11px] font-bold text-[#7F94AA]">
+                Showing <span className="font-extrabold text-[#B6C5D6]">{(page - 1) * limit + 1}</span>–
+                <span className="font-extrabold text-[#B6C5D6]">{Math.min(page * limit, totalCount)}</span> of{' '}
+                <span className="font-extrabold text-[#B6C5D6]">{totalCount}</span> records
               </span>
               
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">Page size:</span>
+                <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider">Page size:</span>
                 <select
                   value={limit}
                   onChange={(e) => setLimit(Number(e.target.value))}
-                  className="h-8.5 px-3 bg-white border border-slate-200 rounded-full text-[11px] font-extrabold text-slate-600 focus:outline-none focus:border-blue-500 cursor-pointer shadow-sm"
+                  className="h-8.5 px-3 bg-[#102B45] border border-[#284A68] rounded-full text-[11px] font-extrabold text-[#B6C5D6] focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
@@ -893,7 +893,7 @@ export default function AttendanceHistoryPage() {
                 <button
                   disabled={page === 1}
                   onClick={() => setPage(p => Math.max(p - 1, 1))}
-                  className="h-8.5 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-black text-slate-550 cursor-pointer disabled:opacity-40 select-none transition-colors"
+                  className="h-8.5 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-black text-slate-550 cursor-pointer disabled:opacity-40 select-none transition-colors"
                 >
                   ← Previous
                 </button>
@@ -908,7 +908,7 @@ export default function AttendanceHistoryPage() {
                         "h-8.5 w-8.5 rounded-full text-xs font-black cursor-pointer transition-all border",
                         page === pNum 
                           ? "bg-brand-blue-500 border-brand-blue-500 text-white shadow-sm" 
-                          : "border-slate-200 hover:bg-slate-50 text-slate-550"
+                          : "border-[#284A68] hover:bg-[#0A2238] text-slate-550"
                       )}
                     >
                       {pNum}
@@ -919,7 +919,7 @@ export default function AttendanceHistoryPage() {
                 <button
                   disabled={page === totalPages}
                   onClick={() => setPage(p => Math.min(p + 1, totalPages))}
-                  className="h-8.5 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-black text-slate-550 cursor-pointer disabled:opacity-40 select-none transition-colors"
+                  className="h-8.5 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-black text-slate-550 cursor-pointer disabled:opacity-40 select-none transition-colors"
                 >
                   Next →
                 </button>
@@ -938,34 +938,34 @@ export default function AttendanceHistoryPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-4xl shadow-premium-4 flex flex-col relative max-h-[92vh]"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-4xl shadow-premium-4 flex flex-col relative max-h-[92vh]"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
               {/* Header */}
-              <div className="p-7 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-7 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-base font-black text-slate-800 tracking-tight uppercase leading-none">
+                  <h3 className="text-base font-black text-[#F8FAFC] tracking-tight uppercase leading-none">
                     View Attendance Record
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Details, student roster list, and admin override history logs
                   </p>
                 </div>
                 <button
                   onClick={() => setIsViewOpen(false)}
-                  className="h-8.5 w-8.5 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-850 cursor-pointer"
+                  className="h-8.5 w-8.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Drawer Tabs */}
-              <div className="px-7 border-b border-slate-100 flex items-center gap-6 shrink-0 select-none">
+              <div className="px-7 border-b border-[#284A68] flex items-center gap-6 shrink-0 select-none">
                 <button
                   onClick={() => setViewTab('roster')}
                   className={cn(
                     "py-3 text-xs font-black uppercase tracking-wider relative cursor-pointer",
-                    viewTab === 'roster' ? "text-brand-blue-600" : "text-slate-400 hover:text-slate-650"
+                    viewTab === 'roster' ? "text-brand-blue-600" : "text-[#7F94AA] hover:text-[#B6C5D6]"
                   )}
                 >
                   Student Roster
@@ -978,13 +978,13 @@ export default function AttendanceHistoryPage() {
                   onClick={() => setViewTab('override')}
                   className={cn(
                     "py-3 text-xs font-black uppercase tracking-wider relative flex items-center gap-1.5 cursor-pointer",
-                    viewTab === 'override' ? "text-brand-blue-600" : "text-slate-400 hover:text-slate-655"
+                    viewTab === 'override' ? "text-brand-blue-600" : "text-[#7F94AA] hover:text-slate-655"
                   )}
                 >
                   <History className="h-3.5 w-3.5" />
                   <span>Override History</span>
                   {overrideLogs.length > 0 && (
-                    <span className="px-1.5 py-0.5 rounded-full bg-slate-100 text-[9px] font-bold text-slate-500">{overrideLogs.length}</span>
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#163554] text-[9px] font-bold text-[#B6C5D6]">{overrideLogs.length}</span>
                   )}
                   {viewTab === 'override' && (
                     <motion.div layoutId="viewTabLine" className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-blue-500 rounded-full" />
@@ -994,13 +994,13 @@ export default function AttendanceHistoryPage() {
 
               {/* Content body */}
               <div className="p-7 overflow-y-auto flex-grow flex flex-col min-h-0 space-y-6 text-left">
-                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/60 flex flex-wrap items-center justify-between gap-4 select-none shrink-0">
+                <div className="bg-[#0A2238] p-4 rounded-2xl border border-[#284A68] flex flex-wrap items-center justify-between gap-4 select-none shrink-0">
                   <div className="space-y-1">
                     <span className="text-[9px] font-black text-brand-blue-650 uppercase tracking-widest">Attendance Session info</span>
                     <h4 className="text-sm font-black text-slate-855 tracking-tight leading-tight mt-1">
                       {selectedSessionForView.session.subjectId?.name} ({selectedSessionForView.session.classId})
                     </h4>
-                    <div className="text-[10px] font-bold text-slate-500 mt-1 flex items-center gap-2">
+                    <div className="text-[10px] font-bold text-[#B6C5D6] mt-1 flex items-center gap-2">
                       <span className="flex items-center gap-1"><User className="h-3 w-3" /> Teacher: {selectedSessionForView.session.teacherId ? `${selectedSessionForView.session.teacherId.firstName || ''} ${selectedSessionForView.session.teacherId.lastName || ''}`.trim() : 'N/A'}</span>
                       <span className="h-1 w-1 bg-slate-350 rounded-full" />
                       <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {selectedSessionForView.session.periodId?.name} ({selectedSessionForView.session.periodId?.startTime} - {selectedSessionForView.session.periodId?.endTime})</span>
@@ -1008,8 +1008,8 @@ export default function AttendanceHistoryPage() {
                   </div>
 
                   <div className="text-left md:text-right">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block leading-none">Attendance Date</span>
-                    <span className="text-xs font-black text-slate-800 tracking-tight block mt-1.5">
+                    <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block leading-none">Attendance Date</span>
+                    <span className="text-xs font-black text-[#F8FAFC] tracking-tight block mt-1.5">
                       {new Date(selectedSessionForView.session.date).toLocaleDateString(undefined, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
                     </span>
                   </div>
@@ -1017,7 +1017,7 @@ export default function AttendanceHistoryPage() {
 
                 {viewTab === 'roster' ? (
                   <div className="space-y-4 flex-grow flex flex-col min-h-0">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50/50 p-4 border border-slate-200/60 rounded-2xl select-none shrink-0">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#0A2238]/50 p-4 border border-[#284A68] rounded-2xl select-none shrink-0">
                       <div>
                         <span className="text-[8.5px] font-black text-slate-405 uppercase tracking-widest">Attendance Rate</span>
                         <h5 className="text-base font-black text-brand-blue-700 mt-0.5">{selectedSessionForView.session.stats?.attendancePercentage || 0}%</h5>
@@ -1032,15 +1032,15 @@ export default function AttendanceHistoryPage() {
                       </div>
                       <div>
                         <span className="text-[8.5px] font-black text-slate-405 uppercase tracking-widest">Late / Leave</span>
-                        <h5 className="text-base font-black text-slate-650 mt-0.5">
+                        <h5 className="text-base font-black text-[#B6C5D6] mt-0.5">
                           {(selectedSessionForView.session.stats?.lateCount || 0) + (selectedSessionForView.session.stats?.leaveCount || 0)}
                         </h5>
                       </div>
                     </div>
 
-                    <div className="border border-slate-200/80 rounded-[20px] overflow-hidden flex-grow overflow-y-auto custom-scrollbar min-h-0">
-                      <table className="w-full text-left text-xs text-slate-700">
-                        <thead className="bg-slate-50 text-[9.5px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 sticky top-0 bg-white z-10">
+                    <div className="border border-[#284A68] rounded-[20px] overflow-hidden flex-grow overflow-y-auto custom-scrollbar min-h-0">
+                      <table className="w-full text-left text-xs text-[#F8FAFC]">
+                        <thead className="bg-[#0A2238] text-[9.5px] font-black text-[#7F94AA] uppercase tracking-widest border-b border-[#284A68] sticky top-0 bg-[#102B45] z-10">
                           <tr>
                             <th className="py-3 pl-5">Student Name</th>
                             <th className="py-3 px-3">Roll Number</th>
@@ -1053,16 +1053,16 @@ export default function AttendanceHistoryPage() {
                             const st = rec.studentId || {}
                             return (
                               <tr key={rec._id}>
-                                <td className="py-3 pl-5 font-black text-slate-800">
+                                <td className="py-3 pl-5 font-black text-[#F8FAFC]">
                                   {`${st.firstName || ''} ${st.lastName || ''}`.trim()}
                                 </td>
-                                <td className="py-3 px-3 text-slate-400 uppercase font-bold">{st.studentId || 'N/A'}</td>
+                                <td className="py-3 px-3 text-[#7F94AA] uppercase font-bold">{st.studentId || 'N/A'}</td>
                                 <td className="py-3 px-3 text-center">
                                   <span className={cn("inline-flex px-2.5 py-0.5 text-[9px] font-black rounded-full border uppercase tracking-wider", getStatusBadge(rec.status))}>
                                     {rec.status}
                                   </span>
                                 </td>
-                                <td className="py-3 pr-5 text-slate-500 italic max-w-[200px] truncate">
+                                <td className="py-3 pr-5 text-[#B6C5D6] italic max-w-[200px] truncate">
                                   {rec.remarks || '—'}
                                 </td>
                               </tr>
@@ -1074,13 +1074,13 @@ export default function AttendanceHistoryPage() {
                   </div>
                 ) : (
                   <div className="flex-grow flex flex-col min-h-0 space-y-3">
-                    <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider select-none shrink-0">
+                    <h4 className="text-[10px] font-black uppercase text-[#7F94AA] tracking-wider select-none shrink-0">
                       Audit Override Logs ({overrideLogs.length})
                     </h4>
 
-                    <div className="border border-slate-200/80 rounded-[20px] overflow-hidden flex-grow overflow-y-auto custom-scrollbar min-h-0">
-                      <table className="w-full text-left text-xs text-slate-700">
-                        <thead className="bg-slate-50 text-[9.5px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 sticky top-0 bg-white z-10 select-none">
+                    <div className="border border-[#284A68] rounded-[20px] overflow-hidden flex-grow overflow-y-auto custom-scrollbar min-h-0">
+                      <table className="w-full text-left text-xs text-[#F8FAFC]">
+                        <thead className="bg-[#0A2238] text-[9.5px] font-black text-[#7F94AA] uppercase tracking-widest border-b border-[#284A68] sticky top-0 bg-[#102B45] z-10 select-none">
                           <tr>
                             <th className="py-3 pl-5">Date</th>
                             <th className="py-3 px-3">Modified By</th>
@@ -1093,7 +1093,7 @@ export default function AttendanceHistoryPage() {
                         <tbody className="divide-y divide-slate-50 font-semibold">
                           {overrideLogs.length === 0 ? (
                             <tr>
-                              <td colSpan="6" className="py-20 text-center text-xs font-bold text-slate-400">
+                              <td colSpan="6" className="py-20 text-center text-xs font-bold text-[#7F94AA]">
                                 No modifications recorded.
                               </td>
                             </tr>
@@ -1103,11 +1103,11 @@ export default function AttendanceHistoryPage() {
                               const stName = log.studentId ? `${log.studentId.firstName || ''} ${log.studentId.lastName || ''}`.trim() : 'Student'
                               return (
                                 <tr key={log._id}>
-                                  <td className="py-3 pl-5 text-slate-500 text-[10.5px]">
+                                  <td className="py-3 pl-5 text-[#B6C5D6] text-[10.5px]">
                                     {new Date(log.createdAt).toLocaleString(undefined, { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
                                   </td>
-                                  <td className="py-3 px-3 font-extrabold text-slate-700">{adminName}</td>
-                                  <td className="py-3 px-3 text-slate-650 font-bold">{stName}</td>
+                                  <td className="py-3 px-3 font-extrabold text-[#F8FAFC]">{adminName}</td>
+                                  <td className="py-3 px-3 text-[#B6C5D6] font-bold">{stName}</td>
                                   <td className="py-3 px-3 text-center">
                                     <span className={cn("inline-flex px-2 py-0.5 text-[8.5px] font-black rounded-full border uppercase", getStatusBadge(log.oldStatus))}>
                                       {log.oldStatus}
@@ -1118,7 +1118,7 @@ export default function AttendanceHistoryPage() {
                                       {log.newStatus}
                                     </span>
                                   </td>
-                                  <td className="py-3 pr-5 font-bold text-slate-800 italic max-w-[200px] truncate" title={log.reason}>
+                                  <td className="py-3 pr-5 font-bold text-[#F8FAFC] italic max-w-[200px] truncate" title={log.reason}>
                                     {log.reason}
                                   </td>
                                 </tr>
@@ -1133,11 +1133,11 @@ export default function AttendanceHistoryPage() {
               </div>
 
               {/* Footer */}
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-3 shrink-0">
+              <div className="p-5 border-t border-[#284A68] bg-[#0A2238]/50 flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => setIsViewOpen(false)}
-                  className="h-10 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
+                  className="h-10 px-5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
                 >
                   Close
                 </button>
@@ -1167,16 +1167,16 @@ export default function AttendanceHistoryPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-4xl shadow-premium-4 flex flex-col relative max-h-[92vh]"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-4xl shadow-premium-4 flex flex-col relative max-h-[92vh]"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
               {/* Header */}
-              <div className="p-7 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-7 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none">
+                  <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none">
                     {editSessionId ? 'Edit / Override Attendance' : 'Record Student Attendance'}
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Update student attendance records. If changes are detected, you will be prompted for an override reason.
                   </p>
                 </div>
@@ -1187,7 +1187,7 @@ export default function AttendanceHistoryPage() {
                     setEditSessionId(null)
                     setSelectedSlotForEdit(null)
                   }}
-                  className="h-9 w-9 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                  className="h-9 w-9 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
@@ -1195,13 +1195,13 @@ export default function AttendanceHistoryPage() {
 
               {/* Modal Body */}
               <div className="flex-1 overflow-y-auto p-7 flex flex-col min-h-0 space-y-5 text-left">
-                <div className="bg-slate-50/50 p-4 border border-slate-200/60 rounded-[20px] flex flex-wrap items-center justify-between gap-4 select-none shrink-0">
+                <div className="bg-[#0A2238]/50 p-4 border border-[#284A68] rounded-[20px] flex flex-wrap items-center justify-between gap-4 select-none shrink-0">
                   <div className="space-y-1 min-w-0">
                     <span className="text-[9px] font-black text-brand-blue-655 uppercase tracking-widest leading-none block">Attendance details</span>
-                    <h4 className="text-sm font-black text-slate-850 tracking-tight leading-tight mt-1">
+                    <h4 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-tight mt-1">
                       {selectedSlotForEdit.subject?.name || 'Subject'} ({modalClass})
                     </h4>
-                    <div className="text-[10px] font-bold text-slate-500 mt-1 flex items-center gap-2">
+                    <div className="text-[10px] font-bold text-[#B6C5D6] mt-1 flex items-center gap-2">
                       <span className="flex items-center gap-1"><User className="h-3 w-3" /> Teacher: {selectedSlotForEdit.teacher ? `${selectedSlotForEdit.teacher.firstName || ''} ${selectedSlotForEdit.teacher.lastName || ''}`.trim() : 'N/A'}</span>
                       <span className="h-1 w-1 bg-slate-350 rounded-full" />
                       <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {selectedSlotForEdit.period?.name} ({selectedSlotForEdit.period?.startTime} - {selectedSlotForEdit.period?.endTime})</span>
@@ -1209,14 +1209,14 @@ export default function AttendanceHistoryPage() {
                   </div>
 
                   <div className="text-left md:text-right">
-                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block leading-none">Attendance Date</span>
-                    <span className="text-xs font-black text-slate-800 tracking-tight block mt-1.5">
+                    <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block leading-none">Attendance Date</span>
+                    <span className="text-xs font-black text-[#F8FAFC] tracking-tight block mt-1.5">
                       {new Date(modalDate).toLocaleDateString(undefined, { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 shrink-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#284A68] pb-3 shrink-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
@@ -1235,21 +1235,21 @@ export default function AttendanceHistoryPage() {
                     <button
                       type="button"
                       onClick={handleClearAll}
-                      className="h-8.5 px-3.5 border border-slate-200 hover:bg-slate-50 text-[10px] font-black text-slate-500 rounded-full cursor-pointer uppercase tracking-wider transition-all"
+                      className="h-8.5 px-3.5 border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-black text-[#B6C5D6] rounded-full cursor-pointer uppercase tracking-wider transition-all"
                     >
                       Clear All
                     </button>
                     <button
                       type="button"
                       onClick={handleMarkRemainingPresent}
-                      className="h-8.5 px-3.5 bg-blue-50 hover:bg-blue-100 border border-blue-150 text-[10px] font-black text-blue-650 rounded-full cursor-pointer uppercase tracking-wider transition-all"
+                      className="h-8.5 px-3.5 bg-[#F4B400]/10 hover:bg-[#F4B400]/15 border border-blue-150 text-[10px] font-black text-blue-650 rounded-full cursor-pointer uppercase tracking-wider transition-all"
                       title="Set all unmarked students to Present"
                     >
                       Mark Remaining Present
                     </button>
                   </div>
 
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                  <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-widest">
                     Total Students Enrolled: {students.length}
                   </span>
                 </div>
@@ -1263,14 +1263,14 @@ export default function AttendanceHistoryPage() {
                     return (
                       <div
                         key={st._id}
-                        className="p-3 border border-slate-200/80 rounded-2xl hover:bg-slate-50/15 flex flex-col md:flex-row md:items-center justify-between gap-3 text-left transition-colors"
+                        className="p-3 border border-[#284A68] rounded-2xl hover:bg-[#0A2238]/15 flex flex-col md:flex-row md:items-center justify-between gap-3 text-left transition-colors"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           {st.photo?.secure_url ? (
                             <img
                               src={st.photo.secure_url}
                               alt={st.firstName}
-                              className="h-9.5 w-9.5 rounded-full object-cover shrink-0 select-none bg-slate-100"
+                              className="h-9.5 w-9.5 rounded-full object-cover shrink-0 select-none bg-[#163554]"
                             />
                           ) : (
                             <div className="h-9.5 w-9.5 rounded-full bg-brand-blue-5/80 text-brand-blue-655 flex items-center justify-center font-black text-xs shrink-0 select-none border border-brand-blue-100/50">
@@ -1282,7 +1282,7 @@ export default function AttendanceHistoryPage() {
                             <h5 className="text-[13px] font-semibold text-slate-855 leading-tight truncate">
                               {`${st.firstName || ''} ${st.lastName || ''}`.trim()}
                             </h5>
-                            <div className="text-[9.5px] font-bold text-slate-400 tracking-wide uppercase leading-none">
+                            <div className="text-[9.5px] font-bold text-[#7F94AA] tracking-wide uppercase leading-none">
                               Roll No: {st.studentId || 'N/A'}
                             </div>
                           </div>
@@ -1296,7 +1296,7 @@ export default function AttendanceHistoryPage() {
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Present' 
                                 ? "bg-emerald-500 border-emerald-500 text-white shadow-sm" 
-                                : "bg-white border-slate-200 text-slate-450 hover:bg-slate-50"
+                                : "bg-[#102B45] border-[#284A68] text-[#7F94AA] hover:bg-[#0A2238]"
                             )}
                           >
                             Present
@@ -1308,7 +1308,7 @@ export default function AttendanceHistoryPage() {
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Absent' 
                                 ? "bg-rose-500 border-rose-500 text-white shadow-sm" 
-                                : "bg-white border-slate-200 text-slate-455 hover:bg-slate-50"
+                                : "bg-[#102B45] border-[#284A68] text-slate-455 hover:bg-[#0A2238]"
                             )}
                           >
                             Absent
@@ -1320,7 +1320,7 @@ export default function AttendanceHistoryPage() {
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Late' 
                                 ? "bg-amber-500 border-amber-500 text-white shadow-sm" 
-                                : "bg-white border-slate-200 text-slate-455 hover:bg-slate-50"
+                                : "bg-[#102B45] border-[#284A68] text-slate-455 hover:bg-[#0A2238]"
                             )}
                           >
                             Late
@@ -1331,8 +1331,8 @@ export default function AttendanceHistoryPage() {
                             className={cn(
                               "px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border transition-all cursor-pointer",
                               status === 'Leave' 
-                                ? "bg-blue-500 border-blue-500 text-white shadow-sm" 
-                                : "bg-white border-slate-200 text-slate-455 hover:bg-slate-50"
+                                ? "bg-[#F4B400] border-[#F4B400] text-white shadow-sm" 
+                                : "bg-[#102B45] border-[#284A68] text-slate-455 hover:bg-[#0A2238]"
                             )}
                           >
                             Leave
@@ -1345,7 +1345,7 @@ export default function AttendanceHistoryPage() {
                             placeholder="Add notes..."
                             value={remarks[st._id] || ''}
                             onChange={(e) => setRemarks(prev => ({ ...prev, [st._id]: e.target.value }))}
-                            className="h-8.5 w-36 px-3 border border-slate-200/80 rounded-xl text-[10px] font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-400 transition-all placeholder:text-slate-400"
+                            className="h-8.5 w-36 px-3 border border-[#284A68] rounded-xl text-[10px] font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-blue-400 transition-all placeholder:text-[#7F94AA]"
                           />
                         </div>
                       </div>
@@ -1355,7 +1355,7 @@ export default function AttendanceHistoryPage() {
               </div>
 
               {/* Modal Footer */}
-              <div className="p-7 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
+              <div className="p-7 border-t border-[#284A68] flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   disabled={submitting}
@@ -1364,7 +1364,7 @@ export default function AttendanceHistoryPage() {
                     setEditSessionId(null)
                     setSelectedSlotForEdit(null)
                   }}
-                  className="h-10 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-555 rounded-full cursor-pointer disabled:opacity-50"
+                  className="h-10 px-5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-555 rounded-full cursor-pointer disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -1393,8 +1393,8 @@ export default function AttendanceHistoryPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-md shadow-premium-4 p-7 flex flex-col relative"
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-md shadow-premium-4 p-7 flex flex-col relative"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
             >
               <div className="text-left space-y-3">
                 <div className="h-10 w-10 bg-amber-50 text-amber-500 rounded-full flex items-center justify-center">
@@ -1412,14 +1412,14 @@ export default function AttendanceHistoryPage() {
                   placeholder="E.g. Corrected student sign-in errors, student marked absent by mistake"
                   value={overrideReasonText}
                   onChange={(e) => setOverrideReasonText(e.target.value)}
-                  className="h-24 w-full p-3.5 border border-slate-200 rounded-[14px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-400 placeholder:text-slate-400 resize-none transition-all mt-2"
+                  className="h-24 w-full p-3.5 border border-[#284A68] rounded-[14px] text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-blue-400 placeholder:text-[#7F94AA] resize-none transition-all mt-2"
                 />
 
                 <div className="flex items-center justify-end gap-3 pt-3">
                   <button
                     type="button"
                     onClick={() => setIsOverrideReasonOpen(false)}
-                    className="h-9.5 px-4 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
+                    className="h-9.5 px-4 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1449,8 +1449,8 @@ export default function AttendanceHistoryPage() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-sm shadow-premium-4 p-7 flex flex-col relative"
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-sm shadow-premium-4 p-7 flex flex-col relative"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
             >
               <div className="text-left space-y-3">
                 <div className="h-10 w-10 bg-red-50 text-red-500 rounded-full flex items-center justify-center">
@@ -1466,7 +1466,7 @@ export default function AttendanceHistoryPage() {
                   <button
                     type="button"
                     onClick={() => setDeleteConfirmSession(null)}
-                    className="h-9.5 px-4 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
+                    className="h-9.5 px-4 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
                   >
                     Cancel
                   </button>

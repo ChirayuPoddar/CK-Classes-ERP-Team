@@ -4,22 +4,31 @@
 
 @theme {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  
-  --color-brand-blue-50: #eff6ff;
-  --color-brand-blue-100: #dbeafe;
-  --color-brand-blue-500: #2563eb;
-  --color-brand-blue-600: #1d4ed8;
-  --color-brand-blue-700: #1e40af;
-  
-  --color-brand-orange-50: #fff7ed;
-  --color-brand-orange-100: #ffedd5;
-  --color-brand-orange-500: #ea580c;
-  --color-brand-orange-600: #c2410c;
-  
-  --shadow-premium-1: 0px 1px 2px 0px rgba(0, 0, 0, 0.05);
-  --shadow-premium-2: 0px 4px 8px -2px rgba(0, 0, 0, 0.04), 0px 2px 4px -2px rgba(0, 0, 0, 0.06);
-  --shadow-premium-3: 0px 12px 16px -4px rgba(0, 0, 0, 0.08), 0px 4px 6px -2px rgba(0, 0, 0, 0.03);
-  --shadow-premium-4: 0px 24px 48px -12px rgba(0, 0, 0, 0.16), 0px 0px 1px 0px rgba(0, 0, 0, 0.08);
+
+  /* Primary Accent: Gold */
+  --color-brand-blue-50: #102b45;
+  --color-brand-blue-100: #163554;
+  --color-brand-blue-500: #f4b400;
+  --color-brand-blue-600: #ffd54f;
+  --color-brand-blue-700: #f4b400;
+
+  /* Slate mapping to Navy + Gold palette */
+  --color-slate-50: #0a2238;
+  --color-slate-100: #284a68;
+  --color-slate-200: #284a68;
+  --color-slate-300: #284a68;
+  --color-slate-400: #7f94aa;
+  --color-slate-500: #b6c5d6;
+  --color-slate-600: #b6c5d6;
+  --color-slate-700: #b6c5d6;
+  --color-slate-800: #f8fafc;
+  --color-slate-850: #f8fafc;
+  --color-slate-900: #f8fafc;
+
+  --shadow-premium-1: 0px 1px 3px 0px rgba(0, 0, 0, 0.4);
+  --shadow-premium-2: 0px 4px 12px -2px rgba(0, 0, 0, 0.5);
+  --shadow-premium-3: 0px 12px 24px -4px rgba(0, 0, 0, 0.6);
+  --shadow-premium-4: 0px 24px 48px -12px rgba(0, 0, 0, 0.7);
 
   --radius-premium-sm: 6px;
   --radius-premium-md: 8px;
@@ -28,33 +37,45 @@
 }
 
 :root {
-  --bg-primary: #ffffff;
-  --bg-secondary: #f8f9fa;
-  --bg-tertiary: #f1f3f5;
-  --border-light: #e4e7ec;
-  --border-strong: #d0d5dd;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-tertiary: #94a3b8;
-  
-  --success-bg: #ecfdf5;
-  --success-text: #047857;
+  --bg-main: #061826;
+  --bg-secondary: #0a2238;
+  --bg-card: #102b45;
+  --bg-surface: #163554;
+  --bg-hover: #1d446a;
+
+  --accent-primary: #f4b400;
+  --accent-secondary: #ffd54f;
+  --border-main: #284a68;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #b6c5d6;
+  --text-muted: #7f94aa;
+
+  --bg-primary: #061826;
+  --bg-tertiary: #163554;
+  --border-light: #284a68;
+  --border-strong: #284a68;
+
+  --success-bg: #064e3b;
+  --success-text: #6ee7b7;
   --success-solid: #10b981;
 
-  --warning-bg: #fffbeb;
-  --warning-text: #b45309;
-  --warning-solid: #f59e0b;
-
-  --danger-bg: #fef2f2;
-  --danger-text: #b91c1c;
+  --danger-bg: #7f1d1d;
+  --danger-text: #fca5a5;
   --danger-solid: #ef4444;
+
+  --theory-bg: #1e3a8a;
+  --theory-text: #93c5fd;
+
+  --practical-bg: #78350f;
+  --practical-text: #fde047;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: var(--bg-secondary);
-  color: var(--text-primary);
+  background-color: #061826 !important;
+  color: #f8fafc !important;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -67,32 +88,113 @@ body {
   font-family: 'Architects Daughter', 'Caveat', cursive;
 }
 
-.glass-effect {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Custom scrollbars with thin, permanently visible notch/thumb */
+/* Custom Navy Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
+  background: #0a2238;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.4);
+  background: #284a68;
   border-radius: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.7);
+  background: #f4b400;
 }
 
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(148, 163, 184, 0.4) transparent;
+  scrollbar-color: #284a68 #0a2238;
+}
+
+/* Global Overrides to remove every white background */
+html, body, #root {
+  background-color: #061826 !important;
+  color: #f8fafc;
+}
+
+/* Default card and surface backgrounds */
+.bg-white {
+  background-color: #102b45 !important;
+  color: #f8fafc;
+}
+
+/* Secondary surfaces */
+.bg-slate-50, .bg-gray-50, .bg-[#F8F9FB] {
+  background-color: #0a2238 !important;
+}
+
+/* Table styling */
+table {
+  background-color: #102b45 !important;
+}
+
+thead, thead tr, th.bg-slate-50 {
+  background-color: #0a2238 !important;
+  color: #b6c5d6 !important;
+  border-color: #284a68 !important;
+}
+
+tbody tr {
+  background-color: #102b45 !important;
+  border-color: #284a68 !important;
+  color: #f8fafc !important;
+}
+
+tbody tr:hover {
+  background-color: #163554 !important;
+}
+
+tr.bg-blue-50\/15, tr.bg-blue-50\/20, tr.selected-row {
+  background-color: #1d446a !important;
+}
+
+/* Input, select, textarea styling */
+input, select, textarea {
+  background-color: #0a2238 !important;
+  border-color: #284a68 !important;
+  color: #ffffff !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #7f94aa !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #f4b400 !important;
+}
+
+/* Badges */
+.bg-emerald-50, .bg-green-50 {
+  background-color: #064e3b !important;
+  color: #6ee7b7 !important;
+  border-color: #065f46 !important;
+}
+
+.bg-red-50 {
+  background-color: #7f1d1d !important;
+  color: #fca5a5 !important;
+  border-color: #991b1b !important;
+}
+
+.bg-slate-50.text-slate-600 {
+  background-color: #1e3a8a !important;
+  color: #93c5fd !important;
+  border-color: #1e40af !important;
+}
+
+.bg-indigo-50 {
+  background-color: #78350f !important;
+  color: #fde047 !important;
+  border-color: #92400e !important;
+}
+
+/* Borders */
+.border-slate-100, .border-slate-200, .border-slate-300, .border-gray-100, .border-gray-200 {
+  border-color: #284a68 !important;
 }

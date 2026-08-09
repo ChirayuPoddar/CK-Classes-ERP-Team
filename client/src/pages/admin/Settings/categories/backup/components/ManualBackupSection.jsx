@@ -70,15 +70,15 @@ export const ManualBackupSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <DownloadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Manual Backup Snapshot</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Trigger an immediate backup of selected modules before major system changes.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Manual Backup Snapshot</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Trigger an immediate backup of selected modules before major system changes.</p>
           </div>
         </div>
       </div>
@@ -97,21 +97,21 @@ export const ManualBackupSection = ({ sectionId, searchQuery }) => {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Backup Name *</label>
-                <input type="text" {...register('backupName')} disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Backup Name *</label>
+                <input type="text" {...register('backupName')} disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
                 {errors.backupName && <p className="mt-1 text-xs text-red-600">{errors.backupName.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Description (Optional)</label>
-                <textarea {...register('description')} disabled={isProcessing} rows="3" placeholder="e.g., Pre-upgrade snapshot v1.12" className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70"></textarea>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Description (Optional)</label>
+                <textarea {...register('description')} disabled={isProcessing} rows="3" placeholder="e.g., Pre-upgrade snapshot v1.12" className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70"></textarea>
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">Modules to Backup *</label>
+              <label className="block text-sm font-medium text-[#F8FAFC] mb-2">Modules to Backup *</label>
               {errors.modules && <p className="mb-2 text-xs text-red-600">{errors.modules.message}</p>}
               
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 h-[190px] overflow-y-auto">
+              <div className="bg-[#0A2238] p-4 rounded-xl border border-[#284A68] h-[190px] overflow-y-auto">
                 <Controller
                   name="modules"
                   control={control}
@@ -137,9 +137,9 @@ export const ManualBackupSection = ({ sectionId, searchQuery }) => {
                                   field.onChange(newVal);
                                 }
                               }}
-                              className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
+                              className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500 disabled:opacity-50"
                             />
-                            <span className="text-sm font-medium text-slate-700">{mod}</span>
+                            <span className="text-sm font-medium text-[#F8FAFC]">{mod}</span>
                           </label>
                         );
                       })}
@@ -151,15 +151,15 @@ export const ManualBackupSection = ({ sectionId, searchQuery }) => {
 
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#284A68] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="w-full sm:w-1/2">
               {isProcessing && (
                 <div className="w-full">
-                  <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                  <div className="flex justify-between text-xs font-semibold text-[#B6C5D6] mb-1">
                     <span>Processing Snapshot...</span>
                     <span>{progress}%</span>
                   </div>
-                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[#163554] rounded-full overflow-hidden">
                     <div className="h-full bg-indigo-500 rounded-full transition-all duration-300" style={{ width: `${progress}%` }}></div>
                   </div>
                 </div>

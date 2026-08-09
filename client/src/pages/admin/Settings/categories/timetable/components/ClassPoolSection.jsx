@@ -66,38 +66,38 @@ export const ClassPoolSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('enableDragDrop')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Enable Drag & Drop Building</span>
+              <input type="checkbox" {...register('enableDragDrop')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Enable Drag & Drop Building</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('allowMultiSelect')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Allow Multi-Select</span>
+              <input type="checkbox" {...register('allowMultiSelect')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Allow Multi-Select</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('allowDuplicateClasses')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Allow Duplicate Classes in Pool</span>
+              <input type="checkbox" {...register('allowDuplicateClasses')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Allow Duplicate Classes in Pool</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('autoSort')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Auto Sort Available Classes</span>
+              <input type="checkbox" {...register('autoSort')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Auto Sort Available Classes</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('horizontalLayout')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Use Horizontal Layout for Pool</span>
+              <input type="checkbox" {...register('horizontalLayout')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Use Horizontal Layout for Pool</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('showTeacherNames')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Show Teacher Names on Blocks</span>
+              <input type="checkbox" {...register('showTeacherNames')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Show Teacher Names on Blocks</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('showSubjectColors')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Show Subject Colors</span>
+              <input type="checkbox" {...register('showSubjectColors')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Show Subject Colors</span>
             </label>
 
           </div>

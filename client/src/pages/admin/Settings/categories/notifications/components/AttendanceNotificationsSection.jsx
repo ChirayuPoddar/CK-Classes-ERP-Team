@@ -72,47 +72,47 @@ export const AttendanceNotificationsSection = ({ initialData, sectionId, searchQ
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Student Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Student Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('marked')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Attendance Marked</span>
+                <input type="checkbox" {...register('marked')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Attendance Marked</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('missing')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Attendance Missing (Absent)</span>
+                <input type="checkbox" {...register('missing')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Attendance Missing (Absent)</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('lateArrival')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Late Arrival</span>
+                <input type="checkbox" {...register('lateArrival')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Late Arrival</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('earlyLeave')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Early Leave</span>
+                <input type="checkbox" {...register('earlyLeave')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Early Leave</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('lowWarning')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Low Attendance Warning</span>
+                <input type="checkbox" {...register('lowWarning')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Low Attendance Warning</span>
               </label>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Administrative Events</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Administrative Events</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('locked')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Attendance Locked</span>
+                <input type="checkbox" {...register('locked')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Attendance Locked</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('approved')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Leave Approved</span>
+                <input type="checkbox" {...register('approved')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Leave Approved</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('rejected')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Leave Rejected</span>
+                <input type="checkbox" {...register('rejected')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Leave Rejected</span>
               </label>
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Default Recipients *</label>
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68]">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">Default Recipients *</label>
               <Controller
                 name="recipients"
                 control={control}
@@ -135,7 +135,7 @@ export const AttendanceNotificationsSection = ({ initialData, sectionId, searchQ
                             "px-4 py-2 rounded-lg text-sm font-medium transition-colors border",
                             isSelected 
                               ? "bg-indigo-50 text-indigo-700 border-indigo-200 shadow-sm" 
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50",
+                              : "bg-[#102B45] text-[#B6C5D6] border-[#284A68] hover:bg-[#0A2238]",
                             !isEditing && "cursor-default opacity-70"
                           )}
                         >

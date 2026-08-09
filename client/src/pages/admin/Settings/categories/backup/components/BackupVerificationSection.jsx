@@ -64,34 +64,34 @@ export const BackupVerificationSection = ({ initialData, sectionId, searchQuery 
           <div className="grid grid-cols-1 gap-4">
             
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('automaticIntegrityCheck')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" {...register('automaticIntegrityCheck')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
               <div>
-                <span className="block text-sm font-medium text-slate-700">Automatic Integrity Check</span>
-                <span className="block text-xs text-slate-500 mt-0.5">Scans backup archives immediately after creation.</span>
+                <span className="block text-sm font-medium text-[#F8FAFC]">Automatic Integrity Check</span>
+                <span className="block text-xs text-[#B6C5D6] mt-0.5">Scans backup archives immediately after creation.</span>
               </div>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('checksumValidation')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" {...register('checksumValidation')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
               <div>
-                <span className="block text-sm font-medium text-slate-700">MD5/SHA-256 Checksum Validation</span>
-                <span className="block text-xs text-slate-500 mt-0.5">Ensures the file on disk matches the generated stream byte-for-byte.</span>
+                <span className="block text-sm font-medium text-[#F8FAFC]">MD5/SHA-256 Checksum Validation</span>
+                <span className="block text-xs text-[#B6C5D6] mt-0.5">Ensures the file on disk matches the generated stream byte-for-byte.</span>
               </div>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('corruptionDetection')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" {...register('corruptionDetection')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
               <div>
-                <span className="block text-sm font-medium text-slate-700">Deep Database Corruption Detection</span>
-                <span className="block text-xs text-slate-500 mt-0.5">Attempts to mount the database in a sandbox to verify structure. (May increase backup time).</span>
+                <span className="block text-sm font-medium text-[#F8FAFC]">Deep Database Corruption Detection</span>
+                <span className="block text-xs text-[#B6C5D6] mt-0.5">Attempts to mount the database in a sandbox to verify structure. (May increase backup time).</span>
               </div>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('recoverySimulation')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              <input type="checkbox" {...register('recoverySimulation')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
               <div>
-                <span className="block text-sm font-medium text-slate-700">Monthly Auto-Recovery Simulation</span>
-                <span className="block text-xs text-slate-500 mt-0.5">Automatically spins up a staging instance once a month to test a full restore cycle.</span>
+                <span className="block text-sm font-medium text-[#F8FAFC]">Monthly Auto-Recovery Simulation</span>
+                <span className="block text-xs text-[#B6C5D6] mt-0.5">Automatically spins up a staging instance once a month to test a full restore cycle.</span>
               </div>
             </label>
 

@@ -14,7 +14,7 @@ export default function ConflictBadge({ type = 'warning', message, className = '
         "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all animate-pulse",
         isDanger && "bg-red-50 text-red-700 border-red-200",
         isWarning && "bg-amber-50 text-amber-700 border-amber-200",
-        !isDanger && !isWarning && "bg-blue-50 text-blue-700 border-blue-200",
+        !isDanger && !isWarning && "bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/30",
         className
       )}
       title={message}
@@ -24,7 +24,7 @@ export default function ConflictBadge({ type = 'warning', message, className = '
       ) : isWarning ? (
         <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" />
       ) : (
-        <Info className="h-3 w-3 text-blue-500 shrink-0" />
+        <Info className="h-3 w-3 text-[#F4B400] shrink-0" />
       )}
       <span className="truncate max-w-[180px]">{message}</span>
     </div>

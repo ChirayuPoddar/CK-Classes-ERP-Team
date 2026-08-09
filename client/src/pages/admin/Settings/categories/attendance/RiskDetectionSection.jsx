@@ -68,17 +68,17 @@ export const RiskDetectionSection = ({ initialData, sectionId, searchQuery }) =>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             <div className="md:col-span-2 lg:col-span-4">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Mandatory Minimum Attendance (%) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Mandatory Minimum Attendance (%) *</label>
               <input
                 type="number"
                 {...register('minimumAttendancePercentage')}
-                className="block w-full md:w-1/2 lg:w-1/4 px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm"
+                className="block w-full md:w-1/2 lg:w-1/4 px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm"
               />
               {errors.minimumAttendancePercentage && <p className="mt-1 text-sm text-red-600">{errors.minimumAttendancePercentage.message}</p>}
             </div>
 
-            <div className="md:col-span-2 lg:col-span-4 border-t border-slate-100 pt-4">
-              <h4 className="text-sm font-semibold text-slate-900 mb-4">Risk Level Thresholds (%)</h4>
+            <div className="md:col-span-2 lg:col-span-4 border-t border-[#284A68] pt-4">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] mb-4">Risk Level Thresholds (%)</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-emerald-50 p-4 rounded-xl border border-emerald-100">
                   <label className="block text-xs font-bold text-emerald-800 uppercase tracking-wider mb-2">Green (Safe)</label>
@@ -114,25 +114,25 @@ export const RiskDetectionSection = ({ initialData, sectionId, searchQuery }) =>
               </div>
             </div>
 
-            <div className="md:col-span-2 lg:col-span-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2 lg:col-span-4 pt-4 border-t border-[#284A68] grid grid-cols-1 md:grid-cols-2 gap-4">
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('automaticRiskDetection')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Enable Automatic Risk Detection</span>
+                <input type="checkbox" {...register('automaticRiskDetection')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Enable Automatic Risk Detection</span>
               </label>
 
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('consecutiveAbsenceAlert')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Flag Consecutive Absences Immediately</span>
+                <input type="checkbox" {...register('consecutiveAbsenceAlert')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Flag Consecutive Absences Immediately</span>
               </label>
               
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('attendanceTrendMonitoring')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Monitor Negative Attendance Trends</span>
+                <input type="checkbox" {...register('attendanceTrendMonitoring')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Monitor Negative Attendance Trends</span>
               </label>
 
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('enableRiskDashboard')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Enable Early Warning Dashboard for Teachers</span>
+                <input type="checkbox" {...register('enableRiskDashboard')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Enable Early Warning Dashboard for Teachers</span>
               </label>
             </div>
           </div>

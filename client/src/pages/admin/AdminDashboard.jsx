@@ -89,17 +89,17 @@ const KpiCard = ({ kpi, cardVariants }) => {
       transition={transitionSpec}
       style={{
         borderRadius: '24px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #ECECEC',
+        backgroundColor: '#102B45',
+        border: '1px solid #284A68',
       }}
       className="p-8 flex flex-col justify-between relative text-left shadow-[0_8px_30px_rgba(0,0,0,0.015)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.04)] cursor-pointer transition-shadow"
     >
       {/* Top Row: Category Label and Border-only Icon Button */}
       <div className="flex justify-between items-start">
-        <span className="text-[12px] font-bold uppercase tracking-wider text-slate-400 block leading-none">
+        <span className="text-[12px] font-bold uppercase tracking-wider text-[#7F94AA] block leading-none">
           {kpi.title}
         </span>
-        <div className="h-8 w-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-400 shrink-0 shadow-sm">
+        <div className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#7F94AA] shrink-0 shadow-sm">
           <Icon className="h-4 w-4" />
         </div>
       </div>
@@ -107,10 +107,10 @@ const KpiCard = ({ kpi, cardVariants }) => {
       {/* Middle Row: Numbers & Status Badge */}
       <div className="flex justify-between items-end mt-5">
         <div>
-          <h3 className="text-[36px] font-extrabold tracking-tight text-slate-800 leading-none">
+          <h3 className="text-[36px] font-extrabold tracking-tight text-[#F8FAFC] leading-none">
             {kpi.value}
           </h3>
-          <p className="text-[11px] font-semibold text-slate-400 mt-2 leading-none">
+          <p className="text-[11px] font-semibold text-[#7F94AA] mt-2 leading-none">
             {kpi.description}
           </p>
         </div>
@@ -150,11 +150,11 @@ const AnalyticsCard = ({ children, className }) => {
       style={{
         height: '420px',
         borderRadius: '28px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #ECECEC',
+        backgroundColor: '#102B45',
+        border: '1px solid #284A68',
       }}
       className={cn(
-        "p-8 flex flex-col justify-between relative text-left shadow-[0_8px_30px_rgba(0,0,0,0.015)] bg-white",
+        "p-8 flex flex-col justify-between relative text-left shadow-[0_8px_30px_rgba(0,0,0,0.015)] bg-[#102B45]",
         className
       )}
     >
@@ -168,9 +168,9 @@ const ChartLegend = ({ items }) => {
   return (
     <div className="flex items-center gap-2 max-sm:hidden">
       {items.map((item, idx) => (
-        <div key={idx} className="flex items-center gap-1.5 bg-slate-50/50 border border-slate-100 rounded-full px-2.5 py-1">
+        <div key={idx} className="flex items-center gap-1.5 bg-[#0A2238]/50 border border-[#284A68] rounded-full px-2.5 py-1">
           <span className="h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-          <span className="text-[10px] font-bold text-slate-500 leading-none">{item.name}</span>
+          <span className="text-[10px] font-bold text-[#B6C5D6] leading-none">{item.name}</span>
         </div>
       ))}
     </div>
@@ -185,10 +185,10 @@ const ChartHeader = ({ title, description, legend }) => {
   return (
     <div className="flex justify-between items-start select-none shrink-0 mb-4 z-10">
       <div className="text-left space-y-1">
-        <h3 className="text-sm font-extrabold text-slate-800 tracking-tight leading-none">
+        <h3 className="text-sm font-extrabold text-[#F8FAFC] tracking-tight leading-none">
           {title}
         </h3>
-        <p className="text-[11px] font-semibold text-slate-400 leading-none mt-1">
+        <p className="text-[11px] font-semibold text-[#7F94AA] leading-none mt-1">
           {description}
         </p>
       </div>
@@ -198,7 +198,7 @@ const ChartHeader = ({ title, description, legend }) => {
         {legend}
 
         {/* Time Filter Buttons */}
-        <div className="flex items-center bg-slate-50 border border-slate-200/40 rounded-full p-0.5">
+        <div className="flex items-center bg-[#0A2238] border border-[#284A68]/40 rounded-full p-0.5">
           {filters.map((f) => (
             <button
               key={f}
@@ -206,8 +206,8 @@ const ChartHeader = ({ title, description, legend }) => {
               className={cn(
                 "px-2.5 py-1 rounded-full text-[10px] font-bold transition-all cursor-pointer",
                 activeFilter === f
-                  ? "bg-white text-slate-800 shadow-sm border border-slate-200/50"
-                  : "text-slate-400 hover:text-slate-600"
+                  ? "bg-[#102B45] text-[#F8FAFC] shadow-sm border border-[#284A68]/50"
+                  : "text-[#7F94AA] hover:text-[#B6C5D6]"
               )}
             >
               {f}
@@ -217,7 +217,7 @@ const ChartHeader = ({ title, description, legend }) => {
 
         {/* Action Buttons */}
         <div className="flex items-center gap-1.5">
-          <button className="h-7 w-7 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button className="h-7 w-7 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] shadow-sm cursor-pointer transition-colors active:scale-95">
             <Download className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -231,7 +231,7 @@ const ChartTooltip = ({ active, payload, label, formatter }) => {
   if (active && payload && payload.length) {
     return (
       <div className="bg-slate-900/95 backdrop-blur-md border border-slate-800 p-3.5 rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.12)] text-left select-none z-50">
-        <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider mb-1.5">
+        <p className="text-[10px] font-extrabold text-[#7F94AA] uppercase tracking-wider mb-1.5">
           {label}
         </p>
         {payload.map((entry, idx) => (
@@ -256,7 +256,7 @@ const StatusBadge = ({ status }) => {
     Overdue: "bg-red-50/60 text-red-700 border-red-100/50"
   }
 
-  const colorClass = maps[status] || "bg-slate-50 text-slate-600 border-slate-200/50"
+  const colorClass = maps[status] || "bg-[#0A2238] text-[#B6C5D6] border-[#284A68]/50"
 
   return (
     <span className={cn(
@@ -273,12 +273,12 @@ const AvatarCell = ({ name, email }) => {
   const initial = name ? name[0].toUpperCase() : 'U'
   return (
     <div className="flex items-center gap-3">
-      <div className="h-8.5 w-8.5 rounded-full bg-slate-50 border border-slate-200/40 flex items-center justify-center font-extrabold text-xs text-slate-600 shrink-0">
+      <div className="h-8.5 w-8.5 rounded-full bg-[#0A2238] border border-[#284A68]/40 flex items-center justify-center font-extrabold text-xs text-[#B6C5D6] shrink-0">
         {initial}
       </div>
       <div className="text-left leading-none">
-        <span className="text-xs font-bold text-slate-800 block">{name}</span>
-        {email && <span className="text-[10px] font-semibold text-slate-400 block mt-1 leading-none">{email}</span>}
+        <span className="text-xs font-bold text-[#F8FAFC] block">{name}</span>
+        {email && <span className="text-[10px] font-semibold text-[#7F94AA] block mt-1 leading-none">{email}</span>}
       </div>
     </div>
   )
@@ -290,7 +290,7 @@ const ActionMenu = ({ icon: ActionIcon, onClick, title }) => {
     <button
       onClick={onClick}
       title={title}
-      className="h-8 w-8 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 opacity-0 group-hover:opacity-100 focus:opacity-100 shrink-0"
+      className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] shadow-sm cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 opacity-0 group-hover:opacity-100 focus:opacity-100 shrink-0"
     >
       <ActionIcon className="h-4 w-4" />
     </button>
@@ -302,39 +302,39 @@ const TableHeader = ({ title, description, searchValue, onSearchChange, onFilter
   return (
     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 select-none shrink-0 mb-6 pb-2">
       <div className="text-left space-y-1">
-        <h3 className="text-sm font-extrabold text-slate-800 tracking-tight leading-none">
+        <h3 className="text-sm font-extrabold text-[#F8FAFC] tracking-tight leading-none">
           {title}
         </h3>
-        <p className="text-[11px] font-semibold text-slate-400 leading-none mt-1">
+        <p className="text-[11px] font-semibold text-[#7F94AA] leading-none mt-1">
           {description}
         </p>
       </div>
 
       <div className="flex items-center gap-3 self-end sm:self-center">
         <div className="relative w-44 flex items-center">
-          <Search className="absolute left-2.5 h-3.5 w-3.5 text-slate-400" />
+          <Search className="absolute left-2.5 h-3.5 w-3.5 text-[#7F94AA]" />
           <input
             type="text"
             placeholder="Search..."
             value={searchValue}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full h-8 pl-8 pr-3 rounded-full border border-slate-200 bg-slate-50/50 text-[11px] text-slate-700 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none transition-colors shadow-inner"
+            className="w-full h-8 pl-8 pr-3 rounded-full border border-[#284A68] bg-[#0A2238]/50 text-[11px] text-[#F8FAFC] placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:bg-[#102B45] focus:outline-none transition-colors shadow-inner"
           />
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button onClick={onFilter} title="Filter" className="h-8 px-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1 text-[10px] font-bold text-slate-500 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button onClick={onFilter} title="Filter" className="h-8 px-2.5 rounded-full border border-[#284A68] bg-[#102B45] hover:bg-[#0A2238] flex items-center gap-1 text-[10px] font-bold text-[#B6C5D6] shadow-sm cursor-pointer transition-colors active:scale-95">
             <Filter className="h-3.5 w-3.5" />
             <span>Filter</span>
           </button>
-          <button onClick={onSort} title="Sort" className="h-8 px-2.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center gap-1 text-[10px] font-bold text-slate-500 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button onClick={onSort} title="Sort" className="h-8 px-2.5 rounded-full border border-[#284A68] bg-[#102B45] hover:bg-[#0A2238] flex items-center gap-1 text-[10px] font-bold text-[#B6C5D6] shadow-sm cursor-pointer transition-colors active:scale-95">
             <ArrowUpDown className="h-3.5 w-3.5" />
             <span>Sort</span>
           </button>
-          <button onClick={onExport} title="Export" className="h-8 w-8 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button onClick={onExport} title="Export" className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] shadow-sm cursor-pointer transition-colors active:scale-95">
             <Download className="h-3.5 w-3.5" />
           </button>
-          <button onClick={onRefresh} title="Refresh" className="h-8 w-8 rounded-full border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button onClick={onRefresh} title="Refresh" className="h-8 w-8 rounded-full border border-[#284A68] bg-[#102B45] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] shadow-sm cursor-pointer transition-colors active:scale-95">
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -346,14 +346,14 @@ const TableHeader = ({ title, description, searchValue, onSearchChange, onFilter
 // 9. Pagination component
 const Pagination = ({ current, total, onPrev, onNext }) => {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2 select-none">
+    <div className="flex items-center justify-between border-t border-[#284A68] pt-4 mt-2 select-none">
       <div className="flex items-center gap-4">
-        <span className="text-[11px] text-slate-400 font-bold">
+        <span className="text-[11px] text-[#7F94AA] font-bold">
           Showing 1 to {current} of {total} entries
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="text-[10px] text-slate-400 font-bold">Rows per page:</span>
-          <select className="bg-slate-50 border border-slate-200/50 rounded-full px-2 py-0.5 text-[10px] font-bold text-slate-500 focus:outline-none shadow-sm cursor-pointer">
+          <span className="text-[10px] text-[#7F94AA] font-bold">Rows per page:</span>
+          <select className="bg-[#0A2238] border border-[#284A68]/50 rounded-full px-2 py-0.5 text-[10px] font-bold text-[#B6C5D6] focus:outline-none shadow-sm cursor-pointer">
             <option>5</option>
             <option>10</option>
             <option>20</option>
@@ -378,10 +378,10 @@ const DataTable = ({ children }) => {
     <div 
       style={{
         borderRadius: '28px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #ECECEC',
+        backgroundColor: '#102B45',
+        border: '1px solid #284A68',
       }}
-      className="p-8 flex flex-col justify-between h-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
+      className="p-8 flex flex-col justify-between h-full bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
     >
       {children}
     </div>
@@ -400,37 +400,37 @@ const QuickActionCard = ({ action }) => {
       }}
       whileTap={{ scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-      className="h-[150px] rounded-[24px] border border-[#ECECEC] bg-white p-6 text-left flex flex-col justify-between relative group cursor-pointer transition-all duration-300 select-none overflow-hidden"
+      className="h-[150px] rounded-[24px] border border-[#ECECEC] bg-[#102B45] p-6 text-left flex flex-col justify-between relative group cursor-pointer transition-all duration-300 select-none overflow-hidden"
     >
       {/* Subtle blue glow hover backdrop */}
-      <div className="absolute inset-0 bg-blue-500/[0.01] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-[24px]" />
+      <div className="absolute inset-0 bg-[#F4B400]/[0.01] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none rounded-[24px]" />
       
       {/* Top section: Icon and Arrow */}
       <div className="flex justify-between items-start w-full">
         <div 
-          className="h-[52px] w-[52px] rounded-full bg-[#F8FAFC] flex items-center justify-center text-slate-500 shrink-0 transform group-hover:rotate-8 transition-transform duration-300"
+          className="h-[52px] w-[52px] rounded-full bg-[#F8FAFC] flex items-center justify-center text-[#B6C5D6] shrink-0 transform group-hover:rotate-8 transition-transform duration-300"
         >
           <Icon className="h-5 w-5" />
         </div>
         
-        <div className="h-7 w-7 rounded-full flex items-center justify-center text-slate-400 group-hover:text-blue-500 transition-colors">
+        <div className="h-7 w-7 rounded-full flex items-center justify-center text-[#7F94AA] group-hover:text-[#F4B400] transition-colors">
           <ArrowRight className="h-4 w-4 transform group-hover:translate-x-1 transition-transform duration-300" />
         </div>
       </div>
 
       {/* Middle section: Text */}
       <div className="mt-2.5 space-y-0.5">
-        <h4 className="text-[14px] font-bold text-slate-800 tracking-tight leading-none group-hover:text-blue-600 transition-colors">
+        <h4 className="text-[14px] font-bold text-[#F8FAFC] tracking-tight leading-none group-hover:text-[#F4B400] transition-colors">
           {action.title}
         </h4>
-        <p className="text-[12px] text-slate-400 font-semibold leading-normal truncate">
+        <p className="text-[12px] text-[#7F94AA] font-semibold leading-normal truncate">
           {action.desc}
         </p>
       </div>
 
       {/* Bottom section: Keyboard Shortcut Badge */}
       <div className="flex justify-between items-center w-full select-none pt-1">
-        <span className="inline-flex items-center px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-[10px] font-black text-slate-400">
+        <span className="inline-flex items-center px-2 py-0.5 rounded border border-[#284A68] bg-[#0A2238] text-[10px] font-black text-[#7F94AA]">
           {action.shortcut}
         </span>
       </div>
@@ -461,16 +461,16 @@ const ActivityRow = ({ activity, isTop }) => {
       {/* Left side: Icon, Title, Description */}
       <div className="flex items-center gap-4 flex-1 min-w-0">
         {/* 44px Icon Container with scale transition on hover */}
-        <div className="h-11 w-11 rounded-full bg-slate-50 border border-slate-200/50 flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
+        <div className="h-11 w-11 rounded-full bg-[#0A2238] border border-[#284A68]/50 flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105">
           <Icon className={cn("h-4 w-4", activity.color.split(' ')[0])} />
         </div>
         
         {/* Text Details */}
         <div className="text-left leading-none min-w-0 flex-1 space-y-1.5">
-          <span className="text-[16px] font-semibold text-slate-800 block truncate">
+          <span className="text-[16px] font-semibold text-[#F8FAFC] block truncate">
             {activity.title}
           </span>
-          <span className="text-[13px] text-slate-400 font-medium block truncate font-medium">
+          <span className="text-[13px] text-[#7F94AA] font-medium block truncate font-medium">
             {activity.desc}
           </span>
         </div>
@@ -480,19 +480,19 @@ const ActivityRow = ({ activity, isTop }) => {
       <div className="flex items-center gap-4 shrink-0">
         {/* Category Pill Tag */}
         <span className={cn(
-          "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-slate-200/30",
+          "inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold border border-[#284A68]/30",
           activity.color
         )}>
           {activity.category}
         </span>
 
         {/* Shorthand Time */}
-        <span className="text-[11px] font-bold text-slate-400 w-12 text-right">
+        <span className="text-[11px] font-bold text-[#7F94AA] w-12 text-right">
           {activity.time}
         </span>
 
         {/* Muted Chevron */}
-        <ChevronRight className="h-4 w-4 text-slate-300" />
+        <ChevronRight className="h-4 w-4 text-[#7F94AA]" />
       </div>
     </motion.div>
   )
@@ -504,10 +504,10 @@ const ActivityFeed = ({ children }) => {
     <div 
       style={{
         borderRadius: '28px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #ECECEC',
+        backgroundColor: '#102B45',
+        border: '1px solid #284A68',
       }}
-      className="p-8 flex flex-col justify-between bg-white shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
+      className="p-8 flex flex-col justify-between bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
     >
       {children}
     </div>
@@ -520,11 +520,11 @@ const DataListCard = ({ children, className }) => {
     <div 
       style={{
         borderRadius: '28px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #ECECEC',
+        backgroundColor: '#102B45',
+        border: '1px solid #284A68',
       }}
       className={cn(
-        "p-7 flex flex-col justify-between h-full bg-white shadow-[0_8px_30px_rgba(0,0,0,0.015)]",
+        "p-7 flex flex-col justify-between h-full bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.015)]",
         className
       )}
     >
@@ -546,7 +546,7 @@ const AdmissionRow = ({ adm }) => {
       style={{
         gridTemplateColumns: '64px minmax(220px, 2.5fr) minmax(130px, 1fr) minmax(140px, 1.3fr) 110px 100px 44px'
       }}
-      className="h-[78px] grid items-center gap-4 px-4 hover:bg-[#F8FAFC] transition-colors duration-220 select-none border-b border-slate-100 last:border-b-0 cursor-pointer rounded-2xl group w-full"
+      className="h-[78px] grid items-center gap-4 px-4 hover:bg-[#F8FAFC] transition-colors duration-220 select-none border-b border-[#284A68] last:border-b-0 cursor-pointer rounded-2xl group w-full"
     >
       {/* 1st column: Avatar */}
       <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
@@ -555,28 +555,28 @@ const AdmissionRow = ({ adm }) => {
       
       {/* 2nd column: Student name & email */}
       <div className="text-left leading-none min-w-0 space-y-1">
-        <span className="text-[16px] font-semibold text-slate-800 block leading-none">
+        <span className="text-[16px] font-semibold text-[#F8FAFC] block leading-none">
           {adm.name}
         </span>
-        <span className="text-[13px] text-slate-400 font-medium block truncate leading-none">
+        <span className="text-[13px] text-[#7F94AA] font-medium block truncate leading-none">
           {adm.email}
         </span>
       </div>
 
       {/* 3rd column: Class pill */}
       <div className="w-fit">
-        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide bg-blue-50/50 text-blue-700 border border-blue-100/50">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide bg-[#F4B400]/10/50 text-[#F4B400] border border-[#F4B400]/20">
           {adm.grade}
         </span>
       </div>
 
       {/* 4th column: Parent name */}
-      <div className="text-xs text-slate-400 font-medium text-left">
+      <div className="text-xs text-[#7F94AA] font-medium text-left">
         {adm.parent}
       </div>
 
       {/* 5th column: Date */}
-      <div className="text-xs text-slate-400 font-semibold text-left">
+      <div className="text-xs text-[#7F94AA] font-semibold text-left">
         {adm.date}
       </div>
 
@@ -609,7 +609,7 @@ const PaymentRow = ({ pmt, idx }) => {
       style={{
         gridTemplateColumns: '64px minmax(240px, 2.6fr) 120px 140px 90px 100px 44px'
       }}
-      className="h-[78px] grid items-center gap-4 px-4 hover:bg-[#F8FAFC] transition-colors duration-220 select-none border-b border-slate-100 last:border-b-0 cursor-pointer rounded-2xl group w-full"
+      className="h-[78px] grid items-center gap-4 px-4 hover:bg-[#F8FAFC] transition-colors duration-220 select-none border-b border-[#284A68] last:border-b-0 cursor-pointer rounded-2xl group w-full"
     >
       {/* 1st column: Avatar */}
       <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-violet-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
@@ -618,33 +618,33 @@ const PaymentRow = ({ pmt, idx }) => {
       
       {/* 2nd column: Student name & email */}
       <div className="text-left leading-none min-w-0 space-y-1">
-        <span className="text-[16px] font-semibold text-slate-800 block leading-none">
+        <span className="text-[16px] font-semibold text-[#F8FAFC] block leading-none">
           {pmt.student}
         </span>
-        <span className="text-[13px] text-slate-400 font-medium block truncate leading-none">
+        <span className="text-[13px] text-[#7F94AA] font-medium block truncate leading-none">
           {email}
         </span>
       </div>
 
       {/* 3rd column: Amount & Invoice ID (Amount: 18px, Bold, Blue) */}
       <div className="space-y-1 leading-none text-left">
-        <span className="text-[18px] font-black text-blue-600 block leading-none">
+        <span className="text-[18px] font-black text-[#F4B400] block leading-none">
           {pmt.amount}
         </span>
-        <span className="text-[11px] font-bold text-slate-400 block leading-none">
+        <span className="text-[11px] font-bold text-[#7F94AA] block leading-none">
           {invoiceId}
         </span>
       </div>
 
       {/* 4th column: Method badge */}
       <div className="text-left">
-        <span className="inline-flex px-2.5 py-0.5 rounded-full border border-slate-200 bg-slate-50 text-[10px] text-slate-500 font-bold select-none">
+        <span className="inline-flex px-2.5 py-0.5 rounded-full border border-[#284A68] bg-[#0A2238] text-[10px] text-[#B6C5D6] font-bold select-none">
           {pmt.method}
         </span>
       </div>
 
       {/* 5th column: Date */}
-      <div className="text-left text-xs text-slate-400 font-semibold">
+      <div className="text-left text-xs text-[#7F94AA] font-semibold">
         {pmt.date}
       </div>
 
@@ -664,15 +664,15 @@ const PaymentRow = ({ pmt, idx }) => {
 // 17. Modern Pagination container (Next/Prev rounded buttons)
 const ModernPagination = ({ current, total }) => {
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 pt-4 mt-2 select-none">
-      <span className="text-[11px] text-slate-400 font-black">
+    <div className="flex items-center justify-between border-t border-[#284A68] pt-4 mt-2 select-none">
+      <span className="text-[11px] text-[#7F94AA] font-black">
         {current}–{current} of {total} entries
       </span>
       <div className="flex gap-2">
-        <button disabled className="h-8 px-3 rounded-full border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-400 flex items-center justify-center shrink-0 cursor-default">
+        <button disabled className="h-8 px-3 rounded-full border border-[#284A68] bg-[#0A2238] text-[10px] font-bold text-[#7F94AA] flex items-center justify-center shrink-0 cursor-default">
           Previous
         </button>
-        <button disabled className="h-8 px-3 rounded-full border border-slate-200 bg-slate-50 text-[10px] font-bold text-slate-400 flex items-center justify-center shrink-0 cursor-default">
+        <button disabled className="h-8 px-3 rounded-full border border-[#284A68] bg-[#0A2238] text-[10px] font-bold text-[#7F94AA] flex items-center justify-center shrink-0 cursor-default">
           Next
         </button>
       </div>
@@ -771,7 +771,7 @@ export default function AdminDashboard() {
       change: '+12.4%',
       sparklineRedesign: 'M0,28 Q30,10 60,30 T120,12 T160,8',
       sparklineStroke: '#2563EB',
-      iconColor: 'text-blue-600'
+      iconColor: 'text-[#F4B400]'
     },
     {
       id: 'teachers',
@@ -783,7 +783,7 @@ export default function AdminDashboard() {
       change: '+4.2%',
       sparklineRedesign: 'M0,30 Q32,24 64,32 T128,16 T160,12',
       sparklineStroke: '#94A3B8',
-      iconColor: 'text-slate-600'
+      iconColor: 'text-[#B6C5D6]'
     },
     {
       id: 'parents',
@@ -795,7 +795,7 @@ export default function AdminDashboard() {
       change: '+8.1%',
       sparklineRedesign: 'M0,32 Q35,18 70,26 T140,10 T160,8',
       sparklineStroke: '#94A3B8',
-      iconColor: 'text-slate-600'
+      iconColor: 'text-[#B6C5D6]'
     },
     {
       id: 'batches',
@@ -807,7 +807,7 @@ export default function AdminDashboard() {
       change: '0.0%',
       sparklineRedesign: 'M0,18 L50,18 L100,18 L160,18',
       sparklineStroke: '#94A3B8',
-      iconColor: 'text-slate-600'
+      iconColor: 'text-[#B6C5D6]'
     },
     {
       id: 'revenue',
@@ -819,7 +819,7 @@ export default function AdminDashboard() {
       change: '+22.8%',
       sparklineRedesign: 'M0,32 Q20,28 40,16 T80,20 T128,6 T160,2',
       sparklineStroke: '#2563EB',
-      iconColor: 'text-blue-600'
+      iconColor: 'text-[#F4B400]'
     },
     {
       id: 'attendance',
@@ -855,7 +855,7 @@ export default function AdminDashboard() {
       change: '+5.7%',
       sparklineRedesign: 'M0,32 Q26,24 53,16 T106,14 T160,6',
       sparklineStroke: '#2563EB',
-      iconColor: 'text-blue-600'
+      iconColor: 'text-[#F4B400]'
     }
   ]
 
@@ -901,7 +901,7 @@ export default function AdminDashboard() {
       desc: 'Aryan Sharma enrolled in Grade 12 Math/Sci batch.',
       time: '12 min',
       category: 'Admission',
-      color: 'text-blue-500 bg-blue-50'
+      color: 'text-[#F4B400] bg-[#F4B400]/10'
     },
     {
       icon: GraduationCap,
@@ -949,7 +949,7 @@ export default function AdminDashboard() {
       desc: 'Term 1 progress validation review session opened.',
       time: '2 days',
       category: 'Admission',
-      color: 'text-blue-500 bg-blue-50'
+      color: 'text-[#F4B400] bg-[#F4B400]/10'
     },
     {
       icon: CheckSquare,
@@ -1026,7 +1026,7 @@ export default function AdminDashboard() {
     if (active && payload && payload.length) {
       return (
         <div className="bg-slate-900/95 backdrop-blur-sm border border-slate-800 p-3 rounded-premium-md shadow-premium-3 text-left">
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{label}</p>
+          <p className="text-[10px] font-bold text-[#7F94AA] uppercase tracking-wider mb-1">{label}</p>
           {payload.map((entry, idx) => (
             <p key={idx} className="text-xs font-semibold text-white">
               {entry.name}: <span className="font-bold">{formatter ? formatter(entry.value) : entry.value}</span>
@@ -1135,10 +1135,10 @@ export default function AdminDashboard() {
       
       {/* Dynamic Header Greeting (Navbar -> 48px -> Greeting -> 40px -> Cards) */}
       <div className="text-left mt-12 mb-10">
-        <h2 className="text-3xl font-extrabold tracking-tight text-slate-800 leading-none">
+        <h2 className="text-3xl font-extrabold tracking-tight text-[#F8FAFC] leading-none">
           Good {greeting}, {user?.firstName || 'Chirayu'} 👋
         </h2>
-        <p className="text-xs font-semibold text-slate-400 mt-2 leading-none">
+        <p className="text-xs font-semibold text-[#7F94AA] mt-2 leading-none">
           Admin Control Room — Real-time statistics ledger and management metrics.
         </p>
       </div>
@@ -1287,9 +1287,9 @@ export default function AdminDashboard() {
                   <div key={idx} className="flex items-center justify-between border-b border-b-slate-100 pb-2 last:border-b-0">
                     <div className="flex items-center gap-2.5">
                       <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                      <span className="text-xs font-bold text-slate-500">{item.name}</span>
+                      <span className="text-xs font-bold text-[#B6C5D6]">{item.name}</span>
                     </div>
-                    <span className="text-xs font-extrabold text-slate-800">{item.value}%</span>
+                    <span className="text-xs font-extrabold text-[#F8FAFC]">{item.value}%</span>
                   </div>
                 ))}
               </div>
@@ -1303,17 +1303,17 @@ export default function AdminDashboard() {
         <ActivityFeed>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 select-none shrink-0 mb-6 pb-2">
             <div className="text-left space-y-1">
-              <h3 className="text-sm font-extrabold text-slate-800 tracking-tight leading-none">
+              <h3 className="text-sm font-extrabold text-[#F8FAFC] tracking-tight leading-none">
                 Recent Activity
               </h3>
-              <p className="text-[11px] font-semibold text-slate-400 leading-none mt-1">
+              <p className="text-[11px] font-semibold text-[#7F94AA] leading-none mt-1">
                 Real-time activity logs across administrative departments
               </p>
             </div>
 
             <div className="flex items-center gap-3 self-end sm:self-center">
               {/* Filter pills: All / Today */}
-              <div className="flex items-center bg-slate-50 border border-slate-200/40 rounded-full p-0.5">
+              <div className="flex items-center bg-[#0A2238] border border-[#284A68]/40 rounded-full p-0.5">
                 {['All', 'Today'].map((filter) => (
                   <button
                     key={filter}
@@ -1321,8 +1321,8 @@ export default function AdminDashboard() {
                     className={cn(
                       "px-3.5 py-1.5 rounded-full text-[10px] font-bold transition-all cursor-pointer",
                       activityFilter === filter
-                        ? "bg-white text-slate-800 shadow-sm border border-slate-200/50"
-                        : "text-slate-400 hover:text-slate-600"
+                        ? "bg-[#102B45] text-[#F8FAFC] shadow-sm border border-[#284A68]/50"
+                        : "text-[#7F94AA] hover:text-[#B6C5D6]"
                     )}
                   >
                     {filter}
@@ -1331,7 +1331,7 @@ export default function AdminDashboard() {
               </div>
 
               {/* View All ghost button */}
-              <button className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 shadow-sm cursor-pointer transition-colors active:scale-95">
+              <button className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] shadow-sm cursor-pointer transition-colors active:scale-95">
                 View All
               </button>
             </div>
@@ -1347,8 +1347,8 @@ export default function AdminDashboard() {
           </div>
 
           {/* Bottom centered link */}
-          <div className="flex justify-center border-t border-slate-100 pt-4 mt-2">
-            <button className="text-[11px] font-extrabold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer flex items-center gap-1 active:scale-95 transition-all">
+          <div className="flex justify-center border-t border-[#284A68] pt-4 mt-2">
+            <button className="text-[11px] font-extrabold text-[#F4B400] hover:text-[#F4B400] hover:underline cursor-pointer flex items-center gap-1 active:scale-95 transition-all">
               <span>View activity history</span>
               <span className="text-xs">→</span>
             </button>
@@ -1360,21 +1360,21 @@ export default function AdminDashboard() {
       <div 
         style={{
           borderRadius: '28px',
-          backgroundColor: '#FFFFFF',
-          border: '1px solid #ECECEC',
+          backgroundColor: '#102B45',
+          border: '1px solid #284A68',
         }}
-        className="p-8 flex flex-col gap-6 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
+        className="p-8 flex flex-col gap-6 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.015)]"
       >
         <div className="flex justify-between items-center select-none shrink-0 border-b border-b-slate-100 pb-4">
           <div className="text-left space-y-1">
-            <h3 className="text-xs uppercase font-extrabold tracking-wider text-slate-500 leading-none">
+            <h3 className="text-xs uppercase font-extrabold tracking-wider text-[#B6C5D6] leading-none">
               Quick Actions
             </h3>
-            <p className="text-[11px] font-semibold text-slate-400 leading-none mt-1">
+            <p className="text-[11px] font-semibold text-[#7F94AA] leading-none mt-1">
               Instant action triggers for management operations
             </p>
           </div>
-          <button className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 shadow-sm cursor-pointer transition-colors active:scale-95">
+          <button className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] shadow-sm cursor-pointer transition-colors active:scale-95">
             View All
           </button>
         </div>
@@ -1409,7 +1409,7 @@ export default function AdminDashboard() {
                   <AdmissionRow key={index} adm={adm} />
                 ))
               ) : (
-                <div className="text-center py-12 text-slate-400 font-bold">
+                <div className="text-center py-12 text-[#7F94AA] font-bold">
                   No records matched search
                 </div>
               )}
@@ -1439,7 +1439,7 @@ export default function AdminDashboard() {
                   <PaymentRow key={idx} pmt={pmt} idx={idx} />
                 ))
               ) : (
-                <div className="text-center py-12 text-slate-400 font-bold">
+                <div className="text-center py-12 text-[#7F94AA] font-bold">
                   No records matched search
                 </div>
               )}
@@ -1456,7 +1456,7 @@ export default function AdminDashboard() {
         
         {/* Upcoming Events: Apple Calendar Style Layout */}
         <div className="lg:col-span-3">
-          <Card className="p-6 h-full flex flex-col gap-6 bg-white border border-slate-200/50 shadow-premium-2">
+          <Card className="p-6 h-full flex flex-col gap-6 bg-[#102B45] border border-[#284A68]/50 shadow-premium-2">
             <div>
               <h3 className="text-xs uppercase font-extrabold tracking-wider text-[var(--text-secondary)]">Upcoming Events Calendar</h3>
               <p className="text-[11px] text-[var(--text-tertiary)] font-bold mt-0.5">Academic events, test grids, and holiday mappings</p>
@@ -1468,8 +1468,8 @@ export default function AdminDashboard() {
                 <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)] select-none">
                   <span>July 2026</span>
                   <div className="flex gap-1">
-                    <button className="p-1 hover:bg-slate-50 border border-slate-200 rounded-premium-sm active:scale-95 transition-all"><ChevronLeft className="h-3 w-3" /></button>
-                    <button className="p-1 hover:bg-slate-50 border border-slate-200 rounded-premium-sm active:scale-95 transition-all"><ChevronRight className="h-3 w-3" /></button>
+                    <button className="p-1 hover:bg-[#0A2238] border border-[#284A68] rounded-premium-sm active:scale-95 transition-all"><ChevronLeft className="h-3 w-3" /></button>
+                    <button className="p-1 hover:bg-[#0A2238] border border-[#284A68] rounded-premium-sm active:scale-95 transition-all"><ChevronRight className="h-3 w-3" /></button>
                   </div>
                 </div>
 
@@ -1491,7 +1491,7 @@ export default function AdminDashboard() {
                         className={cn(
                           "h-8.5 rounded-premium-md flex flex-col items-center justify-center relative text-xs font-bold focus:outline-none transition-all duration-200 cursor-pointer",
                           !d.currentMonth && "text-[var(--text-tertiary)] opacity-30 cursor-default",
-                          d.currentMonth && !isSelected && "hover:bg-slate-50 text-[var(--text-primary)]",
+                          d.currentMonth && !isSelected && "hover:bg-[#0A2238] text-[var(--text-primary)]",
                           isSelected && "bg-brand-blue-500 text-white shadow-premium-2 scale-105"
                         )}
                       >
@@ -1499,7 +1499,7 @@ export default function AdminDashboard() {
                         {hasEvent && (
                           <span className={cn(
                             "absolute bottom-1 h-1 w-1 rounded-full",
-                            isSelected ? "bg-white" : "bg-brand-orange-500"
+                            isSelected ? "bg-[#102B45]" : "bg-brand-orange-500"
                           )} />
                         )}
                       </button>
@@ -1543,7 +1543,7 @@ export default function AdminDashboard() {
 
         {/* Notifications Center */}
         <div className="lg:col-span-2">
-          <Card className="p-6 h-full flex flex-col gap-6 bg-white border border-slate-200/50 shadow-premium-2">
+          <Card className="p-6 h-full flex flex-col gap-6 bg-[#102B45] border border-[#284A68]/50 shadow-premium-2">
             <div>
               <h3 className="text-xs uppercase font-extrabold tracking-wider text-[var(--text-secondary)]">Notifications Center</h3>
               <p className="text-[11px] text-[var(--text-tertiary)] font-bold mt-0.5">Recent system messages and alerts logs</p>
@@ -1557,10 +1557,10 @@ export default function AdminDashboard() {
                   <motion.div
                     key={index}
                     whileHover={{ x: 4, scale: 1.01 }}
-                    className="p-3 bg-white border border-slate-200/60 hover:border-slate-300 rounded-premium-xl shadow-sm flex items-start justify-between gap-3 text-left transition-all cursor-pointer"
+                    className="p-3 bg-[#102B45] border border-[#284A68] hover:border-[#284A68] rounded-premium-xl shadow-sm flex items-start justify-between gap-3 text-left transition-all cursor-pointer"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="h-8.5 w-8.5 rounded-premium-md bg-slate-50 text-[var(--text-secondary)] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                      <div className="h-8.5 w-8.5 rounded-premium-md bg-[#0A2238] text-[var(--text-secondary)] flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                         <NotifIcon className="h-4 w-4" />
                       </div>
                       <div>
@@ -1606,13 +1606,13 @@ export default function AdminDashboard() {
 
             return (
               <motion.div key={idx} variants={cardVariants}>
-                <Card isInteractive className={cn("p-4 flex flex-col justify-between h-full gap-3 group relative border border-slate-200/50 hover:scale-102 hover:-translate-y-0.5 transition-all duration-300 bg-white shadow-premium-1")}>
+                <Card isInteractive className={cn("p-4 flex flex-col justify-between h-full gap-3 group relative border border-[#284A68]/50 hover:scale-102 hover:-translate-y-0.5 transition-all duration-300 bg-[#102B45] shadow-premium-1")}>
                   
                   {/* Highlight Glow borders on hover */}
                   <div className="absolute inset-0 border border-transparent rounded-premium-xl group-hover:border-brand-blue-500/20 transition-all duration-300 pointer-events-none" />
 
                   <div className="flex items-center justify-between relative z-10">
-                    <div className={cn("h-7.5 w-7.5 rounded-premium-md bg-slate-50 flex items-center justify-center shadow-sm", report.color)}>
+                    <div className={cn("h-7.5 w-7.5 rounded-premium-md bg-[#0A2238] flex items-center justify-center shadow-sm", report.color)}>
                       <RepIcon className="h-4 w-4" />
                     </div>
                     <button className="p-1 rounded-premium-sm hover:bg-brand-blue-50 text-[var(--text-tertiary)] hover:text-brand-blue-500 transition-colors active:scale-95 cursor-pointer">
@@ -1625,7 +1625,7 @@ export default function AdminDashboard() {
                     <p className="text-[9px] text-[var(--text-tertiary)] font-bold mt-0.5 line-clamp-1">{report.desc}</p>
                   </div>
 
-                  <div className={cn("w-full h-8 mt-1 border-t border-slate-100 pt-2 shrink-0 relative z-10", report.color)}>
+                  <div className={cn("w-full h-8 mt-1 border-t border-[#284A68] pt-2 shrink-0 relative z-10", report.color)}>
                     <svg className="w-full h-full overflow-visible" viewBox="0 0 120 30" preserveAspectRatio="none">
                       <path
                         d={report.chart}
@@ -1658,9 +1658,9 @@ export default function AdminDashboard() {
             const isDegraded = sys.status === 'degraded'
 
             return (
-              <Card key={idx} className="p-4 flex flex-col justify-between gap-3 text-left bg-white border border-slate-200/50 hover:border-slate-300 transition-all shadow-premium-1">
+              <Card key={idx} className="p-4 flex flex-col justify-between gap-3 text-left bg-[#102B45] border border-[#284A68]/50 hover:border-[#284A68] transition-all shadow-premium-1">
                 <div className="flex items-center justify-between">
-                  <div className="h-7.5 w-7.5 rounded-premium-md border border-slate-200/60 bg-slate-50 text-[var(--text-secondary)] flex items-center justify-center shadow-sm">
+                  <div className="h-7.5 w-7.5 rounded-premium-md border border-[#284A68] bg-[#0A2238] text-[var(--text-secondary)] flex items-center justify-center shadow-sm">
                     <SysIcon className="h-4 w-4" />
                   </div>
                   {/* Status Indicator circle with pulsing glows */}
@@ -1691,7 +1691,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* SECTION 5: Footer */}
-      <footer className="border-t border-slate-200 pt-6 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-[var(--text-tertiary)] tracking-wide select-none pb-4">
+      <footer className="border-t border-[#284A68] pt-6 mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] font-bold text-[var(--text-tertiary)] tracking-wide select-none pb-4">
         <div className="flex items-center gap-2">
           <Server className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
           <span>CK-ERP v1.2.0-stable</span>

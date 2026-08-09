@@ -37,15 +37,15 @@ export const ExportImportSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <UploadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">External Import & Migration</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Upload a backup archive from external storage to restore it.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">External Import & Migration</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Upload a backup archive from external storage to restore it.</p>
           </div>
         </div>
       </div>
@@ -59,7 +59,7 @@ export const ExportImportSection = ({ sectionId, searchQuery }) => {
           </div>
         )}
 
-        <div className="border-2 border-dashed border-slate-300 rounded-xl p-8 text-center bg-slate-50 hover:bg-slate-100 transition-colors relative">
+        <div className="border-2 border-dashed border-[#284A68] rounded-xl p-8 text-center bg-[#0A2238] hover:bg-[#163554] transition-colors relative">
           
           <input 
             type="file" 
@@ -73,17 +73,17 @@ export const ExportImportSection = ({ sectionId, searchQuery }) => {
             <div className="flex flex-col items-center justify-center space-y-4">
               <Loader2 className="h-8 w-8 text-indigo-600 animate-spin" />
               <div>
-                <p className="text-sm font-semibold text-slate-900">Validating and Importing Archive...</p>
-                <p className="text-xs text-slate-500">Please do not close this window.</p>
+                <p className="text-sm font-semibold text-[#F8FAFC]">Validating and Importing Archive...</p>
+                <p className="text-xs text-[#B6C5D6]">Please do not close this window.</p>
               </div>
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center space-y-2 pointer-events-none">
-              <div className="p-3 bg-white rounded-full shadow-sm mb-2">
+              <div className="p-3 bg-[#102B45] rounded-full shadow-sm mb-2">
                 <UploadCloud className="h-6 w-6 text-indigo-600" />
               </div>
-              <p className="text-sm font-semibold text-slate-900">Click to browse or drag and drop</p>
-              <p className="text-xs text-slate-500">Supports .ZIP, .SQL, or .ENC backup archives up to 10GB.</p>
+              <p className="text-sm font-semibold text-[#F8FAFC]">Click to browse or drag and drop</p>
+              <p className="text-xs text-[#B6C5D6]">Supports .ZIP, .SQL, or .ENC backup archives up to 10GB.</p>
             </div>
           )}
           

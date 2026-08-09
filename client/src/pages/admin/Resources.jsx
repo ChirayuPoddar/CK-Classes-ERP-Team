@@ -611,7 +611,7 @@ export default function Resources() {
         )
       case 'Document':
         return (
-          <div className="h-7 w-7 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center border border-blue-100 shrink-0">
+          <div className="h-7 w-7 rounded-lg bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center border border-[#F4B400]/20 shrink-0">
             <FileText className="h-4 w-4" />
           </div>
         )
@@ -667,7 +667,7 @@ export default function Resources() {
       case 'PDF':
         return 'bg-red-50 border-red-200 text-red-600'
       case 'Document':
-        return 'bg-blue-50 border-blue-200 text-blue-600'
+        return 'bg-[#F4B400]/10 border-[#F4B400]/30 text-[#F4B400]'
       case 'Presentation':
         return 'bg-amber-50 border-amber-200 text-amber-600'
       case 'Spreadsheet':
@@ -694,7 +694,7 @@ export default function Resources() {
   }
 
   return (
-    <div className="flex-grow w-full h-full text-slate-800 flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -704,8 +704,8 @@ export default function Resources() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -722,20 +722,20 @@ export default function Resources() {
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div className="text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>ERP</span>
             <span>/</span>
             <span className="text-brand-blue-600">Resources</span>
             {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-black leading-none font-sans">
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[9px] font-black leading-none font-sans">
                 Filters ({activeFiltersCount})
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
             Books & Resources
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1.5">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
             Share handouts, worksheets, reference booklets, syllabus files, and lecture videos with students and parents.
           </p>
         </div>
@@ -766,9 +766,9 @@ export default function Resources() {
               placeholder="Search title, tags, description..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-white shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
         </div>
       </div>
@@ -780,9 +780,9 @@ export default function Resources() {
           value={stats?.total || 0}
           subtitle="Materials uploaded"
           icon={BookOpen}
-          iconBgColor="bg-blue-50"
-          iconColor="text-blue-500"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          iconBgColor="bg-[#F4B400]/10"
+          iconColor="text-[#F4B400]"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="PDFs & Documents"
@@ -792,7 +792,7 @@ export default function Resources() {
           iconBgColor="bg-amber-50"
           iconColor="text-amber-500"
           valueColor="text-amber-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Videos & Media"
@@ -802,7 +802,7 @@ export default function Resources() {
           iconBgColor="bg-emerald-50"
           iconColor="text-emerald-500"
           valueColor="text-emerald-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Storage Used"
@@ -812,19 +812,19 @@ export default function Resources() {
           iconBgColor="bg-purple-50"
           iconColor="text-purple-500"
           valueColor="text-purple-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
       </div>
 
       {/* 3. Main Resources Table Panel */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
       >
         <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
           <table className="w-full text-left border-collapse">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
-              <tr className="h-14 bg-slate-50 sticky top-0 z-10">
+            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
+              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
                 <th className="pl-6 text-left w-[34%]">
                   <TableHeadSort
                     title="Title"
@@ -835,7 +835,7 @@ export default function Resources() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left w-[16%]">
+                <th className="px-4 relative bg-[#0A2238] text-left w-[16%]">
                   <TableHeaderFilter
                     type="category"
                     title={
@@ -856,7 +856,7 @@ export default function Resources() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left w-[12%]">
+                <th className="px-4 relative bg-[#0A2238] text-left w-[12%]">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -877,7 +877,7 @@ export default function Resources() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left w-[18%]">
+                <th className="px-4 relative bg-[#0A2238] text-left w-[18%]">
                   <TableHeaderFilter
                     type="subject"
                     title="Subject"
@@ -890,7 +890,7 @@ export default function Resources() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left w-[12%]">
+                <th className="px-4 relative bg-[#0A2238] text-left w-[12%]">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -911,7 +911,7 @@ export default function Resources() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left w-[10%]">
+                <th className="px-4 relative bg-[#0A2238] text-left w-[10%]">
                   <TableHeaderFilter
                     type="visibility"
                     title="Visibility"
@@ -928,13 +928,13 @@ export default function Resources() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100/50 text-[11px] font-bold text-slate-655">
+            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655">
               {loading && resources.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-20 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading resources catalog...</span>
+                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                      <span className="text-xs font-bold text-[#7F94AA]">Loading resources catalog...</span>
                     </div>
                   </td>
                 </tr>
@@ -950,16 +950,16 @@ export default function Resources() {
               ) : resources.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3 text-slate-400 bg-transparent">
-                      <Sparkles className="h-10 w-10 text-slate-300" />
+                    <div className="flex flex-col items-center justify-center gap-3 text-[#7F94AA] bg-transparent">
+                      <Sparkles className="h-10 w-10 text-[#7F94AA]" />
                       <div className="space-y-0.5">
                         <span className="text-xs font-black text-slate-655 block">No resources found</span>
-                        <span className="text-[10px] text-slate-400 font-semibold block">Upload notes, worksheets, manuals, and videos to share.</span>
+                        <span className="text-[10px] text-[#7F94AA] font-semibold block">Upload notes, worksheets, manuals, and videos to share.</span>
                       </div>
                       {isTeacherOrAdmin && (
                         <button
                           onClick={handleOpenCreate}
-                          className="h-9 px-5 rounded-full bg-blue-50 border border-blue-200 text-blue-600 font-extrabold cursor-pointer hover:bg-blue-100 transition-colors mt-2"
+                          className="h-9 px-5 rounded-full bg-[#F4B400]/10 border border-[#F4B400]/30 text-[#F4B400] font-extrabold cursor-pointer hover:bg-[#F4B400]/15 transition-colors mt-2"
                         >
                           Upload Resource
                         </button>
@@ -972,16 +972,16 @@ export default function Resources() {
                   <tr 
                     key={res._id}
                     onClick={() => handleOpenView(res)}
-                    className="h-[64px] hover:bg-slate-50/50 transition-colors duration-150 border-b border-slate-100/50 last:border-b-0 cursor-pointer"
+                    className="h-[64px] hover:bg-[#0A2238]/50 transition-colors duration-150 border-b border-[#284A68]/50 last:border-b-0 cursor-pointer"
                   >
-                    <td className="pl-6 font-extrabold text-slate-800">
+                    <td className="pl-6 font-extrabold text-[#F8FAFC]">
                       <div className="flex items-center gap-3">
                         {renderResourceTypeIcon(res.resourceType)}
                         
                         <div className="truncate flex flex-col justify-center min-w-0 pr-2">
-                          <span className="truncate text-xs font-extrabold text-slate-800">{res.title}</span>
+                          <span className="truncate text-xs font-extrabold text-[#F8FAFC]">{res.title}</span>
                           {res.fileName && (
-                            <span className="text-[9.5px] text-slate-400 font-medium block truncate mt-0.5 font-sans">
+                            <span className="text-[9.5px] text-[#7F94AA] font-medium block truncate mt-0.5 font-sans">
                               {res.fileName}
                             </span>
                           )}
@@ -989,24 +989,24 @@ export default function Resources() {
                       </div>
                     </td>
 
-                    <td className="px-4 text-slate-600 font-semibold">
+                    <td className="px-4 text-[#B6C5D6] font-semibold">
                       {res.category}
                     </td>
 
-                    <td className="px-4 text-slate-500 font-semibold">
+                    <td className="px-4 text-[#B6C5D6] font-semibold">
                       {res.class || '—'}
                     </td>
 
-                    <td className="px-4 text-slate-600 font-semibold">
+                    <td className="px-4 text-[#B6C5D6] font-semibold">
                       {res.subject?.name ? `${res.subject.name}${res.subject.code ? ` (${res.subject.code})` : ''}` : '—'}
                     </td>
 
-                    <td className="px-4 text-slate-500 font-semibold">
+                    <td className="px-4 text-[#B6C5D6] font-semibold">
                       {formatDateDisplay(res.publishAt)}
                     </td>
 
-                    <td className="px-4 text-slate-500">
-                      <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-650 text-[9.5px] font-extrabold leading-none inline-block">
+                    <td className="px-4 text-[#B6C5D6]">
+                      <span className="px-2.5 py-1 rounded-md bg-[#163554] text-[#B6C5D6] text-[9.5px] font-extrabold leading-none inline-block">
                         {res.visibility}
                       </span>
                     </td>
@@ -1075,7 +1075,7 @@ export default function Resources() {
         title={currentResource ? "Edit Resource" : "Upload New Resource"}
         size="lg"
       >
-        <form onSubmit={handleSaveResource} className="space-y-5 text-left text-xs font-bold text-slate-700 select-none">
+        <form onSubmit={handleSaveResource} className="space-y-5 text-left text-xs font-bold text-[#F8FAFC] select-none">
           <Input
             label="Resource Title *"
             type="text"
@@ -1099,11 +1099,11 @@ export default function Resources() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Category Select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Category *</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Category *</label>
               <select
                 value={formFields.category}
                 onChange={(e) => setFormFields(prev => ({ ...prev, category: e.target.value }))}
-                className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full"
+                className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
               >
                 {categories.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
@@ -1116,7 +1116,7 @@ export default function Resources() {
 
             {/* Visibility Select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Visibility Target *</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Visibility Target *</label>
               <select
                 value={formFields.visibility}
                 onChange={(e) => {
@@ -1128,7 +1128,7 @@ export default function Resources() {
                     subject: (val === 'Entire Institute' || val === 'Teachers Only' || val === 'Specific Class') ? '' : prev.subject
                   }))
                 }}
-                className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full"
+                className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
               >
                 {visibilities.map(vis => (
                   <option key={vis} value={vis}>{vis}</option>
@@ -1143,7 +1143,7 @@ export default function Resources() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Target Class Select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Class</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Class</label>
               <select
                 disabled={formFields.visibility !== 'Specific Class' && formFields.visibility !== 'Specific Subject'}
                 value={formFields.class}
@@ -1153,8 +1153,8 @@ export default function Resources() {
                   loadClassSubjects(val)
                 }}
                 className={cn(
-                  "h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full",
-                  (formFields.visibility !== 'Specific Class' && formFields.visibility !== 'Specific Subject') && "opacity-40 cursor-not-allowed bg-slate-50"
+                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
+                  (formFields.visibility !== 'Specific Class' && formFields.visibility !== 'Specific Subject') && "opacity-40 cursor-not-allowed bg-[#0A2238]"
                 )}
               >
                 <option value="">Select Target Class...</option>
@@ -1169,14 +1169,14 @@ export default function Resources() {
 
             {/* Target Subject Select */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Target Subject</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Target Subject</label>
               <select
                 disabled={formFields.visibility !== 'Specific Subject'}
                 value={formFields.subject}
                 onChange={(e) => setFormFields(prev => ({ ...prev, subject: e.target.value }))}
                 className={cn(
-                  "h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full",
-                  formFields.visibility !== 'Specific Subject' && "opacity-40 cursor-not-allowed bg-slate-50"
+                  "h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full",
+                  formFields.visibility !== 'Specific Subject' && "opacity-40 cursor-not-allowed bg-[#0A2238]"
                 )}
               >
                 <option value="">Select Target Subject...</option>
@@ -1197,20 +1197,20 @@ export default function Resources() {
           </div>
 
           {/* Resource attachments file selector */}
-          <div className="flex flex-col gap-4 border border-slate-100 p-4.5 rounded-2xl bg-slate-50/50">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Resource File or External Link</span>
+          <div className="flex flex-col gap-4 border border-[#284A68] p-4.5 rounded-2xl bg-[#0A2238]/50">
+            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Resource File or External Link</span>
             
             {/* Existing File Badge with Remove File Option in Edit Mode */}
             {currentResource && (currentResource.cloudPublicId || (currentResource.resourceUrl && !currentResource.externalUrl && !currentResource.youtubeId)) && (
               <div className="space-y-1.5">
-                <span className="text-[10px] text-slate-400 font-extrabold uppercase tracking-wider block">Currently Attached File</span>
+                <span className="text-[10px] text-[#7F94AA] font-extrabold uppercase tracking-wider block">Currently Attached File</span>
                 {!removeFile ? (
-                  <div className="flex items-center justify-between bg-white border border-slate-200 p-3 rounded-xl shadow-sm">
+                  <div className="flex items-center justify-between bg-[#102B45] border border-[#284A68] p-3 rounded-xl shadow-sm">
                     <div className="flex items-center gap-2.5 min-w-0 pr-2">
-                      <Paperclip className="h-4 w-4 text-blue-500 shrink-0" />
+                      <Paperclip className="h-4 w-4 text-[#F4B400] shrink-0" />
                       <div className="truncate">
-                        <span className="text-xs font-bold text-slate-800 block truncate">{currentResource.fileName || 'Attached File'}</span>
-                        <span className="text-[10px] text-slate-400 font-semibold block">{formatFileSize(currentResource.fileSize)}</span>
+                        <span className="text-xs font-bold text-[#F8FAFC] block truncate">{currentResource.fileName || 'Attached File'}</span>
+                        <span className="text-[10px] text-[#7F94AA] font-semibold block">{formatFileSize(currentResource.fileSize)}</span>
                       </div>
                     </div>
                     <button
@@ -1228,7 +1228,7 @@ export default function Resources() {
                     <button
                       type="button"
                       onClick={() => setRemoveFile(false)}
-                      className="h-7 px-3 rounded-lg bg-white hover:bg-slate-100 text-slate-700 text-[10px] font-extrabold cursor-pointer border border-slate-200"
+                      className="h-7 px-3 rounded-lg bg-[#102B45] hover:bg-[#163554] text-[#F8FAFC] text-[10px] font-extrabold cursor-pointer border border-[#284A68]"
                     >
                       Undo Removal
                     </button>
@@ -1240,12 +1240,12 @@ export default function Resources() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
               {/* File Attachment Selector */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">
                   Upload File (Max 50MB, Videos 500MB)
                 </label>
                 <div className="flex items-center gap-3 h-10">
-                  <label className="h-10 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-slate-600 transition-colors bg-white select-none shadow-sm shrink-0">
-                    <Paperclip className="h-4 w-4 text-blue-500" />
+                  <label className="h-10 px-4 rounded-xl border border-[#284A68] hover:bg-[#163554] flex items-center justify-center gap-1.5 cursor-pointer text-xs font-bold text-[#B6C5D6] transition-colors bg-[#102B45] select-none shadow-sm shrink-0">
+                    <Paperclip className="h-4 w-4 text-[#F4B400]" />
                     <span>Choose File</span>
                     <input 
                       type="file" 
@@ -1259,7 +1259,7 @@ export default function Resources() {
                       className="hidden" 
                     />
                   </label>
-                  <span className="text-[10px] text-slate-500 font-extrabold max-w-[150px] truncate">
+                  <span className="text-[10px] text-[#B6C5D6] font-extrabold max-w-[150px] truncate">
                     {selectedFile ? selectedFile.name : (removeFile ? 'File removed' : (currentResource?.cloudPublicId ? 'Using attached file' : 'No file selected'))}
                   </span>
                 </div>
@@ -1267,7 +1267,7 @@ export default function Resources() {
 
               {/* External Video / Drive Link Input */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">
+                <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">
                   OR External URL (Drive, YouTube, Shorts, MP4)
                 </label>
                 <input
@@ -1280,7 +1280,7 @@ export default function Resources() {
                       setSelectedFile(null)
                     }
                   }}
-                  className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-blue-500 transition-colors w-full"
+                  className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-[#F4B400] transition-colors w-full"
                 />
               </div>
             </div>
@@ -1300,17 +1300,17 @@ export default function Resources() {
           />
 
           {/* Publishing workflow radios */}
-          <div className="flex flex-col gap-2 border border-slate-100 p-4 rounded-2xl bg-slate-50/50">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Publishing</span>
+          <div className="flex flex-col gap-2 border border-[#284A68] p-4 rounded-2xl bg-[#0A2238]/50">
+            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Publishing</span>
             
             {currentResource && currentResource.status === 'Published' ? (
-              <div className="text-xs font-semibold text-slate-500 flex items-center gap-1.5 py-1">
+              <div className="text-xs font-semibold text-[#B6C5D6] flex items-center gap-1.5 py-1">
                 <Check className="h-4 w-4 text-emerald-500" />
                 <span>Published Immediately ({formatDateDisplay(currentResource.publishAt)})</span>
               </div>
             ) : (
               <div className="flex flex-col gap-2.5 mt-1 select-none">
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#F8FAFC]">
                   <input
                     type="radio"
                     name="publishMode"
@@ -1321,7 +1321,7 @@ export default function Resources() {
                   />
                   <span>Publish Instantly</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                <label className="flex items-center gap-2 cursor-pointer text-xs font-semibold text-[#F8FAFC]">
                   <input
                     type="radio"
                     name="publishMode"
@@ -1350,12 +1350,12 @@ export default function Resources() {
             </div>
           )}
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 mt-4 select-none">
+          <div className="flex justify-end gap-2 border-t border-[#284A68] pt-4 mt-4 select-none">
             <Button
               type="button"
               variant="outline"
               onClick={() => setIsAddEditModalOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
             >
               Cancel
             </Button>
@@ -1386,10 +1386,10 @@ export default function Resources() {
       >
         {currentResource && (
           <div className="space-y-5 text-left text-xs font-semibold text-slate-655">
-            <div className="border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase mb-1 select-none">
+            <div className="border-b border-[#284A68] pb-4">
+              <div className="flex items-center gap-2 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase mb-1 select-none">
                 <span>Category:</span>
-                <span className="text-slate-600 bg-slate-100 px-2 py-0.5 rounded text-[8px] font-black">
+                <span className="text-[#B6C5D6] bg-[#163554] px-2 py-0.5 rounded text-[8px] font-black">
                   {currentResource.category}
                 </span>
                 <span className={cn(
@@ -1399,11 +1399,11 @@ export default function Resources() {
                   {currentResource.resourceType}
                 </span>
               </div>
-              <h3 className="text-lg font-black text-slate-800 tracking-tight mt-1.5 leading-snug">
+              <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight mt-1.5 leading-snug">
                 {currentResource.title}
               </h3>
               {currentResource.description && (
-                <p className="text-[11px] font-bold text-slate-400 mt-2">
+                <p className="text-[11px] font-bold text-[#7F94AA] mt-2">
                   {currentResource.description}
                 </p>
               )}
@@ -1412,7 +1412,7 @@ export default function Resources() {
             {/* Embedded preview player logic */}
             <div className="w-full">
               {(currentResource.resourceType === 'YouTube Video' || currentResource.youtubeId) ? (
-                <div className="w-full aspect-video rounded-2xl overflow-hidden border border-slate-100 shadow-sm bg-black">
+                <div className="w-full aspect-video rounded-2xl overflow-hidden border border-[#284A68] shadow-sm bg-black">
                   <iframe
                     src={`https://www.youtube.com/embed/${currentResource.youtubeId || extractYoutubeId(currentResource.externalUrl || currentResource.resourceUrl)}`}
                     title={currentResource.title}
@@ -1427,16 +1427,16 @@ export default function Resources() {
                   controls
                   autoPlay
                   src={currentResource.resourceUrl}
-                  className="w-full aspect-video rounded-2xl border border-slate-100 bg-black shadow-sm"
+                  className="w-full aspect-video rounded-2xl border border-[#284A68] bg-black shadow-sm"
                 />
               ) : currentResource.resourceType === 'PDF' ? (
                 <iframe
                   src={currentResource.resourceUrl}
                   title={currentResource.title}
-                  className="w-full h-[450px] rounded-2xl border border-slate-100 shadow-sm"
+                  className="w-full h-[450px] rounded-2xl border border-[#284A68] shadow-sm"
                 />
               ) : currentResource.resourceType === 'Image' ? (
-                <div className="flex justify-center bg-slate-50 border border-slate-100 p-4 rounded-2xl max-h-[400px] overflow-hidden">
+                <div className="flex justify-center bg-[#0A2238] border border-[#284A68] p-4 rounded-2xl max-h-[400px] overflow-hidden">
                   <img 
                     src={currentResource.resourceUrl} 
                     alt={currentResource.title} 
@@ -1447,98 +1447,98 @@ export default function Resources() {
                 <iframe
                   src={`https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(currentResource.resourceUrl)}`}
                   title={currentResource.title}
-                  className="w-full h-[450px] rounded-2xl border border-slate-100 shadow-sm"
+                  className="w-full h-[450px] rounded-2xl border border-[#284A68] shadow-sm"
                 />
               ) : (
-                <div className="bg-slate-50 border border-slate-100 p-8 rounded-2xl flex flex-col items-center justify-center gap-3">
+                <div className="bg-[#0A2238] border border-[#284A68] p-8 rounded-2xl flex flex-col items-center justify-center gap-3">
                   <FileText className="h-12 w-12 text-slate-350" />
                   <div className="text-center space-y-1">
-                    <span className="text-xs font-bold text-slate-700 block">No inline preview available</span>
-                    <span className="text-[10px] text-slate-400 font-medium block">You can view or download this resource using the action below.</span>
+                    <span className="text-xs font-bold text-[#F8FAFC] block">No inline preview available</span>
+                    <span className="text-[10px] text-[#7F94AA] font-medium block">You can view or download this resource using the action below.</span>
                   </div>
                 </div>
               )}
             </div>
 
             {/* Metadata information block */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-slate-100 pt-4.5 text-[11px] select-none">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 border-t border-[#284A68] pt-4.5 text-[11px] select-none">
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Target Class</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Target Class</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentResource.class || 'Entire Institute'}
                 </span>
               </div>
 
               {currentResource.subject && (
                 <div>
-                  <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Subject</span>
-                  <span className="text-slate-700 block mt-1 font-bold">
+                  <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Subject</span>
+                  <span className="text-[#F8FAFC] block mt-1 font-bold">
                     {currentResource.subject.name || currentResource.subject}
                   </span>
                 </div>
               )}
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Uploaded By</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Uploaded By</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentResource.uploadedBy?.name || 'Academic Admin'}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Publish Date</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Publish Date</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {formatDateDisplay(currentResource.publishAt)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Downloads</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Downloads</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentResource.downloadCount || 0} times
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Views Count</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Views Count</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentResource.viewCount || 0} views
                 </span>
               </div>
 
               {currentResource.fileSize > 0 && (
                 <div>
-                  <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">File Size</span>
-                  <span className="text-slate-700 block mt-1 font-bold">
+                  <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">File Size</span>
+                  <span className="text-[#F8FAFC] block mt-1 font-bold">
                     {formatFileSize(currentResource.fileSize)}
                   </span>
                 </div>
               )}
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Visibility</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Visibility</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {currentResource.visibility}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Last Updated</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Last Updated</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {formatDateDisplay(currentResource.updatedAt)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Last Viewed</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Last Viewed</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {formatDateDisplay(currentResource.lastViewedAt)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Most Active Class</span>
-                <span className="text-slate-700 block mt-1 font-bold">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Most Active Class</span>
+                <span className="text-[#F8FAFC] block mt-1 font-bold">
                   {getMostActiveClass(currentResource.classAnalytics)}
                 </span>
               </div>
@@ -1546,11 +1546,11 @@ export default function Resources() {
 
             {/* Render tags */}
             {currentResource.tags && currentResource.tags.length > 0 && (
-              <div className="border-t border-slate-100 pt-3">
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Tags</span>
+              <div className="border-t border-[#284A68] pt-3">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Tags</span>
                 <div className="flex flex-wrap gap-1.5 mt-1.5">
                   {currentResource.tags.map(tag => (
-                    <span key={tag} className="px-2.5 py-0.5 rounded-full bg-slate-50 border border-slate-100 text-slate-500 text-[9px] font-bold">
+                    <span key={tag} className="px-2.5 py-0.5 rounded-full bg-[#0A2238] border border-[#284A68] text-[#B6C5D6] text-[9px] font-bold">
                       #{tag}
                     </span>
                   ))}
@@ -1558,13 +1558,13 @@ export default function Resources() {
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-4 border-t border-slate-100 select-none">
-              <span className="text-[10px] text-slate-400 font-bold">Uploaded on {formatDateDisplay(currentResource.createdAt)}</span>
+            <div className="flex justify-between items-center pt-4 border-t border-[#284A68] select-none">
+              <span className="text-[10px] text-[#7F94AA] font-bold">Uploaded on {formatDateDisplay(currentResource.createdAt)}</span>
               <div className="flex gap-2">
                 <Button
                   variant="outline"
                   onClick={() => setIsViewModalOpen(false)}
-                  className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+                  className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
                 >
                   Close
                 </Button>
@@ -1590,7 +1590,7 @@ export default function Resources() {
         title="Delete Resource"
         size="sm"
       >
-        <div className="space-y-5 text-left text-xs font-bold text-slate-700">
+        <div className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
           <div className="flex items-start gap-3 bg-red-50 p-4.5 rounded-2xl border border-red-100 text-red-700">
             <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -1601,11 +1601,11 @@ export default function Resources() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 select-none">
+          <div className="flex justify-end gap-2 pt-2 border-t border-[#284A68] select-none">
             <Button
               variant="outline"
               onClick={() => setIsDeleteConfirmOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
             >
               Cancel
             </Button>

@@ -8,7 +8,7 @@ export const RoleRoute = ({ children, allowedRoles, requiredPermission }) => {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-white">
+      <div className="flex h-screen w-screen items-center justify-center bg-[#102B45]">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-blue-500 border-t-transparent" />
       </div>
     )

@@ -27,7 +27,7 @@ export const ResetOptionsSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-red-200 overflow-hidden ${isMatch ? 'ring-2 ring-red-500 ring-offset-2' : ''}`}>
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-red-200 overflow-hidden ${isMatch ? 'ring-2 ring-red-500 ring-offset-2' : ''}`}>
       <div className="px-6 py-5 border-b border-red-100 bg-red-50 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-red-100 text-red-600 rounded-lg">
@@ -62,7 +62,7 @@ export const ResetOptionsSection = ({ sectionId, searchQuery }) => {
                   <button 
                     onClick={() => setConfirming(false)}
                     disabled={isResetting}
-                    className="px-4 py-2 bg-white text-slate-700 border border-slate-300 text-sm font-bold rounded-lg hover:bg-slate-50"
+                    className="px-4 py-2 bg-[#102B45] text-[#F8FAFC] border border-[#284A68] text-sm font-bold rounded-lg hover:bg-[#0A2238]"
                   >
                     Cancel
                   </button>
@@ -73,8 +73,8 @@ export const ResetOptionsSection = ({ sectionId, searchQuery }) => {
         ) : (
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="text-sm font-bold text-slate-900">Restore Factory Settings</h4>
-              <p className="text-sm text-slate-500 mt-1">Revert all appearance and personalization settings to default.</p>
+              <h4 className="text-sm font-bold text-[#F8FAFC]">Restore Factory Settings</h4>
+              <p className="text-sm text-[#B6C5D6] mt-1">Revert all appearance and personalization settings to default.</p>
             </div>
             <button 
               onClick={() => setConfirming(true)}

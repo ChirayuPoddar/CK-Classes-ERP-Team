@@ -64,30 +64,30 @@ export const DisasterRecoverySection = ({ initialData, sectionId, searchQuery })
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Service Level Objectives</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Service Level Objectives</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Recovery Point Objective (RPO) - Hours</label>
-                <input type="number" {...register('rpo')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-xs text-slate-500">Maximum acceptable amount of data loss measured in time.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Recovery Point Objective (RPO) - Hours</label>
+                <input type="number" {...register('rpo')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">Maximum acceptable amount of data loss measured in time.</p>
                 {errors.rpo && <p className="mt-1 text-xs text-red-600">{errors.rpo.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Recovery Time Objective (RTO) - Hours</label>
-                <input type="number" {...register('rto')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-xs text-slate-500">Maximum acceptable downtime before system is restored.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Recovery Time Objective (RTO) - Hours</label>
+                <input type="number" {...register('rto')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">Maximum acceptable downtime before system is restored.</p>
                 {errors.rto && <p className="mt-1 text-xs text-red-600">{errors.rto.message}</p>}
               </div>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Preparedness</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Preparedness</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Emergency Contacts (Email)</label>
-                <textarea {...register('emergencyContacts')} disabled={!isEditing} rows="2" placeholder="Comma separated emails" className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70"></textarea>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Emergency Contacts (Email)</label>
+                <textarea {...register('emergencyContacts')} disabled={!isEditing} rows="2" placeholder="Comma separated emails" className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70"></textarea>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Recovery Drill Schedule</label>
-                <select {...register('recoveryTestSchedule')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Recovery Drill Schedule</label>
+                <select {...register('recoveryTestSchedule')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="Monthly">Monthly</option>
                   <option value="Quarterly">Quarterly</option>
                   <option value="Annually">Annually</option>

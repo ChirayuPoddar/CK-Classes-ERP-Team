@@ -31,11 +31,11 @@ export const EmergencyControlsSection = ({ sectionId, searchQuery }) => {
     { id: 'lockdown_mode', label: 'Emergency Lockdown', description: 'Blocks all incoming logins and API requests completely.', icon: ShieldAlert, color: 'text-red-700', bg: 'bg-red-50', hover: 'hover:bg-red-100', border: 'border-red-200' },
     { id: 'maintenance_mode', label: 'Maintenance Mode', description: 'Displays a friendly maintenance page to all non-admins.', icon: PowerOff, color: 'text-orange-700', bg: 'bg-orange-50', hover: 'hover:bg-orange-100', border: 'border-orange-200' },
     { id: 'readonly_mode', label: 'Enable Read-Only Mode', description: 'Prevents all database writes/updates system-wide.', icon: Shield, color: 'text-indigo-700', bg: 'bg-indigo-50', hover: 'hover:bg-indigo-100', border: 'border-indigo-200' },
-    { id: 'generate_report', label: 'Generate Security Report', description: 'Compiles a forensic report of recent incidents.', icon: DownloadCloud, color: 'text-slate-700', bg: 'bg-slate-50', hover: 'hover:bg-slate-100', border: 'border-slate-200' }
+    { id: 'generate_report', label: 'Generate Security Report', description: 'Compiles a forensic report of recent incidents.', icon: DownloadCloud, color: 'text-[#F8FAFC]', bg: 'bg-[#0A2238]', hover: 'hover:bg-[#163554]', border: 'border-[#284A68]' }
   ];
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-red-200 overflow-hidden ${isMatch ? 'ring-2 ring-red-500 ring-offset-2' : ''}`}>
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-red-200 overflow-hidden ${isMatch ? 'ring-2 ring-red-500 ring-offset-2' : ''}`}>
       <div className="px-6 py-5 border-b border-red-100 bg-red-50 flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-red-100 text-red-600 rounded-lg">
@@ -73,7 +73,7 @@ export const EmergencyControlsSection = ({ sectionId, searchQuery }) => {
                   }
                 }}
                 disabled={activeAction !== null}
-                className={cn("px-3 py-1.5 text-xs font-bold rounded shadow-sm shrink-0 ml-4 transition-colors", action.bg, action.color, action.border, "border bg-white hover:bg-white/50 disabled:opacity-50")}
+                className={cn("px-3 py-1.5 text-xs font-bold rounded shadow-sm shrink-0 ml-4 transition-colors", action.bg, action.color, action.border, "border bg-[#102B45] hover:bg-[#102B45]/50 disabled:opacity-50")}
               >
                 {activeAction === action.id ? 'Executing...' : 'Execute'}
               </button>

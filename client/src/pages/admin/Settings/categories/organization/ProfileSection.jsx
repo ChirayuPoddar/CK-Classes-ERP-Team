@@ -88,12 +88,12 @@ export const ProfileSection = ({ initialData, sectionId, searchQuery }) => {
           {/* Logo & Banner Preview Area */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
             <div className="lg:col-span-1">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">School Logo</label>
-              <div className="relative group w-32 h-32 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">School Logo</label>
+              <div className="relative group w-32 h-32 rounded-xl border-2 border-dashed border-[#284A68] flex items-center justify-center bg-[#0A2238] overflow-hidden">
                 {logoUrl ? (
                   <img src={logoUrl} alt="Logo preview" className="w-full h-full object-contain p-2" />
                 ) : (
-                  <ImageIcon className="h-8 w-8 text-slate-400" />
+                  <ImageIcon className="h-8 w-8 text-[#7F94AA]" />
                 )}
                 {isEditing && (
                   <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
@@ -106,20 +106,20 @@ export const ProfileSection = ({ initialData, sectionId, searchQuery }) => {
                   type="text"
                   placeholder="Logo URL"
                   {...register('logoUrl')}
-                  className="mt-2 block w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  className="mt-2 block w-full px-3 py-2 text-sm border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
                 />
               )}
             </div>
 
             <div className="lg:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">School Banner</label>
-              <div className="relative group w-full h-32 rounded-xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 overflow-hidden">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">School Banner</label>
+              <div className="relative group w-full h-32 rounded-xl border-2 border-dashed border-[#284A68] flex items-center justify-center bg-[#0A2238] overflow-hidden">
                 {bannerUrl ? (
                   <img src={bannerUrl} alt="Banner preview" className="w-full h-full object-cover" />
                 ) : (
                   <div className="text-center">
-                    <ImageIcon className="h-8 w-8 text-slate-400 mx-auto mb-1" />
-                    <span className="text-xs text-slate-500">Banner Image</span>
+                    <ImageIcon className="h-8 w-8 text-[#7F94AA] mx-auto mb-1" />
+                    <span className="text-xs text-[#B6C5D6]">Banner Image</span>
                   </div>
                 )}
                 {isEditing && (
@@ -133,7 +133,7 @@ export const ProfileSection = ({ initialData, sectionId, searchQuery }) => {
                   type="text"
                   placeholder="Banner URL"
                   {...register('bannerUrl')}
-                  className="mt-2 block w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
+                  className="mt-2 block w-full px-3 py-2 text-sm border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500"
                 />
               )}
             </div>
@@ -141,39 +141,39 @@ export const ProfileSection = ({ initialData, sectionId, searchQuery }) => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="col-span-1 md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">School Name *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">School Name *</label>
               <input
                 type="text"
                 {...register('schoolName')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.schoolName && <p className="mt-1 text-sm text-red-600">{errors.schoolName.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Short Name *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Short Name *</label>
               <input
                 type="text"
                 {...register('shortName')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.shortName && <p className="mt-1 text-sm text-red-600">{errors.shortName.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Tagline / Motto</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Tagline / Motto</label>
               <input
                 type="text"
                 {...register('tagline')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">School Type *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">School Type *</label>
               <select
                 {...register('schoolType')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-[#102B45]"
               >
                 <option value="">Select Type</option>
                 <option value="Primary">Primary</option>
@@ -186,60 +186,60 @@ export const ProfileSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Affiliation Board *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Affiliation Board *</label>
               <input
                 type="text"
                 {...register('affiliationBoard')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.affiliationBoard && <p className="mt-1 text-sm text-red-600">{errors.affiliationBoard.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Institution Code *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Institution Code *</label>
               <input
                 type="text"
                 {...register('institutionCode')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.institutionCode && <p className="mt-1 text-sm text-red-600">{errors.institutionCode.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Registration Number</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Registration Number</label>
               <input
                 type="text"
                 {...register('registrationNumber')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Established Year</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Established Year</label>
               <input
                 type="number"
                 {...register('establishedYear')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.establishedYear && <p className="mt-1 text-sm text-red-600">{errors.establishedYear.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Principal / Head Name *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Principal / Head Name *</label>
               <input
                 type="text"
                 {...register('principalName')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.principalName && <p className="mt-1 text-sm text-red-600">{errors.principalName.message}</p>}
             </div>
 
             <div className="col-span-1 md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Description / About School</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Description / About School</label>
               <textarea
                 rows={3}
                 {...register('description')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm resize-none"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm resize-none"
               />
             </div>
           </div>

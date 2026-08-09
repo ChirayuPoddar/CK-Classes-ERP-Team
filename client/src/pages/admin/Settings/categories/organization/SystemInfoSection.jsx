@@ -31,8 +31,8 @@ export const SystemInfoSection = ({ sectionId, searchQuery }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-6 gap-x-8">
           {systemInfo.map((info, idx) => (
             <div key={idx}>
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">{info.label}</p>
-              <p className="text-sm font-medium text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              <p className="text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider mb-1">{info.label}</p>
+              <p className="text-sm font-medium text-[#F8FAFC] bg-[#0A2238] border border-[#284A68] rounded-lg px-3 py-2">
                 {info.value}
               </p>
             </div>

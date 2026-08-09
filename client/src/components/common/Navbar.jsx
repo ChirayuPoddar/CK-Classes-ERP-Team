@@ -43,58 +43,56 @@ export const Navbar = ({ collapsed }) => {
       animate={{ left: collapsed ? 128 : 344 }}
       transition={{ type: 'tween', ease: 'easeInOut', duration: 0.2 }}
       style={{
-        backgroundColor: 'rgba(255, 255, 255, 0.72)',
-        backdropFilter: 'blur(36px)',
-        WebkitBackdropFilter: 'blur(36px)',
-        border: '1px solid rgba(255, 255, 255, 0.55)',
-        boxShadow: '0 10px 40px rgba(15, 23, 42, 0.04)',
+        backgroundColor: '#0A2238',
+        borderBottom: '1px solid #284A68',
+        boxShadow: '0 10px 30px rgba(0, 0, 0, 0.4)',
       }}
-      className="fixed top-5 right-10 h-[76px] z-20 rounded-[26px] flex items-center justify-between px-6 select-none"
+      className="fixed top-5 right-10 h-[76px] z-20 rounded-[26px] flex items-center justify-between px-6 select-none border border-[#284A68]"
     >
       {/* LEFT SECTION: Small Breadcrumbs */}
       <div className="flex items-center gap-1.5 shrink-0 text-left">
         {getBreadcrumbs()}
       </div>
 
-      {/* CENTER SECTION: Expandable Glass Command Search Bar */}
+      {/* CENTER SECTION: Expandable Search Bar */}
       <div className="flex-1 flex justify-center px-4 max-md:hidden">
         <motion.div 
           animate={{ 
             scale: searchFocused ? 1.01 : 1,
             width: searchFocused ? 420 : 380,
-            boxShadow: searchFocused ? '0 12px 30px rgba(37,99,235,0.06)' : '0 2px 8px rgba(0,0,0,0.01)'
+            boxShadow: searchFocused ? '0 12px 30px rgba(244,180,0,0.15)' : '0 2px 8px rgba(0,0,0,0.2)'
           }}
           transition={springConfig}
           className={cn(
-            "relative h-[54px] rounded-full border flex items-center bg-white/40 backdrop-blur-sm transition-all duration-300 px-4",
-            searchFocused ? "border-blue-500/40 ring-4 ring-blue-50/50 bg-white" : "border-slate-200/50"
+            "relative h-[54px] rounded-full border flex items-center bg-[#102B45] transition-all duration-300 px-4",
+            searchFocused ? "border-[#F4B400] ring-2 ring-[#F4B400]/30" : "border-[#284A68]"
           )}
         >
-          <Search className="h-4.5 w-4.5 text-slate-400 shrink-0" />
+          <Search className="h-4.5 w-4.5 text-[#F4B400] shrink-0" />
           <input
             type="text"
             placeholder="Search students, teachers, homework..."
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            className="w-full h-full pl-3 pr-12 text-xs font-semibold bg-transparent text-slate-800 placeholder-slate-400 focus:outline-none"
+            className="w-full h-full pl-3 pr-12 text-xs font-semibold bg-transparent text-[#F8FAFC] placeholder-[#7F94AA] focus:outline-none"
           />
-          <kbd className="absolute right-4 h-6 px-2 rounded-full border border-slate-200 bg-white text-[9px] font-black text-slate-400 flex items-center justify-center shadow-sm select-none">
+          <kbd className="absolute right-4 h-6 px-2 rounded-full border border-[#284A68] bg-[#0A2238] text-[9px] font-black text-[#B6C5D6] flex items-center justify-center shadow-sm select-none">
             ⌘ K
           </kbd>
         </motion.div>
       </div>
 
-      {/* RIGHT SECTION: Action Triggers & Glass Profile Widget */}
+      {/* RIGHT SECTION: Action Triggers & Profile Widget */}
       <div className="flex items-center gap-3.5 shrink-0">
         
-        {/* Create Button (Height 48px, blue-to-purple gradient) */}
+        {/* Create Button (Gold) */}
         <motion.button 
           whileHover={{ y: -2, scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
-          className="h-12 px-5 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-premium-1 cursor-pointer border border-blue-400/20 active:scale-95"
+          className="h-12 px-5 rounded-full bg-[#F4B400] hover:bg-[#FFD54F] text-[#061826] text-xs font-extrabold flex items-center gap-1.5 shadow-md cursor-pointer border border-[#F4B400] active:scale-95 transition-all"
         >
           <motion.div whileHover={{ rotate: 90 }} transition={{ duration: 0.2 }}>
-            <Plus className="h-4 w-4 text-white" />
+            <Plus className="h-4 w-4 text-[#061826]" />
           </motion.div>
           <span>Create</span>
         </motion.button>
@@ -103,7 +101,7 @@ export const Navbar = ({ collapsed }) => {
         <motion.button 
           whileHover={{ y: -2, scale: 1.08, rotate: -4 }}
           whileTap={{ scale: 0.95 }}
-          className="h-11 w-11 rounded-full border border-slate-200/60 bg-white/50 backdrop-blur flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-all"
+          className="h-11 w-11 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] shadow-sm cursor-pointer transition-all"
         >
           <MessageSquare className="h-4 w-4" />
         </motion.button>
@@ -112,7 +110,7 @@ export const Navbar = ({ collapsed }) => {
         <motion.button 
           whileHover={{ y: -2, scale: 1.08, rotate: 12 }}
           whileTap={{ scale: 0.95 }}
-          className="h-11 w-11 rounded-full border border-slate-200/60 bg-white/50 backdrop-blur flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer transition-all"
+          className="h-11 w-11 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] shadow-sm cursor-pointer transition-all"
         >
           <Sun className="h-4 w-4" />
         </motion.button>
@@ -121,28 +119,28 @@ export const Navbar = ({ collapsed }) => {
         <motion.button 
           whileHover={{ y: -2, scale: 1.08, rotate: 6 }}
           whileTap={{ scale: 0.95 }}
-          className="h-11 w-11 rounded-full border border-slate-200/60 bg-white/50 backdrop-blur flex items-center justify-center text-slate-400 hover:text-slate-700 shadow-sm cursor-pointer relative transition-all"
+          className="h-11 w-11 rounded-full border border-[#284A68] bg-[#102B45] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] shadow-sm cursor-pointer relative transition-all"
         >
           <Bell className="h-4 w-4" />
-          <span className="absolute top-3.5 right-3.5 h-1.5 w-1.5 rounded-full bg-brand-orange-500 ring-2 ring-white animate-pulse" />
+          <span className="absolute top-3.5 right-3.5 h-1.5 w-1.5 rounded-full bg-[#F4B400] ring-2 ring-[#102B45] animate-pulse" />
         </motion.button>
 
-        {/* Floating Profile Widget Card */}
+        {/* Profile Widget Card */}
         <motion.div 
           whileHover={{ y: -2, scale: 1.02 }}
-          className="flex items-center gap-2.5 pl-3 pr-4 py-1.5 border border-slate-200/50 rounded-full bg-white/50 backdrop-blur-sm cursor-pointer hover:bg-white transition-all shadow-sm max-sm:hidden"
+          className="flex items-center gap-2.5 pl-3 pr-4 py-1.5 border border-[#284A68] rounded-full bg-[#102B45] hover:bg-[#163554] cursor-pointer transition-all shadow-sm max-sm:hidden"
         >
           <div className="relative shrink-0 flex items-center justify-center p-[2px]">
-            <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center font-black text-xs text-white shadow-sm">
+            <div className="h-8 w-8 rounded-full bg-[#F4B400] flex items-center justify-center font-black text-xs text-[#061826] shadow-sm">
               {user?.firstName ? user.firstName[0].toUpperCase() : 'U'}
             </div>
-            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-white shadow-sm" />
+            <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 border-2 border-[#102B45] shadow-sm" />
           </div>
           <div className="text-left leading-none max-lg:hidden">
-            <h4 className="text-xs font-bold text-slate-800">{user?.firstName}</h4>
-            <span className="text-[9px] font-bold text-slate-400 capitalize block mt-0.5">{user?.role}</span>
+            <h4 className="text-xs font-bold text-[#F8FAFC]">{user?.firstName}</h4>
+            <span className="text-[9px] font-bold text-[#B6C5D6] capitalize block mt-0.5">{user?.role}</span>
           </div>
-          <ChevronDown className="h-3 w-3 text-slate-400 max-lg:hidden" />
+          <ChevronDown className="h-3 w-3 text-[#B6C5D6] max-lg:hidden" />
         </motion.div>
 
       </div>

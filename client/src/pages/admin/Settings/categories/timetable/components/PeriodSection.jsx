@@ -67,48 +67,48 @@ export const PeriodSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Period Duration (mins) *</label>
-              <input type="number" {...register('periodDuration')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Period Duration (mins) *</label>
+              <input type="number" {...register('periodDuration')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.periodDuration && <p className="mt-1 text-sm text-red-600">{errors.periodDuration.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Short Break Duration (mins) *</label>
-              <input type="number" {...register('breakDuration')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Short Break Duration (mins) *</label>
+              <input type="number" {...register('breakDuration')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.breakDuration && <p className="mt-1 text-sm text-red-600">{errors.breakDuration.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Lunch Duration (mins) *</label>
-              <input type="number" {...register('lunchDuration')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Lunch Duration (mins) *</label>
+              <input type="number" {...register('lunchDuration')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.lunchDuration && <p className="mt-1 text-sm text-red-600">{errors.lunchDuration.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Number of Short Breaks *</label>
-              <input type="number" {...register('shortBreaks')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white" />
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Number of Short Breaks *</label>
+              <input type="number" {...register('shortBreaks')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]" />
               {errors.shortBreaks && <p className="mt-1 text-sm text-red-600">{errors.shortBreaks.message}</p>}
             </div>
 
-            <div className="md:col-span-4 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="md:col-span-4 pt-4 border-t border-[#284A68] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('hasAssembly')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Include Assembly Period</span>
+                <input type="checkbox" {...register('hasAssembly')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Include Assembly Period</span>
               </label>
 
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('hasActivity')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Include Activity Period</span>
+                <input type="checkbox" {...register('hasActivity')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Include Activity Period</span>
               </label>
 
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('allowDoublePeriods')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Allow Double Periods</span>
+                <input type="checkbox" {...register('allowDoublePeriods')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Allow Double Periods</span>
               </label>
 
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('allowTriplePeriods')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Allow Triple Periods</span>
+                <input type="checkbox" {...register('allowTriplePeriods')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Allow Triple Periods</span>
               </label>
             </div>
 

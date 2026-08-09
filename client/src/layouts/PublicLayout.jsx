@@ -23,7 +23,7 @@ export const PublicLayout = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white flex flex-col selection:bg-brand-blue-500 selection:text-white">
+    <div className="min-h-screen bg-[#102B45] flex flex-col selection:bg-brand-blue-500 selection:text-white">
       {/* Sticky Premium Navbar */}
       <motion.header
         initial={{ y: -20, opacity: 0 }}
@@ -32,7 +32,7 @@ export const PublicLayout = () => {
         className={cn(
           "fixed top-0 left-0 right-0 z-50 h-16 transition-all duration-300 flex items-center justify-between px-8 md:px-16 w-full border-b border-transparent",
           scrolled 
-            ? "bg-white/80 backdrop-blur-md border-b-[var(--border-light)] shadow-premium-1" 
+            ? "bg-[#102B45]/80 backdrop-blur-md border-b-[var(--border-light)] shadow-premium-1" 
             : "bg-transparent"
         )}
       >

@@ -33,7 +33,7 @@ export const DashboardLayout = () => {
   ].includes(location.pathname)
 
   return (
-    <div className={cn("bg-[#F8F9FB] text-[var(--text-primary)]", isNoNavbarPage ? "h-screen overflow-hidden" : "min-h-screen")}>
+    <div className={cn("bg-[#061826] text-[#F8FAFC]", isNoNavbarPage ? "h-screen overflow-hidden" : "min-h-screen")}>
       {/* 1. Desktop Sidebar (floating layout, margins left/top/bottom, hidden on mobile/tablet) */}
       <div className="max-md:hidden">
         <Sidebar collapsed={collapsed} onToggleCollapse={toggleCollapse} />

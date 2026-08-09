@@ -80,15 +80,15 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between bg-[#0A2238]">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <UploadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Data Import Wizard</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Securely upload and validate bulk records into the ERP.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Data Import Wizard</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Securely upload and validate bulk records into the ERP.</p>
           </div>
         </div>
       </div>
@@ -98,7 +98,7 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
         {/* Wizard Progress Bar */}
         <div className="mb-8 hidden sm:block">
           <div className="flex items-center justify-between relative">
-            <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-slate-200 z-0"></div>
+            <div className="absolute left-0 top-1/2 transform -translate-y-1/2 w-full h-1 bg-[#163554] z-0"></div>
             <div className="absolute left-0 top-1/2 transform -translate-y-1/2 h-1 bg-indigo-600 z-0 transition-all duration-300" style={{ width: `${((step - 1) / 5) * 100}%` }}></div>
             
             {[
@@ -111,11 +111,11 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
             ].map(s => (
               <div key={s.num} className="relative z-10 flex flex-col items-center">
                 <div className={cn("w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border-2 transition-colors", 
-                  step >= s.num ? "bg-indigo-600 border-indigo-600 text-white" : "bg-white border-slate-300 text-slate-400"
+                  step >= s.num ? "bg-indigo-600 border-indigo-600 text-white" : "bg-[#102B45] border-[#284A68] text-[#7F94AA]"
                 )}>
                   {step > s.num ? <CheckCircle2 className="w-5 h-5 text-white" /> : s.num}
                 </div>
-                <span className={cn("mt-2 text-[10px] font-bold uppercase tracking-wider absolute top-8 whitespace-nowrap", step >= s.num ? "text-indigo-900" : "text-slate-400")}>
+                <span className={cn("mt-2 text-[10px] font-bold uppercase tracking-wider absolute top-8 whitespace-nowrap", step >= s.num ? "text-indigo-900" : "text-[#7F94AA]")}>
                   {s.label}
                 </span>
               </div>
@@ -129,14 +129,14 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
             <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">Target Module *</label>
-                  <select {...register('module')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-2">Target Module *</label>
+                  <select {...register('module')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                     {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-2">Expected File Format</label>
-                  <select {...register('fileType')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-2">Expected File Format</label>
+                  <select {...register('fileType')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                     <option value="CSV">CSV (Recommended)</option>
                     <option value="Excel">Excel (.xlsx)</option>
                     <option value="JSON">JSON Array</option>
@@ -145,7 +145,7 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
               </div>
 
               <div 
-                className={cn("border-2 border-dashed rounded-xl p-10 text-center transition-colors relative", file ? "border-indigo-400 bg-indigo-50" : "border-slate-300 bg-slate-50 hover:bg-slate-100")}
+                className={cn("border-2 border-dashed rounded-xl p-10 text-center transition-colors relative", file ? "border-indigo-400 bg-indigo-50" : "border-[#284A68] bg-[#0A2238] hover:bg-[#163554]")}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={handleFileDrop}
               >
@@ -153,20 +153,20 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
                 {file ? (
                   <div className="flex flex-col items-center justify-center space-y-2 pointer-events-none">
                     <CheckCircle2 className="h-8 w-8 text-green-500" />
-                    <p className="text-sm font-bold text-slate-900">{file.name}</p>
-                    <p className="text-xs text-slate-500">{(file.size / 1024).toFixed(1)} KB</p>
+                    <p className="text-sm font-bold text-[#F8FAFC]">{file.name}</p>
+                    <p className="text-xs text-[#B6C5D6]">{(file.size / 1024).toFixed(1)} KB</p>
                     <button type="button" onClick={(e) => { e.preventDefault(); setFile(null); }} className="mt-2 text-xs text-red-600 hover:text-red-700 font-semibold flex items-center z-20 pointer-events-auto">
                       <X className="h-3 w-3 mr-1" /> Remove File
                     </button>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center space-y-3 pointer-events-none">
-                    <div className="p-4 bg-white rounded-full shadow-sm mb-2">
+                    <div className="p-4 bg-[#102B45] rounded-full shadow-sm mb-2">
                       <UploadCloud className="h-8 w-8 text-indigo-600" />
                     </div>
-                    <p className="text-sm font-bold text-slate-900">Drag and drop your file here</p>
-                    <p className="text-xs text-slate-500">Or click to browse from your computer</p>
-                    <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider mt-4">Supports CSV, XLSX, JSON up to 50MB</p>
+                    <p className="text-sm font-bold text-[#F8FAFC]">Drag and drop your file here</p>
+                    <p className="text-xs text-[#B6C5D6]">Or click to browse from your computer</p>
+                    <p className="text-[10px] text-[#7F94AA] font-medium uppercase tracking-wider mt-4">Supports CSV, XLSX, JSON up to 50MB</p>
                   </div>
                 )}
               </div>
@@ -175,38 +175,38 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
 
           {step === 2 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-              <h4 className="text-sm font-bold text-slate-900 mb-2">Data Preview (First 3 Rows)</h4>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg overflow-hidden overflow-x-auto">
+              <h4 className="text-sm font-bold text-[#F8FAFC] mb-2">Data Preview (First 3 Rows)</h4>
+              <div className="bg-[#0A2238] border border-[#284A68] rounded-lg overflow-hidden overflow-x-auto">
                 <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-100">
+                  <thead className="bg-[#163554]">
                     <tr>
-                      <th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">ID</th>
-                      <th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">First Name</th>
-                      <th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">Last Name</th>
-                      <th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">Email</th>
+                      <th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">ID</th>
+                      <th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">First Name</th>
+                      <th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">Last Name</th>
+                      <th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">Email</th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-slate-100 text-sm text-slate-700">
+                  <tbody className="bg-[#102B45] divide-y divide-[#284A68] text-sm text-[#F8FAFC]">
                     <tr><td className="px-4 py-2">STU_001</td><td className="px-4 py-2">John</td><td className="px-4 py-2">Doe</td><td className="px-4 py-2">john@example.com</td></tr>
                     <tr><td className="px-4 py-2">STU_002</td><td className="px-4 py-2">Jane</td><td className="px-4 py-2">Smith</td><td className="px-4 py-2">jane@example.com</td></tr>
                     <tr><td className="px-4 py-2">STU_003</td><td className="px-4 py-2">Alex</td><td className="px-4 py-2">Johnson</td><td className="px-4 py-2">alex@example.com</td></tr>
                   </tbody>
                 </table>
               </div>
-              <p className="text-xs text-slate-500">Total Rows Detected: 450</p>
+              <p className="text-xs text-[#B6C5D6]">Total Rows Detected: 450</p>
             </div>
           )}
 
           {step === 3 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300">
-              <h4 className="text-sm font-bold text-slate-900 mb-2">Column Mapping</h4>
-              <p className="text-xs text-slate-500 mb-4">Map your file headers to the required {selectedModule} fields.</p>
+              <h4 className="text-sm font-bold text-[#F8FAFC] mb-2">Column Mapping</h4>
+              <p className="text-xs text-[#B6C5D6] mb-4">Map your file headers to the required {selectedModule} fields.</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {['ID', 'First Name', 'Last Name', 'Email'].map(field => (
                   <div key={field} className="flex items-center space-x-3">
-                    <div className="flex-1 bg-slate-50 p-2 rounded border border-slate-200 text-sm font-medium text-slate-700">{field}</div>
-                    <ArrowRight className="h-4 w-4 text-slate-400 flex-shrink-0" />
-                    <select className="flex-1 px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-indigo-500 bg-white">
+                    <div className="flex-1 bg-[#0A2238] p-2 rounded border border-[#284A68] text-sm font-medium text-[#F8FAFC]">{field}</div>
+                    <ArrowRight className="h-4 w-4 text-[#7F94AA] flex-shrink-0" />
+                    <select className="flex-1 px-3 py-2 border border-[#284A68] rounded-lg text-sm focus:ring-indigo-500 bg-[#102B45]">
                       <option>{field} (Auto-mapped)</option>
                     </select>
                   </div>
@@ -218,8 +218,8 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
           {step === 4 && (
             <div className="space-y-4 animate-in fade-in slide-in-from-right-4 duration-300 text-center py-10">
               <Loader2 className="h-10 w-10 text-indigo-600 animate-spin mx-auto mb-4" />
-              <h4 className="text-sm font-bold text-slate-900">Validating Records...</h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto">Checking for duplicates, validating emails, and verifying foreign keys against the database.</p>
+              <h4 className="text-sm font-bold text-[#F8FAFC]">Validating Records...</h4>
+              <p className="text-xs text-[#B6C5D6] max-w-sm mx-auto">Checking for duplicates, validating emails, and verifying foreign keys against the database.</p>
               {/* Simulate auto-advance after 2 seconds in real life, but we use manual button for this mock */}
             </div>
           )}
@@ -233,20 +233,20 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
                   <p className="text-xs text-amber-700 mt-1">450 rows parsed. 448 valid. 2 rows contain errors and will be skipped.</p>
                 </div>
               </div>
-              <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+              <div className="bg-[#102B45] border border-[#284A68] rounded-lg overflow-hidden">
                 <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50">
-                    <tr><th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">Row</th><th className="px-4 py-2 text-left text-xs font-semibold text-slate-600">Error Description</th></tr>
+                  <thead className="bg-[#0A2238]">
+                    <tr><th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">Row</th><th className="px-4 py-2 text-left text-xs font-semibold text-[#B6C5D6]">Error Description</th></tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-slate-100 text-xs text-slate-700">
+                  <tbody className="bg-[#102B45] divide-y divide-[#284A68] text-xs text-[#F8FAFC]">
                     <tr><td className="px-4 py-2 font-medium">Row 45</td><td className="px-4 py-2 text-red-600">Duplicate Email: john@example.com</td></tr>
                     <tr><td className="px-4 py-2 font-medium">Row 112</td><td className="px-4 py-2 text-red-600">Missing Required Field: Last Name</td></tr>
                   </tbody>
                 </table>
               </div>
               <label className="flex items-center space-x-3 cursor-pointer pt-2">
-                <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Acknowledge errors and skip invalid rows during import</span>
+                <input type="checkbox" className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Acknowledge errors and skip invalid rows during import</span>
               </label>
             </div>
           )}
@@ -257,14 +257,14 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
               {status.type === 'success' ? (
                 <div className="flex flex-col items-center">
                   <CheckCircle2 className="h-16 w-16 text-green-500 mb-4" />
-                  <h4 className="text-lg font-bold text-slate-900">Import Successful</h4>
-                  <p className="text-sm text-slate-500 mt-2">{status.message}</p>
+                  <h4 className="text-lg font-bold text-[#F8FAFC]">Import Successful</h4>
+                  <p className="text-sm text-[#B6C5D6] mt-2">{status.message}</p>
                 </div>
               ) : (
                 <div className="max-w-md mx-auto">
                   <Play className="h-12 w-12 text-indigo-600 mx-auto mb-4" />
-                  <h4 className="text-lg font-bold text-slate-900 mb-2">Ready to Import</h4>
-                  <p className="text-sm text-slate-500 mb-6">You are about to insert 448 records into the {selectedModule} module. This action cannot be easily undone.</p>
+                  <h4 className="text-lg font-bold text-[#F8FAFC] mb-2">Ready to Import</h4>
+                  <p className="text-sm text-[#B6C5D6] mb-6">You are about to insert 448 records into the {selectedModule} module. This action cannot be easily undone.</p>
                   
                   {isProcessing && (
                     <div className="w-full mt-4">
@@ -283,12 +283,12 @@ export const DataImportSection = ({ sectionId, searchQuery }) => {
             </div>
           )}
 
-          <div className="pt-6 mt-6 border-t border-slate-100 flex items-center justify-between">
+          <div className="pt-6 mt-6 border-t border-[#284A68] flex items-center justify-between">
             <button 
               type="button" 
               onClick={prevStep} 
               disabled={step === 1 || isProcessing || status.type === 'success'}
-              className="px-4 py-2 border border-slate-300 shadow-sm text-sm font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 disabled:opacity-50"
+              className="px-4 py-2 border border-[#284A68] shadow-sm text-sm font-medium rounded-lg text-[#F8FAFC] bg-[#102B45] hover:bg-[#0A2238] disabled:opacity-50"
             >
               Back
             </button>

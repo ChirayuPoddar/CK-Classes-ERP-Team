@@ -76,15 +76,15 @@ function TimetableCell({ slot, isFilteredOut, onClick, showTeacherView = false }
       <div 
         onClick={onClick}
         className={cn(
-          "h-[64px] max-h-[64px] w-full border border-dashed border-slate-300 bg-slate-50/55 hover:border-blue-500 hover:bg-blue-50/65 rounded-xl flex flex-col items-center justify-center transition-all duration-300 group select-none py-2 px-3.5 overflow-hidden",
+          "h-[64px] max-h-[64px] w-full border border-dashed border-[#284A68] bg-[#0A2238]/55 hover:border-[#F4B400] hover:bg-[#F4B400]/10/65 rounded-xl flex flex-col items-center justify-center transition-all duration-300 group select-none py-2 px-3.5 overflow-hidden",
           onClick ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-sm" : "cursor-default",
           isFilteredOut && "opacity-25 pointer-events-none"
         )}
       >
         {onClick ? (
           <>
-            <span className="text-[12px] font-medium text-slate-400 group-hover:text-blue-550 leading-none transition-colors mb-0.5">+</span>
-            <span className="text-[11px] font-medium tracking-[0.08em] text-slate-400 uppercase group-hover:text-blue-600 transition-colors">Schedule</span>
+            <span className="text-[12px] font-medium text-[#7F94AA] group-hover:text-blue-550 leading-none transition-colors mb-0.5">+</span>
+            <span className="text-[11px] font-medium tracking-[0.08em] text-[#7F94AA] uppercase group-hover:text-[#F4B400] transition-colors">Schedule</span>
           </>
         ) : (
           <span className="text-[9px] font-bold text-slate-350">—</span>
@@ -130,12 +130,12 @@ function TimetableCell({ slot, isFilteredOut, onClick, showTeacherView = false }
       
       <div className="pl-1.5 flex flex-col justify-between h-full py-0.5">
         {/* Never truncate Subject Name */}
-        <span className="text-[13px] font-semibold text-slate-800 leading-none block tracking-tight whitespace-nowrap">
+        <span className="text-[13px] font-semibold text-[#F8FAFC] leading-none block tracking-tight whitespace-nowrap">
           {slot.subject?.name || 'Subject'}
         </span>
 
         {/* Never truncate Teacher Name and Room */}
-        <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 leading-none mt-1 whitespace-nowrap">
+        <div className="flex items-center justify-between text-[11px] font-medium text-[#B6C5D6] leading-none mt-1 whitespace-nowrap">
           <span className="pr-2">
             {slot.teacher ? `${slot.teacher.firstName || ''} ${slot.teacher.lastName || ''}`.trim() : 'Unassigned'}
           </span>
@@ -148,7 +148,7 @@ function TimetableCell({ slot, isFilteredOut, onClick, showTeacherView = false }
       {/* Edit hover overlay icon */}
       {onClick && (
         <div className="absolute right-2.5 bottom-2.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 shrink-0">
-          <Edit3 className="h-3 w-3 text-blue-500 hover:text-blue-600 shrink-0" />
+          <Edit3 className="h-3 w-3 text-[#F4B400] hover:text-[#F4B400] shrink-0" />
         </div>
       )}
     </div>
@@ -821,7 +821,7 @@ export default function Timetable() {
     return (
       <div className={cn(
         "px-4 py-2.5 text-xs font-semibold flex items-center justify-between transition-colors",
-        isSelected ? "bg-blue-50/40 text-brand-blue-700 font-bold" : "hover:bg-slate-50 text-slate-700"
+        isSelected ? "bg-[#F4B400]/10/40 text-brand-blue-700 font-bold" : "hover:bg-[#0A2238] text-[#F8FAFC]"
       )}>
         <span className="truncate">{opt.label}</span>
       </div>
@@ -833,7 +833,7 @@ export default function Timetable() {
     return (
       <div className={cn(
         "px-4 py-2.5 text-xs font-semibold flex items-center justify-between transition-colors",
-        isSelected ? "bg-blue-50/40 text-brand-blue-700 font-bold" : "hover:bg-slate-50 text-slate-700"
+        isSelected ? "bg-[#F4B400]/10/40 text-brand-blue-700 font-bold" : "hover:bg-[#0A2238] text-[#F8FAFC]"
       )}>
         <span className="truncate">{opt.label}</span>
       </div>
@@ -854,7 +854,7 @@ export default function Timetable() {
     : 'No Teacher Selected'
 
   return (
-    <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-2 select-none min-h-0 bg-transparent print:bg-white print:p-0 print:m-0">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-2 select-none min-h-0 bg-transparent print:bg-[#102B45] print:p-0 print:m-0">
       
       {/* Inject print-only stylesheet to force Landscape formatting on a single page */}
       <style dangerouslySetInnerHTML={{__html: `
@@ -929,7 +929,7 @@ export default function Timetable() {
             display: flex !important;
             flex-direction: column !important;
             justify-content: center !important;
-            border: 1px solid #E2E8F0 !important;
+            border: '1px solid #E2E8F0' !important;
             padding: 6px !important;
           }
           /* Width columns equal distribution: 130px for hours, ~230px for 7 days */
@@ -980,7 +980,7 @@ export default function Timetable() {
             animate={{ opacity: 1, y: 0, x: '-50%' }}
             exit={{ opacity: 0, y: -16, x: '-50%' }}
             transition={spring}
-            className="fixed top-5 left-1/2 z-50 bg-white border border-slate-200 px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2.5 text-slate-700 print:hidden"
+            className="fixed top-5 left-1/2 z-50 bg-[#102B45] border border-[#284A68] px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2.5 text-[#F8FAFC] print:hidden"
           >
             <div className={cn(
               "h-6.5 w-6.5 rounded-full flex items-center justify-center shrink-0",
@@ -994,15 +994,15 @@ export default function Timetable() {
       </AnimatePresence>
 
       {/* ═══════════ 1. HEADER ROW ═══════════ */}
-      <div className="flex items-center justify-between gap-4 shrink-0 print:hidden bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+      <div className="flex items-center justify-between gap-4 shrink-0 print:hidden bg-[#102B45] p-3 rounded-2xl border border-[#284A68] shadow-2xs">
         {/* LEFT: Title & Subtitle */}
         <div className="text-left shrink-0">
-          <div className="flex items-center gap-1.5 text-[9px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[9px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Timetable</span>
           </div>
-          <h2 className="text-base sm:text-lg font-black text-slate-800 tracking-tight leading-none mt-0.5">
+          <h2 className="text-base sm:text-lg font-black text-[#F8FAFC] tracking-tight leading-none mt-0.5">
             Enterprise Timetable System
           </h2>
         </div>
@@ -1016,7 +1016,7 @@ export default function Timetable() {
         <div className="flex items-center gap-2 shrink-0 relative">
           <button
             onClick={() => setIsSearchPaletteOpen(true)}
-            className="h-8 px-3 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-full text-xs font-bold text-slate-600 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+            className="h-8 px-3 bg-[#0A2238] hover:bg-[#163554] border border-[#284A68] rounded-full text-xs font-bold text-[#B6C5D6] flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
             title="Search palette (Cmd+K)"
           >
             <Search className="h-3.5 w-3.5 text-brand-blue-600" />
@@ -1039,7 +1039,7 @@ export default function Timetable() {
                 "h-8 w-8 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-2xs",
                 isOverflowMenuOpen
                   ? "bg-slate-800 border-slate-800 text-white"
-                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  : "bg-[#0A2238] border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] hover:text-[#F8FAFC]"
               )}
               title="More actions"
             >
@@ -1061,23 +1061,23 @@ export default function Timetable() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-10 z-50 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 select-none text-left"
+                    className="absolute right-0 top-10 z-50 w-52 bg-[#102B45] rounded-2xl border border-[#284A68] shadow-xl p-1.5 select-none text-left"
                   >
-                    <div className="px-3 py-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                    <div className="px-3 py-1.5 text-[10px] font-black text-[#7F94AA] uppercase tracking-wider border-b border-[#284A68]">
                       Timetable Utilities
                     </div>
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsPeriodManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Clock className="h-3.5 w-3.5 text-blue-500" />
+                      <Clock className="h-3.5 w-3.5 text-[#F4B400]" />
                       <span>Periods & Breaks</span>
                     </button>
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsRoomManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <MapPin className="h-3.5 w-3.5 text-purple-500" />
                       <span>Classroom Rooms</span>
@@ -1085,7 +1085,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsHolidayManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Calendar className="h-3.5 w-3.5 text-amber-500" />
                       <span>Holidays & Breaks</span>
@@ -1093,17 +1093,17 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsAnalyticsOpen(!isAnalyticsOpen); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <BarChart2 className="h-3.5 w-3.5 text-emerald-500" />
                       <span>Analytics Dashboard</span>
                     </button>
 
-                    <div className="my-1 border-t border-slate-100" />
+                    <div className="my-1 border-t border-[#284A68]" />
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsExportImportOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5 text-red-500" />
                       <span>Export / Import Data</span>
@@ -1159,45 +1159,45 @@ export default function Timetable() {
       )}
 
       {/* 1. Print/PDF Header FOR CLASS TIMETABLE */}
-      <div className="hidden print:print-class-view flex items-center justify-between border-b border-slate-200 pb-4 mb-6 select-none w-full">
+      <div className="hidden print:print-class-view flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
               CK
             </div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
+            <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
           </div>
-          <p className="text-[9px] font-bold text-slate-400">Advanced ERP Coaching Portal</p>
+          <p className="text-[9px] font-bold text-[#7F94AA]">Advanced ERP Coaching Portal</p>
         </div>
         <div className="text-right space-y-0.5">
-          <h2 className="text-xs font-black text-slate-800">Weekly Class Timetable</h2>
-          <p className="text-[10px] font-extrabold text-blue-600 uppercase">Class: {classFilter} | Year: {academicYearFilter}</p>
-          <p className="text-[8px] text-slate-400 font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
+          <h2 className="text-xs font-black text-[#F8FAFC]">Weekly Class Timetable</h2>
+          <p className="text-[10px] font-extrabold text-[#F4B400] uppercase">Class: {classFilter} | Year: {academicYearFilter}</p>
+          <p className="text-[8px] text-[#7F94AA] font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
         </div>
       </div>
 
       {/* 2. Print/PDF Header FOR TEACHER TIMETABLE */}
-      <div className="hidden print:print-teacher-view flex items-center justify-between border-b border-slate-200 pb-4 mb-6 select-none w-full">
+      <div className="hidden print:print-teacher-view flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
               CK
             </div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
+            <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
           </div>
-          <p className="text-[9px] font-bold text-slate-400">Advanced ERP Coaching Portal</p>
+          <p className="text-[9px] font-bold text-[#7F94AA]">Advanced ERP Coaching Portal</p>
         </div>
         <div className="text-right space-y-0.5">
-          <h2 className="text-xs font-black text-slate-800">Weekly Teacher Timetable</h2>
-          <p className="text-[10px] font-extrabold text-blue-600 uppercase">Teacher: {selectedTeacherName} | Year: {academicYearFilter}</p>
-          <p className="text-[8px] text-slate-400 font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
+          <h2 className="text-xs font-black text-[#F8FAFC]">Weekly Teacher Timetable</h2>
+          <p className="text-[10px] font-extrabold text-[#F4B400] uppercase">Teacher: {selectedTeacherName} | Year: {academicYearFilter}</p>
+          <p className="text-[8px] text-[#7F94AA] font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
         </div>
       </div>
 
       {/* ═══════════ 3. FULL-WIDTH INTERACTIVE TIMETABLE GRID ═══════════ */}
       <div 
         style={{ borderRadius: '20px', border: '1px solid #E2E8F0', padding: '16px' }}
-        className="w-full flex-1 min-w-0 bg-white shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between overflow-hidden print:border-none print:shadow-none print:p-0 print-main-card print:print-class-view"
+        className="w-full flex-1 min-w-0 bg-[#102B45] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between overflow-hidden print:border-none print:shadow-none print:p-0 print-main-card print:print-class-view"
       >
         <TimetableGrid
           periods={periods}
@@ -1231,11 +1231,11 @@ export default function Timetable() {
       {/* 4. Teacher Printable Grid view (Visible during printing only, when printMode === 'teacher') */}
       <div className="hidden print:print-teacher-view w-full">
         <table className="w-full text-left min-w-[900px] border-collapse flex flex-col h-full">
-          <thead className="bg-slate-50/55 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none block shrink-0">
+          <thead className="bg-[#0A2238]/55 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none block shrink-0">
             <tr className="flex w-full items-center h-14">
-              <th className="pl-7 border-r border-slate-100 text-left align-middle shrink-0 flex items-center h-full sticky left-0 z-30 bg-slate-50" style={{ width: '130px' }}>Time / Period</th>
+              <th className="pl-7 border-r border-[#284A68] text-left align-middle shrink-0 flex items-center h-full sticky left-0 z-30 bg-[#0A2238]" style={{ width: '130px' }}>Time / Period</th>
               {daysOfWeek.map(day => (
-                <th key={day} className="flex-1 min-w-[230px] flex items-center justify-center border-r border-slate-100 last:border-r-0 tracking-widest font-black h-full">
+                <th key={day} className="flex-1 min-w-[230px] flex items-center justify-center border-r border-[#284A68] last:border-r-0 tracking-widest font-black h-full">
                   {day}
                 </th>
               ))}
@@ -1243,10 +1243,10 @@ export default function Timetable() {
           </thead>
           <tbody className="divide-y-0 flex flex-col flex-1 min-h-0">
             {activePeriodsList.map((periodObj) => (
-              <tr key={periodObj._id} className="flex w-full items-stretch flex-1 min-h-[72px] transition-all duration-300 group hover:bg-slate-50/10">
-                <td className="pl-7 font-extrabold text-slate-800 bg-white group-hover:bg-slate-50 border-r border-slate-200/80 text-left select-none pr-4 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors duration-200" style={{ width: '130px' }}>
+              <tr key={periodObj._id} className="flex w-full items-stretch flex-1 min-h-[72px] transition-all duration-300 group hover:bg-[#0A2238]/10">
+                <td className="pl-7 font-extrabold text-[#F8FAFC] bg-[#102B45] group-hover:bg-[#0A2238] border-r border-[#284A68] text-left select-none pr-4 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors duration-200" style={{ width: '130px' }}>
                   <div className="text-[13px] font-semibold tracking-tight text-brand-blue-700 leading-none">{periodObj.name}</div>
-                  <div className="text-[11px] font-medium text-slate-500 mt-2.5 flex items-center gap-1.5 leading-none">
+                  <div className="text-[11px] font-medium text-[#B6C5D6] mt-2.5 flex items-center gap-1.5 leading-none">
                     <span>🕓</span>
                     <span>{periodObj.startTime} – {periodObj.endTime}</span>
                   </div>
@@ -1254,7 +1254,7 @@ export default function Timetable() {
                 {daysOfWeek.map((day) => {
                   const tSlot = selectedTeacherSlots.find(s => s.day === day && (s.period?._id || s.period) === periodObj._id)
                   return (
-                    <td key={day} className="flex-1 min-w-[230px] px-2 border-r border-slate-100 last:border-r-0 text-center overflow-hidden flex flex-col justify-center h-full">
+                    <td key={day} className="flex-1 min-w-[230px] px-2 border-r border-[#284A68] last:border-r-0 text-center overflow-hidden flex flex-col justify-center h-full">
                       <TimetableCell slot={tSlot} showTeacherView={true} />
                     </td>
                   )
@@ -1266,11 +1266,11 @@ export default function Timetable() {
       </div>
 
       {/* Print/PDF Footer (Visible during printing only) */}
-      <div className="hidden print:flex items-center justify-between border-t border-slate-200 pt-3 mt-5 select-none w-full">
-        <span className="text-[8px] text-slate-400 font-bold uppercase tracking-widest">
+      <div className="hidden print:flex items-center justify-between border-t border-[#284A68] pt-3 mt-5 select-none w-full">
+        <span className="text-[8px] text-[#7F94AA] font-bold uppercase tracking-widest">
           Generated by CK Classes ERP
         </span>
-        <span className="text-[8px] text-slate-400 font-semibold">
+        <span className="text-[8px] text-[#7F94AA] font-semibold">
           Page 1 of 1
         </span>
       </div>
@@ -1284,16 +1284,16 @@ export default function Timetable() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-xl shadow-premium-4 flex flex-col relative max-h-[90vh]"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-xl shadow-premium-4 flex flex-col relative max-h-[90vh]"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
               {/* Modal Header */}
-              <div className="p-8 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-8 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none">
+                  <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none">
                     {currentSlot ? 'Edit Scheduled Lecture' : 'Schedule Timetable Slot'}
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Please provide the scheduling details below
                   </p>
                 </div>
@@ -1304,7 +1304,7 @@ export default function Timetable() {
                     setCurrentSlot(null)
                     setSelectedSlotForView(null)
                   }}
-                  className="h-9 w-9 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                  className="h-9 w-9 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <X className="h-4.5 w-4.5" />
                 </button>
@@ -1315,14 +1315,14 @@ export default function Timetable() {
                 <fieldset disabled={submitting} className="space-y-6">
                   
                   <div className="space-y-4">
-                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-slate-100">
+                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-[#284A68]">
                       ACADEMIC DETAILS
                     </h4>
                     
                     {/* Class metadata banner */}
-                    <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-650">
-                      <span>Target Class: <strong className="text-slate-850 font-black">{classFilter}</strong></span>
-                      <span>Day & Period: <strong className="text-slate-850 font-black">{formFields.day}, {periods.find(p => p._id === formFields.period)?.name}</strong></span>
+                    <div className="bg-[#0A2238] p-3 rounded-2xl border border-[#284A68] flex items-center justify-between text-xs font-semibold text-[#B6C5D6]">
+                      <span>Target Class: <strong className="text-[#F8FAFC] font-black">{classFilter}</strong></span>
+                      <span>Day & Period: <strong className="text-[#F8FAFC] font-black">{formFields.day}, {periods.find(p => p._id === formFields.period)?.name}</strong></span>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -1366,8 +1366,8 @@ export default function Timetable() {
                           value={formFields.room}
                           onChange={(e) => setFormFields(prev => ({ ...prev, room: e.target.value }))}
                           className={cn(
-                            "w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500",
-                            validationErrors.room ? "border-red-500 focus:border-red-500" : "border-slate-200/80"
+                            "w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] transition-all focus:border-[#F4B400]",
+                            validationErrors.room ? "border-red-500 focus:border-red-500" : "border-[#284A68]"
                           )}
                           placeholder="e.g. Room 102"
                         />
@@ -1379,7 +1379,7 @@ export default function Timetable() {
                   </div>
 
                   <div className="space-y-4">
-                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-slate-100">
+                    <h4 className="text-[11px] font-black text-brand-blue-600 tracking-widest uppercase pb-1 border-b border-[#284A68]">
                       ADDITIONAL NOTES
                     </h4>
                     <div className="space-y-1.5">
@@ -1387,7 +1387,7 @@ export default function Timetable() {
                       <textarea
                         value={formFields.notes}
                         onChange={(e) => setFormFields(prev => ({ ...prev, notes: e.target.value }))}
-                        className="w-full h-20 p-3.5 border border-slate-200/80 rounded-[16px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white transition-all focus:border-blue-500 resize-none"
+                        className="w-full h-20 p-3.5 border border-[#284A68] rounded-[16px] text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] transition-all focus:border-[#F4B400] resize-none"
                         placeholder="Topics to cover or preparation guidelines..."
                       />
                     </div>
@@ -1405,7 +1405,7 @@ export default function Timetable() {
               </form>
 
               {/* Modal Footer */}
-              <div className="p-8 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
+              <div className="p-8 border-t border-[#284A68] flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   disabled={submitting}
@@ -1414,7 +1414,7 @@ export default function Timetable() {
                     setCurrentSlot(null)
                     setSelectedSlotForView(null)
                   }}
-                  className="h-10 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-555 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
+                  className="h-10 px-5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-555 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
                 >
                   Cancel
                 </button>
@@ -1443,8 +1443,8 @@ export default function Timetable() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-md shadow-premium-4 flex flex-col relative overflow-hidden"
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-md shadow-premium-4 flex flex-col relative overflow-hidden"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
             >
               {/* Top accent color bar */}
               <div 
@@ -1458,7 +1458,7 @@ export default function Timetable() {
                     <h3 className="text-lg font-black text-slate-855 tracking-tight leading-tight">
                       {selectedSlotForView.subject?.name || 'Subject Details'}
                     </h3>
-                    <p className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest leading-none pt-0.5">
+                    <p className="text-[10px] font-extrabold text-[#7F94AA] uppercase tracking-widest leading-none pt-0.5">
                       Code: {selectedSlotForView.subject?.code || 'N/A'}
                     </p>
                   </div>
@@ -1468,13 +1468,13 @@ export default function Timetable() {
                       setCurrentSlot(null)
                       setSelectedSlotForView(null)
                     }}
-                    className="h-8 w-8 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer"
+                    className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-2 gap-y-4 gap-x-2 border-t border-slate-100 pt-5 text-left">
+                <div className="grid grid-cols-2 gap-y-4 gap-x-2 border-t border-[#284A68] pt-5 text-left">
                   <div className="space-y-1">
                     <span className="text-[8.5px] font-black uppercase text-slate-405 tracking-wider flex items-center gap-1">
                       <User className="h-3 w-3 text-slate-350" />
@@ -1519,20 +1519,20 @@ export default function Timetable() {
                 </div>
 
                 {selectedSlotForView.remarks && (
-                  <div className="bg-slate-50/50 p-3.5 rounded-xl border border-slate-100 space-y-1 mt-4">
+                  <div className="bg-[#0A2238]/50 p-3.5 rounded-xl border border-[#284A68] space-y-1 mt-4">
                     <span className="text-[8.5px] font-black uppercase text-slate-405 tracking-wider block">Remarks / Notes</span>
-                    <p className="text-xs font-semibold text-slate-650 leading-relaxed">{selectedSlotForView.remarks}</p>
+                    <p className="text-xs font-semibold text-[#B6C5D6] leading-relaxed">{selectedSlotForView.remarks}</p>
                   </div>
                 )}
 
-                <div className="text-[8px] font-semibold text-slate-355 pt-2 flex flex-col gap-0.5 border-t border-slate-100">
+                <div className="text-[8px] font-semibold text-slate-355 pt-2 flex flex-col gap-0.5 border-t border-[#284A68]">
                   <span>Created: {new Date(selectedSlotForView.createdAt).toLocaleString()}</span>
                   <span>Updated: {new Date(selectedSlotForView.updatedAt).toLocaleString()}</span>
                 </div>
               </div>
 
               {/* View Footer actions */}
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between shrink-0">
+              <div className="p-5 border-t border-[#284A68] bg-[#0A2238]/50 flex items-center justify-between shrink-0">
                 <button
                   type="button"
                   disabled={submitting}
@@ -1551,7 +1551,7 @@ export default function Timetable() {
                       setCurrentSlot(null)
                       setSelectedSlotForView(null)
                     }}
-                    className="h-10 px-4 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer transition-colors"
+                    className="h-10 px-4 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer transition-colors"
                   >
                     Close
                   </button>
@@ -1580,23 +1580,23 @@ export default function Timetable() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-md shadow-premium-4 flex flex-col relative"
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-md shadow-premium-4 flex flex-col relative"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
             >
               {/* Header */}
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-6 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-base font-black text-slate-800 tracking-tight leading-none">
+                  <h3 className="text-base font-black text-[#F8FAFC] tracking-tight leading-none">
                     Add New Period
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Select start and end timings below
                   </p>
                 </div>
                 <button
                   disabled={submitting}
                   onClick={() => setIsAddPeriodModalOpen(false)}
-                  className="h-8.5 w-8.5 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                  className="h-8.5 w-8.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1620,7 +1620,7 @@ export default function Timetable() {
                         required
                         value={newPeriodStart}
                         onChange={(e) => setNewPeriodStart(e.target.value)}
-                        className="w-full h-10 px-3 border border-slate-200 rounded-[14px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-500 transition-all"
+                        className="w-full h-10 px-3 border border-[#284A68] rounded-[14px] text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-[#F4B400] transition-all"
                       />
                     </div>
                   </div>
@@ -1633,7 +1633,7 @@ export default function Timetable() {
                         required
                         value={newPeriodEnd}
                         onChange={(e) => setNewPeriodEnd(e.target.value)}
-                        className="w-full h-10 px-3 border border-slate-200 rounded-[14px] text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-500 transition-all"
+                        className="w-full h-10 px-3 border border-[#284A68] rounded-[14px] text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-[#F4B400] transition-all"
                       />
                     </div>
                   </div>
@@ -1645,7 +1645,7 @@ export default function Timetable() {
                     type="button"
                     disabled={submitting}
                     onClick={() => setIsAddPeriodModalOpen(false)}
-                    className="h-9.5 px-4 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
+                    className="h-9.5 px-4 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     Cancel
                   </button>

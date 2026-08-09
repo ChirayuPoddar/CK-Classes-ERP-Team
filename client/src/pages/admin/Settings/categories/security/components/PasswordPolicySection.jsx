@@ -72,55 +72,55 @@ export const PasswordPolicySection = ({ initialData, sectionId, searchQuery }) =
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Length Requirements</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Length Requirements</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Minimum Length</label>
-                  <input type="number" {...register('minLength')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Minimum Length</label>
+                  <input type="number" {...register('minLength')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
                   {errors.minLength && <p className="mt-1 text-xs text-red-600">{errors.minLength.message}</p>}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Maximum Length</label>
-                  <input type="number" {...register('maxLength')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
+                  <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Maximum Length</label>
+                  <input type="number" {...register('maxLength')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
                 </div>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Complexity</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Complexity</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('requireUppercase')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Require at least one uppercase letter</span>
+                <input type="checkbox" {...register('requireUppercase')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Require at least one uppercase letter</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('requireLowercase')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Require at least one lowercase letter</span>
+                <input type="checkbox" {...register('requireLowercase')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Require at least one lowercase letter</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('requireNumbers')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Require at least one number</span>
+                <input type="checkbox" {...register('requireNumbers')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Require at least one number</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('requireSpecialChars')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Require special character (!@#$%^&*)</span>
+                <input type="checkbox" {...register('requireSpecialChars')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Require special character (!@#$%^&*)</span>
               </label>
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68] grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Password Expiration (Days)</label>
-                <input type="number" {...register('passwordExpiration')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" placeholder="0 = Never" />
-                <p className="mt-1 text-xs text-slate-500">0 means passwords never expire.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Password Expiration (Days)</label>
+                <input type="number" {...register('passwordExpiration')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" placeholder="0 = Never" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">0 means passwords never expire.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Prevent Reuse (History Count)</label>
-                <input type="number" {...register('preventPasswordReuse')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-xs text-slate-500">Number of previous passwords to remember.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Prevent Reuse (History Count)</label>
+                <input type="number" {...register('preventPasswordReuse')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">Number of previous passwords to remember.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Minimum Age (Days)</label>
-                <input type="number" {...register('minimumAge')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-xs text-slate-500">Prevents users from bypassing reuse rules.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Minimum Age (Days)</label>
+                <input type="number" {...register('minimumAge')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-xs text-[#B6C5D6]">Prevents users from bypassing reuse rules.</p>
               </div>
             </div>
 

@@ -14,11 +14,11 @@ export const Button = React.forwardRef(({
   const baseStyles = "inline-flex items-center justify-center font-semibold rounded-premium-md transition-all duration-200 focus:outline-none focus:ring-4 disabled:opacity-50 disabled:cursor-not-allowed select-none active:scale-[0.98] border"
 
   const variants = {
-    primary: "bg-brand-blue-500 text-white hover:bg-brand-blue-600 focus:ring-brand-blue-100 border-transparent shadow-premium-1 hover:shadow-premium-2",
-    accent: "bg-brand-orange-500 text-white hover:bg-brand-orange-600 focus:ring-brand-orange-100 border-transparent shadow-premium-1 hover:shadow-premium-2",
-    secondary: "bg-white text-[var(--text-primary)] border-[var(--border-light)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--border-strong)] focus:ring-[var(--bg-tertiary)] shadow-premium-1",
-    ghost: "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)] border-transparent focus:ring-transparent active:scale-100",
-    danger: "bg-[var(--danger-solid)] text-white hover:bg-red-600 focus:ring-red-100 border-transparent shadow-premium-1 hover:shadow-premium-2"
+    primary: "bg-[#F4B400] text-[#061826] hover:bg-[#FFD54F] border-transparent font-bold shadow-md",
+    accent: "bg-[#F4B400] text-[#061826] hover:bg-[#FFD54F] border-transparent font-bold shadow-md",
+    secondary: "bg-[#163554] text-[#FFFFFF] border-[#284A68] hover:bg-[#1D446A] shadow-sm",
+    ghost: "bg-transparent text-[#B6C5D6] hover:bg-[#163554] hover:text-[#F8FAFC] border-transparent",
+    danger: "bg-[#7F1D1D] text-[#FCA5A5] hover:bg-red-800 border-[#991B1B] shadow-sm"
   }
 
   const sizes = {

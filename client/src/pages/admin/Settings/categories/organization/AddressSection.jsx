@@ -81,96 +81,96 @@ export const AddressSection = ({ initialData, sectionId, searchQuery }) => {
         <form className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Address Line 1 *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Address Line 1 *</label>
               <input
                 type="text"
                 {...register('addressLine1')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.addressLine1 && <p className="mt-1 text-sm text-red-600">{errors.addressLine1.message}</p>}
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Address Line 2</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Address Line 2</label>
               <input
                 type="text"
                 {...register('addressLine2')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">City *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">City *</label>
               <input
                 type="text"
                 {...register('city')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.city && <p className="mt-1 text-sm text-red-600">{errors.city.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">State / Province *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">State / Province *</label>
               <input
                 type="text"
                 {...register('state')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.state && <p className="mt-1 text-sm text-red-600">{errors.state.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Country *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Country *</label>
               <input
                 type="text"
                 {...register('country')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.country && <p className="mt-1 text-sm text-red-600">{errors.country.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Postal / ZIP Code *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Postal / ZIP Code *</label>
               <input
                 type="text"
                 {...register('postalCode')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.postalCode && <p className="mt-1 text-sm text-red-600">{errors.postalCode.message}</p>}
             </div>
 
-            <div className="md:col-span-2 pt-4 border-t border-slate-100">
-              <h4 className="text-sm font-semibold text-slate-900 mb-4 flex items-center">
+            <div className="md:col-span-2 pt-4 border-t border-[#284A68]">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] mb-4 flex items-center">
                 <Navigation className="h-4 w-4 mr-2 text-indigo-500" />
                 Map Coordinates
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Latitude</label>
+                  <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Latitude</label>
                   <input
                     type="number"
                     step="any"
                     {...register('latitude')}
-                    className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-1.5">Longitude</label>
+                  <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Longitude</label>
                   <input
                     type="number"
                     step="any"
                     {...register('longitude')}
-                    className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                    className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                   />
                 </div>
               </div>
               
               {hasCoordinates && (
-                <div className="mt-6 w-full h-48 bg-slate-100 rounded-xl border border-slate-200 overflow-hidden relative flex items-center justify-center">
+                <div className="mt-6 w-full h-48 bg-[#163554] rounded-xl border border-[#284A68] overflow-hidden relative flex items-center justify-center">
                   <div className="text-center">
                     <MapPin className="h-8 w-8 text-indigo-400 mx-auto mb-2" />
-                    <p className="text-sm text-slate-500">Map Preview available for {lat}, {lng}</p>
-                    <p className="text-xs text-slate-400 mt-1">(Google Maps API integration required)</p>
+                    <p className="text-sm text-[#B6C5D6]">Map Preview available for {lat}, {lng}</p>
+                    <p className="text-xs text-[#7F94AA] mt-1">(Google Maps API integration required)</p>
                   </div>
                 </div>
               )}

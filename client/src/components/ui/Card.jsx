@@ -18,8 +18,8 @@ export const Card = ({
   return (
     <div
       className={cn(
-        "bg-white border border-[var(--border-light)] rounded-premium-xl shadow-premium-1 overflow-hidden transition-all duration-200",
-        isInteractive && "hover:shadow-premium-2 hover:-translate-y-0.5 cursor-pointer",
+        "bg-[#102B45] border border-[#284A68] rounded-premium-xl shadow-md overflow-hidden transition-all duration-200",
+        isInteractive && "hover:bg-[#163554] hover:shadow-lg hover:-translate-y-0.5 cursor-pointer",
         paddings[padding],
         className
       )}
@@ -31,19 +31,19 @@ export const Card = ({
 }
 
 Card.Header = ({ children, className }) => (
-  <div className={cn("border-b border-b-[var(--border-light)] pb-4 mb-4", className)}>
+  <div className={cn("border-b border-[#284A68] pb-4 mb-4", className)}>
     {children}
   </div>
 )
 
 Card.Title = ({ children, className }) => (
-  <h3 className={cn("text-base font-bold text-[var(--text-primary)] tracking-tight", className)}>
+  <h3 className={cn("text-base font-bold text-[#F8FAFC] tracking-tight", className)}>
     {children}
   </h3>
 )
 
 Card.Description = ({ children, className }) => (
-  <p className={cn("text-xs text-[var(--text-tertiary)] mt-1", className)}>
+  <p className={cn("text-xs text-[#B6C5D6] mt-1", className)}>
     {children}
   </p>
 )

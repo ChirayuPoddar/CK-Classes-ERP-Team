@@ -5,9 +5,9 @@ export const AuditDashboardPanel = ({ metrics }) => {
   if (!metrics) return null;
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hidden lg:block sticky top-8">
-      <div className="px-5 py-4 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-800 flex items-center">
+    <div className="bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden hidden lg:block sticky top-8">
+      <div className="px-5 py-4 border-b border-[#284A68] bg-[#0A2238] flex items-center justify-between">
+        <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center">
           <Activity className="h-4 w-4 mr-2 text-indigo-600" /> Daily Activity Monitor
         </h3>
         <span className="px-2 py-0.5 bg-green-100 text-green-700 rounded text-[10px] font-semibold tracking-wide uppercase flex items-center">
@@ -19,9 +19,9 @@ export const AuditDashboardPanel = ({ metrics }) => {
         
         {/* Metric Grid */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl text-center">
-            <p className="text-2xl font-black text-slate-900">{metrics.totalEventsToday.toLocaleString()}</p>
-            <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mt-1">Total Events</p>
+          <div className="p-3 bg-[#0A2238] border border-[#284A68] rounded-xl text-center">
+            <p className="text-2xl font-black text-[#F8FAFC]">{metrics.totalEventsToday.toLocaleString()}</p>
+            <p className="text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider mt-1">Total Events</p>
           </div>
           <div className="p-3 bg-red-50 border border-red-100 rounded-xl text-center">
             <p className="text-2xl font-black text-red-600">{metrics.criticalEvents}</p>
@@ -31,28 +31,28 @@ export const AuditDashboardPanel = ({ metrics }) => {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center text-sm font-medium text-slate-700">
-              <Users className="h-4 w-4 mr-2 text-slate-400" /> Active Users Today
+            <div className="flex items-center text-sm font-medium text-[#F8FAFC]">
+              <Users className="h-4 w-4 mr-2 text-[#7F94AA]" /> Active Users Today
             </div>
-            <span className="font-bold text-slate-900">{metrics.activeUsers}</span>
+            <span className="font-bold text-[#F8FAFC]">{metrics.activeUsers}</span>
           </div>
           <div className="flex items-center justify-between">
-            <div className="flex items-center text-sm font-medium text-slate-700">
+            <div className="flex items-center text-sm font-medium text-[#F8FAFC]">
               <CheckCircle2 className="h-4 w-4 mr-2 text-green-500" /> Successful Actions
             </div>
-            <span className="font-bold text-slate-900">{metrics.successfulActions}</span>
+            <span className="font-bold text-[#F8FAFC]">{metrics.successfulActions}</span>
           </div>
           <div className="flex items-center justify-between">
-            <div className="flex items-center text-sm font-medium text-slate-700">
+            <div className="flex items-center text-sm font-medium text-[#F8FAFC]">
               <XCircle className="h-4 w-4 mr-2 text-red-500" /> Failed Actions
             </div>
-            <span className="font-bold text-slate-900">{metrics.failedActions}</span>
+            <span className="font-bold text-[#F8FAFC]">{metrics.failedActions}</span>
           </div>
         </div>
 
         {metrics.suspiciousActivities?.length > 0 && (
-          <div className="pt-4 border-t border-slate-100">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-3 flex items-center">
+          <div className="pt-4 border-t border-[#284A68]">
+            <h4 className="text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider mb-3 flex items-center">
               <ShieldAlert className="h-3 w-3 mr-1 text-amber-500" /> Suspicious Activity Detected
             </h4>
             <div className="space-y-3">

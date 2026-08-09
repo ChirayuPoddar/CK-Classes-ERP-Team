@@ -83,29 +83,29 @@ export const AcademicSection = ({ initialData, sectionId, searchQuery }) => {
         <form className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Current Academic Year *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Current Academic Year *</label>
               <input
                 type="text"
                 placeholder="e.g., 2026-2027"
                 {...register('currentYear')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.currentYear && <p className="mt-1 text-sm text-red-600">{errors.currentYear.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Current Semester / Term *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Current Semester / Term *</label>
               <input
                 type="text"
                 placeholder="e.g., Fall, Semester 1"
                 {...register('semester')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
               {errors.semester && <p className="mt-1 text-sm text-red-600">{errors.semester.message}</p>}
             </div>
 
             <div className="md:col-span-2">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Working Days *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-2">Working Days *</label>
               <Controller
                 name="workingDays"
                 control={control}
@@ -128,7 +128,7 @@ export const AcademicSection = ({ initialData, sectionId, searchQuery }) => {
                             "px-4 py-2 rounded-lg text-sm font-medium transition-colors border",
                             isSelected 
                               ? "bg-indigo-50 text-indigo-700 border-indigo-200" 
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50",
+                              : "bg-[#102B45] text-[#B6C5D6] border-[#284A68] hover:bg-[#0A2238]",
                             !isEditing && "cursor-default"
                           )}
                         >
@@ -143,28 +143,28 @@ export const AcademicSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">School Start Time *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">School Start Time *</label>
               <input
                 type="time"
                 {...register('schoolStartTime')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">School End Time *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">School End Time *</label>
               <input
                 type="time"
                 {...register('schoolEndTime')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Week Starts On *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Week Starts On *</label>
               <select
                 {...register('weekStartsOn')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-[#102B45]"
               >
                 <option value="Monday">Monday</option>
                 <option value="Sunday">Sunday</option>
@@ -172,10 +172,10 @@ export const AcademicSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Academic Session *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Academic Session *</label>
               <select
                 {...register('academicSession')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-white"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm bg-[#102B45]"
               >
                 <option value="Morning">Morning</option>
                 <option value="Evening">Evening</option>
@@ -184,38 +184,38 @@ export const AcademicSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Attendance Requirement (%) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Attendance Requirement (%) *</label>
               <input
                 type="number"
                 {...register('defaultAttendancePercentage')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Class Duration (mins) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Class Duration (mins) *</label>
               <input
                 type="number"
                 {...register('defaultClassDuration')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Break Duration (mins) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Break Duration (mins) *</label>
               <input
                 type="number"
                 {...register('defaultBreakDuration')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Lunch Break Duration (mins) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Lunch Break Duration (mins) *</label>
               <input
                 type="number"
                 {...register('lunchBreakDuration')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
               />
             </div>
           </div>

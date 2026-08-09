@@ -501,7 +501,7 @@ export default function Users() {
       case 'admin':
         return { label: 'Admin', class: 'bg-purple-50 text-purple-700 border-purple-200' }
       case 'teacher':
-        return { label: 'Teacher', class: 'bg-blue-50 text-blue-700 border-blue-200' }
+        return { label: 'Teacher', class: 'bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/30' }
       case 'student':
         return { label: 'Student', class: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
       case 'parent':
@@ -511,7 +511,7 @@ export default function Users() {
       case 'accountant':
         return { label: 'Accountant', class: 'bg-rose-50 text-rose-700 border-rose-200' }
       default:
-        return { label: roleStr, class: 'bg-slate-50 text-slate-700 border-slate-200' }
+        return { label: roleStr, class: 'bg-[#0A2238] text-[#F8FAFC] border-[#284A68]' }
     }
   }
 
@@ -522,8 +522,8 @@ export default function Users() {
       const t = userItem.linkedTeacher
       return (
         <div className="flex items-center gap-1.5 min-w-0">
-          <BookOpen className="h-3.5 w-3.5 text-blue-500 shrink-0" />
-          <span className="truncate text-xs font-bold text-slate-700">{t.firstName} {t.lastName}</span>
+          <BookOpen className="h-3.5 w-3.5 text-[#F4B400] shrink-0" />
+          <span className="truncate text-xs font-bold text-[#F8FAFC]">{t.firstName} {t.lastName}</span>
         </div>
       )
     }
@@ -532,7 +532,7 @@ export default function Users() {
       return (
         <div className="flex items-center gap-1.5 min-w-0">
           <GraduationCap className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-          <span className="truncate text-xs font-bold text-slate-700">{s.firstName} {s.lastName} · {s.class}</span>
+          <span className="truncate text-xs font-bold text-[#F8FAFC]">{s.firstName} {s.lastName} · {s.class}</span>
         </div>
       )
     }
@@ -542,13 +542,13 @@ export default function Users() {
       return (
         <div className="flex items-center gap-1.5 min-w-0">
           <UsersIcon className="h-3.5 w-3.5 text-amber-500 shrink-0" />
-          <span className="truncate text-xs font-bold text-slate-700">
+          <span className="truncate text-xs font-bold text-[#F8FAFC]">
             Parent of {c.firstName} {c.lastName} {extraCount > 0 ? `+${extraCount}` : ''}
           </span>
         </div>
       )
     }
-    return <span className="text-[11px] font-bold text-slate-400">Staff Account</span>
+    return <span className="text-[11px] font-bold text-[#7F94AA]">Staff Account</span>
   }
 
   // Construct context-aware action menu items for each row
@@ -607,7 +607,7 @@ export default function Users() {
   }
 
   return (
-    <div className="h-full flex flex-col justify-between space-y-6 text-slate-800">
+    <div className="h-full flex flex-col justify-between space-y-6 text-[#F8FAFC]">
       
       {/* Toast Notification Container */}
       <AnimatePresence>
@@ -620,7 +620,7 @@ export default function Users() {
               "fixed top-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 select-none",
               toast.type === 'success' && "bg-emerald-50 border-emerald-200 text-emerald-800",
               toast.type === 'error' && "bg-red-50 border-red-200 text-red-800",
-              toast.type === 'info' && "bg-blue-50 border-blue-200 text-blue-800"
+              toast.type === 'info' && "bg-[#F4B400]/10 border-[#F4B400]/30 text-blue-800"
             )}
           >
             {toast.type === 'success' && <Check className="h-4 w-4 text-emerald-600 shrink-0" />}
@@ -633,13 +633,13 @@ export default function Users() {
       {/* HEADER SECTION */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 select-none">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-400 mb-1">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#7F94AA] mb-1">
             <span>Admin</span>
             <span>/</span>
-            <span className="text-slate-600">Users</span>
+            <span className="text-[#B6C5D6]">Users</span>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">Users & Access Management</h1>
-          <p className="text-xs font-semibold text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-black tracking-tight text-[#F8FAFC]">Users & Access Management</h1>
+          <p className="text-xs font-semibold text-[#B6C5D6] mt-0.5">
             Manage accounts, roles, access, and security across {user?.tenantName || 'the institution'}.
           </p>
         </div>
@@ -660,46 +660,46 @@ export default function Users() {
           value={stats ? stats.totalUsers : '--'}
           icon={UsersIcon}
           trend=""
-          className="bg-white border-slate-100 shadow-sm"
+          className="bg-[#102B45] border-[#284A68] shadow-sm"
         />
         <DashboardStatCard
           title="Active Users"
           value={stats ? stats.activeUsers : '--'}
           icon={UserCheck}
           trend=""
-          className="bg-white border-slate-100 shadow-sm"
+          className="bg-[#102B45] border-[#284A68] shadow-sm"
         />
         <DashboardStatCard
           title="Blocked Users"
           value={stats ? stats.blockedUsers : '--'}
           icon={ShieldAlert}
           trend=""
-          className="bg-white border-slate-100 shadow-sm"
+          className="bg-[#102B45] border-[#284A68] shadow-sm"
         />
         <DashboardStatCard
           title="Active Sessions"
           value={stats ? stats.activeSessionsCount : '--'}
           icon={Laptop}
           trend=""
-          className="bg-white border-slate-100 shadow-sm"
+          className="bg-[#102B45] border-[#284A68] shadow-sm"
         />
       </div>
 
       {/* SEARCH AND FILTER BAR */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 select-none">
+      <div className="bg-[#102B45] p-4 rounded-2xl border border-[#284A68] shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 select-none">
         
         {/* Role & Status Filter Badges */}
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
           {/* Role Filter */}
-          <div className="flex items-center gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200">
-            <span className="text-[10px] font-black uppercase text-slate-400 px-2 tracking-wider">Role</span>
+          <div className="flex items-center gap-1.5 bg-[#0A2238] p-1 rounded-xl border border-[#284A68]">
+            <span className="text-[10px] font-black uppercase text-[#7F94AA] px-2 tracking-wider">Role</span>
             <select
               value={roleFilter}
               onChange={(e) => {
                 setRoleFilter(e.target.value)
                 setPage(1)
               }}
-              className="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+              className="h-8 px-2 rounded-lg bg-[#102B45] border border-[#284A68] text-xs font-bold text-[#F8FAFC] outline-none cursor-pointer"
             >
               {roles.map(r => (
                 <option key={r} value={r}>{r}</option>
@@ -708,15 +708,15 @@ export default function Users() {
           </div>
 
           {/* Status Filter */}
-          <div className="flex items-center gap-1.5 bg-slate-50 p-1 rounded-xl border border-slate-200">
-            <span className="text-[10px] font-black uppercase text-slate-400 px-2 tracking-wider">Status</span>
+          <div className="flex items-center gap-1.5 bg-[#0A2238] p-1 rounded-xl border border-[#284A68]">
+            <span className="text-[10px] font-black uppercase text-[#7F94AA] px-2 tracking-wider">Status</span>
             <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value)
                 setPage(1)
               }}
-              className="h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+              className="h-8 px-2 rounded-lg bg-[#102B45] border border-[#284A68] text-xs font-bold text-[#F8FAFC] outline-none cursor-pointer"
             >
               {statuses.map(s => (
                 <option key={s} value={s}>{s}</option>
@@ -727,7 +727,7 @@ export default function Users() {
 
         {/* Search Input Box */}
         <div className="relative w-full md:w-72">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F94AA]" />
           <input
             type="text"
             placeholder="Search name, email, phone..."
@@ -736,12 +736,12 @@ export default function Users() {
               setSearch(e.target.value)
               setPage(1)
             }}
-            className="w-full h-10 pl-10 pr-4 rounded-xl border border-slate-200 text-xs font-semibold placeholder:text-slate-400 outline-none focus:border-brand-blue-500 bg-white transition-colors"
+            className="w-full h-10 pl-10 pr-4 rounded-xl border border-[#284A68] text-xs font-semibold placeholder:text-[#7F94AA] outline-none focus:border-brand-blue-500 bg-[#102B45] transition-colors"
           />
           {search && (
             <button
               onClick={() => { setSearch(''); setPage(1); }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7F94AA] hover:text-[#B6C5D6]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -750,11 +750,11 @@ export default function Users() {
       </div>
 
       {/* MAIN USERS TABLE */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex-1 flex flex-col justify-between">
+      <div className="bg-[#102B45] rounded-2xl border border-[#284A68] shadow-sm overflow-hidden flex-1 flex flex-col justify-between">
         <div className="overflow-x-auto min-h-0">
           <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/50 text-[10px] font-black uppercase tracking-wider text-slate-400 select-none">
+              <tr className="border-b border-[#284A68] bg-[#0A2238]/50 text-[10px] font-black uppercase tracking-wider text-[#7F94AA] select-none">
                 <th className="py-3.5 pl-6 pr-4">User</th>
                 <th className="py-3.5 px-4">Role</th>
                 <th className="py-3.5 px-4">Linked Profile</th>
@@ -764,10 +764,10 @@ export default function Users() {
                 <th className="py-3.5 pr-6 pl-4 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700">
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC]">
               {loading ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-slate-400">
+                  <td colSpan="7" className="py-12 text-center text-[#7F94AA]">
                     <div className="flex flex-col items-center gap-2">
                       <RefreshCw className="h-5 w-5 animate-spin text-brand-blue-500" />
                       <span>Loading accounts...</span>
@@ -782,7 +782,7 @@ export default function Users() {
                 </tr>
               ) : users.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-12 text-center text-slate-400 font-medium">
+                  <td colSpan="7" className="py-12 text-center text-[#7F94AA] font-medium">
                     No user accounts match your criteria.
                   </td>
                 </tr>
@@ -790,17 +790,17 @@ export default function Users() {
                 users.map((item) => {
                   const roleBadge = getRoleBadge(item.role)
                   return (
-                    <tr key={item._id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={item._id} className="hover:bg-[#0A2238]/80 transition-colors">
                       
                       {/* USER COLUMN */}
                       <td className="py-3.5 pl-6 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-9 w-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-black text-slate-600 text-xs shrink-0 select-none">
+                          <div className="h-9 w-9 rounded-full bg-[#163554] border border-[#284A68] flex items-center justify-center font-black text-[#B6C5D6] text-xs shrink-0 select-none">
                             {item.firstName ? item.firstName.charAt(0).toUpperCase() : 'U'}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-extrabold text-slate-900 block truncate">{item.firstName} {item.lastName}</span>
-                            <span className="text-[11px] text-slate-400 font-semibold block truncate">{item.email}</span>
+                            <span className="font-extrabold text-[#F8FAFC] block truncate">{item.firstName} {item.lastName}</span>
+                            <span className="text-[11px] text-[#7F94AA] font-semibold block truncate">{item.email}</span>
                           </div>
                         </div>
                       </td>
@@ -831,13 +831,13 @@ export default function Users() {
                       </td>
 
                       {/* LAST LOGIN COLUMN */}
-                      <td className="py-3.5 px-4 text-slate-500 font-bold select-none whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-[#B6C5D6] font-bold select-none whitespace-nowrap">
                         {formatLastLogin(item.lastLogin)}
                       </td>
 
                       {/* SESSIONS COUNTER COLUMN */}
                       <td className="py-3.5 px-4 text-center select-none">
-                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-extrabold font-mono">
+                        <span className="px-2 py-0.5 rounded bg-[#163554] text-[#B6C5D6] text-[11px] font-extrabold font-mono">
                           {item.activeSessionsCount || 0} / {item.maxSessions || (item.role === 'admin' ? 5 : item.role === 'student' ? 1 : 2)}
                         </span>
                       </td>
@@ -873,7 +873,7 @@ export default function Users() {
         title={selectedUser ? "Edit User Account" : "Add User Account"}
         size="lg"
       >
-        <form onSubmit={handleSaveUser} className="space-y-4 text-left text-xs font-bold text-slate-700 select-none">
+        <form onSubmit={handleSaveUser} className="space-y-4 text-left text-xs font-bold text-[#F8FAFC] select-none">
           
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
@@ -922,7 +922,7 @@ export default function Users() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Role Dropdown */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Account Role *</label>
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Account Role *</label>
               <select
                 value={formFields.role}
                 onChange={(e) => {
@@ -935,7 +935,7 @@ export default function Users() {
                     linkedChildren: []
                   }))
                 }}
-                className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-brand-blue-500 transition-colors w-full cursor-pointer"
+                className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-brand-blue-500 transition-colors w-full cursor-pointer"
               >
                 {roles.filter(r => r !== 'All').map(r => (
                   <option key={r} value={r}>{r}</option>
@@ -945,25 +945,25 @@ export default function Users() {
 
             {/* Read-Only Concurrent Sessions Limit Display */}
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] font-black uppercase text-slate-400 tracking-wider">Max Concurrent Logins</label>
-              <div className="h-10 px-3 border border-slate-200 bg-slate-50 rounded-xl flex items-center justify-between text-xs font-extrabold text-slate-600">
+              <label className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider">Max Concurrent Logins</label>
+              <div className="h-10 px-3 border border-[#284A68] bg-[#0A2238] rounded-xl flex items-center justify-between text-xs font-extrabold text-[#B6C5D6]">
                 <span>{formFields.role === 'Student' ? '1 Concurrent Device' : '2 Concurrent Devices'}</span>
-                <span className="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-black uppercase">Role Rule</span>
+                <span className="text-[10px] bg-[#163554] text-[#F8FAFC] px-2 py-0.5 rounded font-black uppercase">Role Rule</span>
               </div>
             </div>
           </div>
 
           {/* DYNAMIC PROFILE LINKING SELECTORS */}
-          <div className="border border-slate-100 p-4 rounded-2xl bg-slate-50/50 space-y-3">
-            <span className="text-[11px] font-black uppercase text-slate-400 tracking-wider block">Profile Linking</span>
+          <div className="border border-[#284A68] p-4 rounded-2xl bg-[#0A2238]/50 space-y-3">
+            <span className="text-[11px] font-black uppercase text-[#7F94AA] tracking-wider block">Profile Linking</span>
 
             {formFields.role === 'Teacher' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-600">Link Existing Teacher Profile</label>
+                <label className="text-xs font-bold text-[#B6C5D6]">Link Existing Teacher Profile</label>
                 <select
                   value={formFields.linkedTeacher}
                   onChange={(e) => setFormFields(prev => ({ ...prev, linkedTeacher: e.target.value }))}
-                  className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-brand-blue-500 w-full"
+                  className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-brand-blue-500 w-full"
                 >
                   <option value="">Select Unlinked Teacher Profile...</option>
                   {unlinkedProfiles.unlinkedTeachers.map(t => (
@@ -975,11 +975,11 @@ export default function Users() {
 
             {formFields.role === 'Student' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-600">Link Existing Student Profile</label>
+                <label className="text-xs font-bold text-[#B6C5D6]">Link Existing Student Profile</label>
                 <select
                   value={formFields.linkedStudent}
                   onChange={(e) => setFormFields(prev => ({ ...prev, linkedStudent: e.target.value }))}
-                  className="h-10 px-3 border border-slate-200 rounded-xl text-xs font-semibold outline-none bg-white focus:border-brand-blue-500 w-full"
+                  className="h-10 px-3 border border-[#284A68] rounded-xl text-xs font-semibold outline-none bg-[#102B45] focus:border-brand-blue-500 w-full"
                 >
                   <option value="">Select Unlinked Student Profile...</option>
                   {unlinkedProfiles.unlinkedStudents.map(s => (
@@ -991,15 +991,15 @@ export default function Users() {
 
             {formFields.role === 'Parent' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-bold text-slate-600">Link Student Children (Select Multiple)</label>
-                <div className="max-h-36 overflow-y-auto border border-slate-200 bg-white rounded-xl p-2.5 space-y-1.5">
+                <label className="text-xs font-bold text-[#B6C5D6]">Link Student Children (Select Multiple)</label>
+                <div className="max-h-36 overflow-y-auto border border-[#284A68] bg-[#102B45] rounded-xl p-2.5 space-y-1.5">
                   {unlinkedProfiles.allStudents.length === 0 ? (
-                    <span className="text-[11px] text-slate-400 font-semibold block">No active students available</span>
+                    <span className="text-[11px] text-[#7F94AA] font-semibold block">No active students available</span>
                   ) : (
                     unlinkedProfiles.allStudents.map(s => {
                       const isChecked = formFields.linkedChildren.includes(s._id)
                       return (
-                        <label key={s._id} className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-50 p-1 rounded">
+                        <label key={s._id} className="flex items-center gap-2 text-xs font-semibold text-[#F8FAFC] cursor-pointer hover:bg-[#0A2238] p-1 rounded">
                           <input
                             type="checkbox"
                             checked={isChecked}
@@ -1010,7 +1010,7 @@ export default function Users() {
                                 setFormFields(prev => ({ ...prev, linkedChildren: prev.linkedChildren.filter(id => id !== s._id) }))
                               }
                             }}
-                            className="rounded border-slate-300 text-brand-blue-500 focus:ring-brand-blue-500"
+                            className="rounded border-[#284A68] text-brand-blue-500 focus:ring-brand-blue-500"
                           />
                           <span>{s.firstName} {s.lastName} ({s.studentId} · {s.class})</span>
                         </label>
@@ -1022,7 +1022,7 @@ export default function Users() {
             )}
 
             {['Admin', 'Receptionist', 'Accountant'].includes(formFields.role) && (
-              <p className="text-[11px] font-semibold text-slate-500">
+              <p className="text-[11px] font-semibold text-[#B6C5D6]">
                 Staff accounts operate standalone without requiring a separate student or teacher institutional profile.
               </p>
             )}
@@ -1039,13 +1039,13 @@ export default function Users() {
             className="text-xs font-semibold"
           />
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4 mt-4 select-none">
+          <div className="flex justify-end gap-2 border-t border-[#284A68] pt-4 mt-4 select-none">
             <Button
               type="button"
               variant="outline"
               disabled={submitting}
               onClick={() => setIsAddEditModalOpen(false)}
-              className="h-10 px-5 rounded-full text-xs font-extrabold text-slate-500"
+              className="h-10 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
             >
               Cancel
             </Button>
@@ -1075,16 +1075,16 @@ export default function Users() {
         size="lg"
       >
         {selectedUser && (
-          <div className="space-y-5 text-left text-xs font-semibold text-slate-600 select-none">
+          <div className="space-y-5 text-left text-xs font-semibold text-[#B6C5D6] select-none">
             {/* Header info */}
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="flex items-center justify-between border-b border-[#284A68] pb-4">
               <div className="flex items-center gap-3">
                 <div className="h-11 w-11 rounded-full bg-brand-blue-50 border border-brand-blue-200 flex items-center justify-center font-black text-brand-blue-600 text-base">
                   {selectedUser.firstName ? selectedUser.firstName.charAt(0).toUpperCase() : 'U'}
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 tracking-tight">{selectedUser.firstName} {selectedUser.lastName}</h3>
-                  <span className="text-xs font-bold text-slate-400 block">{selectedUser.email}</span>
+                  <h3 className="text-base font-black text-[#F8FAFC] tracking-tight">{selectedUser.firstName} {selectedUser.lastName}</h3>
+                  <span className="text-xs font-bold text-[#7F94AA] block">{selectedUser.email}</span>
                 </div>
               </div>
               <span className={cn("px-3 py-1 rounded-full text-xs font-black border", getRoleBadge(selectedUser.role).class)}>
@@ -1093,46 +1093,46 @@ export default function Users() {
             </div>
 
             {/* Account & Profile metadata grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 bg-[#0A2238] p-4 rounded-2xl border border-[#284A68]">
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Phone Number</span>
-                <span className="text-slate-800 font-bold block mt-0.5">{selectedUser.phone || 'Not provided'}</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Phone Number</span>
+                <span className="text-[#F8FAFC] font-bold block mt-0.5">{selectedUser.phone || 'Not provided'}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Account Status</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Account Status</span>
                 <span className={cn("font-bold block mt-0.5", selectedUser.isActive ? "text-emerald-600" : "text-red-600")}>
                   {selectedUser.isActive ? 'Active' : 'Blocked'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Last Login</span>
-                <span className="text-slate-800 font-bold block mt-0.5">{formatLastLogin(selectedUser.lastLogin)}</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Last Login</span>
+                <span className="text-[#F8FAFC] font-bold block mt-0.5">{formatLastLogin(selectedUser.lastLogin)}</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Account Created</span>
-                <span className="text-slate-800 font-bold block mt-0.5">
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Account Created</span>
+                <span className="text-[#F8FAFC] font-bold block mt-0.5">
                   {selectedUser.createdAt ? new Date(selectedUser.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '--'}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Session Limit</span>
-                <span className="text-slate-800 font-bold block mt-0.5">{selectedUser.maxSessions || 2} concurrent logins</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Session Limit</span>
+                <span className="text-[#F8FAFC] font-bold block mt-0.5">{selectedUser.maxSessions || 2} concurrent logins</span>
               </div>
               <div>
-                <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider block">Linked Profile</span>
-                <span className="text-slate-800 font-bold block mt-0.5">{renderLinkedProfileInfo(selectedUser)}</span>
+                <span className="text-[10px] text-[#7F94AA] font-black uppercase tracking-wider block">Linked Profile</span>
+                <span className="text-[#F8FAFC] font-bold block mt-0.5">{renderLinkedProfileInfo(selectedUser)}</span>
               </div>
             </div>
 
             {/* Contextual actions from details view */}
-            <div className="flex justify-between items-center pt-3 border-t border-slate-100">
+            <div className="flex justify-between items-center pt-3 border-t border-[#284A68]">
               <Button
                 variant="outline"
                 onClick={() => {
                   setIsViewDetailsOpen(false)
                   handleOpenSessions(selectedUser)
                 }}
-                className="h-9 px-4 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5"
+                className="h-9 px-4 rounded-xl text-xs font-bold text-[#F8FAFC] flex items-center gap-1.5"
               >
                 <Laptop className="h-4 w-4 text-brand-blue-500" />
                 <span>Manage Sessions ({selectedUser.activeSessions?.length || 0})</span>
@@ -1141,7 +1141,7 @@ export default function Users() {
               <Button
                 variant="outline"
                 onClick={() => setIsViewDetailsOpen(false)}
-                className="h-9 px-5 rounded-full text-xs font-extrabold text-slate-500"
+                className="h-9 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
               >
                 Close
               </Button>
@@ -1158,11 +1158,11 @@ export default function Users() {
         size="md"
       >
         {selectedUser && (
-          <div className="space-y-4 text-left text-xs font-semibold text-slate-700 select-none">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="space-y-4 text-left text-xs font-semibold text-[#F8FAFC] select-none">
+            <div className="flex items-center justify-between border-b border-[#284A68] pb-3">
               <div>
-                <h4 className="font-extrabold text-slate-900 text-sm">{selectedUser.firstName} {selectedUser.lastName}</h4>
-                <span className="text-[11px] text-slate-400 font-medium block">{selectedUser.email}</span>
+                <h4 className="font-extrabold text-[#F8FAFC] text-sm">{selectedUser.firstName} {selectedUser.lastName}</h4>
+                <span className="text-[11px] text-[#7F94AA] font-medium block">{selectedUser.email}</span>
               </div>
               {(selectedUser.activeSessions && selectedUser.activeSessions.length > 0) && (
                 <button
@@ -1177,13 +1177,13 @@ export default function Users() {
             </div>
 
             {(!selectedUser.activeSessions || selectedUser.activeSessions.length === 0) ? (
-              <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 text-center text-slate-400 text-xs font-semibold">
+              <div className="bg-[#0A2238] p-6 rounded-2xl border border-[#284A68] text-center text-[#7F94AA] text-xs font-semibold">
                 No active login sessions detected for this account.
               </div>
             ) : (
               <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
                 {selectedUser.activeSessions.map((session) => (
-                  <div key={session.sessionId} className="flex items-center justify-between bg-white border border-slate-200 p-3 rounded-xl shadow-sm">
+                  <div key={session.sessionId} className="flex items-center justify-between bg-[#102B45] border border-[#284A68] p-3 rounded-xl shadow-sm">
                     <div className="flex items-center gap-3">
                       {session.device === 'Mobile Device' ? (
                         <Smartphone className="h-5 w-5 text-brand-blue-500 shrink-0" />
@@ -1191,8 +1191,8 @@ export default function Users() {
                         <Laptop className="h-5 w-5 text-brand-blue-500 shrink-0" />
                       )}
                       <div>
-                        <span className="text-xs font-extrabold text-slate-800 block">{session.device} ({session.browser})</span>
-                        <span className="text-[10px] text-slate-400 font-semibold block">
+                        <span className="text-xs font-extrabold text-[#F8FAFC] block">{session.device} ({session.browser})</span>
+                        <span className="text-[10px] text-[#7F94AA] font-semibold block">
                           Login: {new Date(session.createdAt).toLocaleString()}
                         </span>
                       </div>
@@ -1210,11 +1210,11 @@ export default function Users() {
               </div>
             )}
 
-            <div className="flex justify-end pt-3 border-t border-slate-100">
+            <div className="flex justify-end pt-3 border-t border-[#284A68]">
               <Button
                 variant="outline"
                 onClick={() => setIsSessionsModalOpen(false)}
-                className="h-9 px-5 rounded-full text-xs font-extrabold text-slate-500"
+                className="h-9 px-5 rounded-full text-xs font-extrabold text-[#B6C5D6]"
               >
                 Done
               </Button>
@@ -1231,9 +1231,9 @@ export default function Users() {
         size="sm"
       >
         {selectedUser && (
-          <form onSubmit={handleConfirmResetPassword} className="space-y-4 text-left text-xs font-semibold text-slate-700 select-none">
-            <p className="text-slate-500 leading-relaxed">
-              Set a new temporary password for <strong className="text-slate-900">{selectedUser.firstName} {selectedUser.lastName}</strong>. Resetting password will terminate all active sessions on other devices.
+          <form onSubmit={handleConfirmResetPassword} className="space-y-4 text-left text-xs font-semibold text-[#F8FAFC] select-none">
+            <p className="text-[#B6C5D6] leading-relaxed">
+              Set a new temporary password for <strong className="text-[#F8FAFC]">{selectedUser.firstName} {selectedUser.lastName}</strong>. Resetting password will terminate all active sessions on other devices.
             </p>
 
             <div className="space-y-2">
@@ -1255,13 +1255,13 @@ export default function Users() {
               </button>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-[#284A68] pt-3">
               <Button
                 type="button"
                 variant="outline"
                 disabled={submitting}
                 onClick={() => setIsResetPasswordOpen(false)}
-                className="h-9 px-4 rounded-full text-xs font-bold text-slate-500"
+                className="h-9 px-4 rounded-full text-xs font-bold text-[#B6C5D6]"
               >
                 Cancel
               </Button>
@@ -1285,7 +1285,7 @@ export default function Users() {
         size="sm"
       >
         {selectedUser && (
-          <div className="space-y-4 text-left text-xs font-semibold text-slate-700 select-none">
+          <div className="space-y-4 text-left text-xs font-semibold text-[#F8FAFC] select-none">
             <div className={cn(
               "flex items-start gap-3 p-4 rounded-2xl border",
               selectedUser.isActive ? "bg-amber-50 border-amber-200 text-amber-900" : "bg-emerald-50 border-emerald-200 text-emerald-900"
@@ -1296,23 +1296,23 @@ export default function Users() {
                 <p className="text-[11px] leading-relaxed">
                   {selectedUser.isActive ? (
                     <span>
-                      <strong className="text-slate-900">{selectedUser.firstName} {selectedUser.lastName}</strong> will immediately lose access to the ERP and all active sessions will be signed out. Their institutional records (attendance, fees, marks) will remain completely intact.
+                      <strong className="text-[#F8FAFC]">{selectedUser.firstName} {selectedUser.lastName}</strong> will immediately lose access to the ERP and all active sessions will be signed out. Their institutional records (attendance, fees, marks) will remain completely intact.
                     </span>
                   ) : (
                     <span>
-                      Unblocking <strong className="text-slate-900">{selectedUser.firstName} {selectedUser.lastName}</strong> will restore login eligibility.
+                      Unblocking <strong className="text-[#F8FAFC]">{selectedUser.firstName} {selectedUser.lastName}</strong> will restore login eligibility.
                     </span>
                   )}
                 </p>
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-[#284A68] pt-3">
               <Button
                 variant="outline"
                 disabled={submitting}
                 onClick={() => setIsBlockModalOpen(false)}
-                className="h-9 px-4 rounded-full text-xs font-bold text-slate-500"
+                className="h-9 px-4 rounded-full text-xs font-bold text-[#B6C5D6]"
               >
                 Cancel
               </Button>
@@ -1339,7 +1339,7 @@ export default function Users() {
         size="sm"
       >
         {selectedUser && (
-          <div className="space-y-4 text-left text-xs font-semibold text-slate-700 select-none">
+          <div className="space-y-4 text-left text-xs font-semibold text-[#F8FAFC] select-none">
             <div className="flex items-start gap-3 bg-red-50 p-4 rounded-2xl border border-red-200 text-red-900">
               <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -1353,12 +1353,12 @@ export default function Users() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
+            <div className="flex justify-end gap-2 border-t border-[#284A68] pt-3">
               <Button
                 variant="outline"
                 disabled={submitting}
                 onClick={() => setIsDeleteModalOpen(false)}
-                className="h-9 px-4 rounded-full text-xs font-bold text-slate-500"
+                className="h-9 px-4 rounded-full text-xs font-bold text-[#B6C5D6]"
               >
                 Cancel
               </Button>

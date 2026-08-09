@@ -72,16 +72,16 @@ export const DashboardCustomizationSection = ({ initialData, sectionId, searchQu
         <form className="space-y-6">
           <div className="space-y-4">
             
-            <label className="flex items-center space-x-3 cursor-pointer p-4 bg-slate-50 border border-slate-200 rounded-lg">
-              <input type="checkbox" {...register('allowUserCustomization')} disabled={!isEditing} className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+            <label className="flex items-center space-x-3 cursor-pointer p-4 bg-[#0A2238] border border-[#284A68] rounded-lg">
+              <input type="checkbox" {...register('allowUserCustomization')} disabled={!isEditing} className="h-5 w-5 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
               <div>
-                <span className="block text-sm font-semibold text-slate-900">Allow User Customization</span>
-                <span className="block text-xs text-slate-500 mt-0.5">Permit individual users to drag, drop, resize, and hide widgets on their own dashboard.</span>
+                <span className="block text-sm font-semibold text-[#F8FAFC]">Allow User Customization</span>
+                <span className="block text-xs text-[#B6C5D6] mt-0.5">Permit individual users to drag, drop, resize, and hide widgets on their own dashboard.</span>
               </div>
             </label>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-900 mb-3">Default Organization Widgets</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-3">Default Organization Widgets</label>
               <Controller
                 name="defaultWidgets"
                 control={control}
@@ -104,11 +104,11 @@ export const DashboardCustomizationSection = ({ initialData, sectionId, searchQu
                             "flex items-center p-3 border rounded-lg transition-all text-left",
                             isSelected 
                               ? "border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm" 
-                              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
+                              : "border-[#284A68] bg-[#102B45] text-[#B6C5D6] hover:border-[#284A68]",
                             !isEditing && "opacity-70 cursor-not-allowed"
                           )}
                         >
-                          <div className={cn("h-4 w-4 rounded border flex items-center justify-center mr-3", isSelected ? "bg-indigo-600 border-indigo-600" : "border-slate-300")}>
+                          <div className={cn("h-4 w-4 rounded border flex items-center justify-center mr-3", isSelected ? "bg-indigo-600 border-indigo-600" : "border-[#284A68]")}>
                             {isSelected && <svg className="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>}
                           </div>
                           <span className="text-sm font-medium">{widget.label}</span>

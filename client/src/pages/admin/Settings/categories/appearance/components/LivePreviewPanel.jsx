@@ -41,9 +41,9 @@ export const LivePreviewPanel = ({ settings }) => {
   }, [theme, branding, layout, typography, animations, isDark]);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden hidden lg:block sticky top-8">
-      <div className="px-4 py-3 border-b border-slate-100 bg-slate-50 flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-800 flex items-center">
+    <div className="bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden hidden lg:block sticky top-8">
+      <div className="px-4 py-3 border-b border-[#284A68] bg-[#0A2238] flex items-center justify-between">
+        <h3 className="text-sm font-bold text-[#F8FAFC] flex items-center">
           <Eye className="h-4 w-4 mr-2 text-indigo-600" /> Live Preview
         </h3>
         <span className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded text-[10px] font-semibold tracking-wide uppercase">
@@ -51,11 +51,11 @@ export const LivePreviewPanel = ({ settings }) => {
         </span>
       </div>
       
-      <div className="p-4 bg-slate-100 flex justify-center items-center">
+      <div className="p-4 bg-[#163554] flex justify-center items-center">
         
         {/* Mock ERP Interface */}
         <div 
-          className="w-full max-w-[360px] rounded-xl overflow-hidden shadow-lg border border-slate-200 relative flex flex-col h-[400px]"
+          className="w-full max-w-[360px] rounded-xl overflow-hidden shadow-lg border border-[#284A68] relative flex flex-col h-[400px]"
           style={previewStyles}
         >
           {/* Mock Navbar */}
@@ -105,7 +105,7 @@ export const LivePreviewPanel = ({ settings }) => {
               {/* Mock Cards */}
               <div className="grid grid-cols-2 gap-3">
                 <div 
-                  className="bg-white p-3 shadow-sm border"
+                  className="bg-[#102B45] p-3 shadow-sm border"
                   style={{ 
                     borderRadius: 'var(--prev-radius)',
                     backgroundColor: isDark ? '#1e293b' : '#ffffff',
@@ -116,7 +116,7 @@ export const LivePreviewPanel = ({ settings }) => {
                   <div className="font-bold text-lg" style={{ color: 'var(--prev-primary)' }}>1,234</div>
                 </div>
                 <div 
-                  className="bg-white p-3 shadow-sm border"
+                  className="bg-[#102B45] p-3 shadow-sm border"
                   style={{ 
                     borderRadius: 'var(--prev-radius)',
                     backgroundColor: isDark ? '#1e293b' : '#ffffff',

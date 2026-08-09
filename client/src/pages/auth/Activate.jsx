@@ -199,11 +199,11 @@ export default function Activate() {
     >
       {/* HEADER */}
       <div className="mb-2">
-        <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+        <h2 className="text-base font-extrabold text-[#F8FAFC] flex items-center gap-2">
           <UserCheck className="h-5 w-5 text-brand-blue-500" />
           Activate Your Account
         </h2>
-        <p className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+        <p className="text-xs text-[#B6C5D6] font-medium leading-relaxed mt-1">
           {step === 1 && "Enter your unique permanent institution ID to request an activation code."}
           {step === 2 && `Enter the 6-digit verification code sent to ${maskedEmail}.`}
           {step === 3 && "Set a secure password for your account access."}
@@ -229,7 +229,7 @@ export default function Activate() {
               </Link>
               <Link 
                 to="/auth/forgot-password"
-                className="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-[11px] hover:bg-slate-300 transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-[#163554] text-[#F8FAFC] font-extrabold text-[11px] hover:bg-slate-300 transition-colors"
               >
                 Forgot Password
               </Link>
@@ -263,11 +263,11 @@ export default function Activate() {
         <form onSubmit={handleRequestOtp} className="space-y-4">
           
           {/* ROLE SELECTOR BUTTONS */}
-          <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl text-xs font-extrabold">
+          <div className="grid grid-cols-3 gap-2 p-1 bg-[#163554] rounded-xl text-xs font-extrabold">
             <button
               type="button"
               onClick={() => { setRoleType('student'); setErrorMsg(null); }}
-              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'student' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'student' ? 'bg-[#102B45] text-[#F8FAFC] shadow-sm' : 'text-[#B6C5D6] hover:text-[#F8FAFC]'}`}
             >
               <GraduationCap className="h-3.5 w-3.5" />
               <span>Student</span>
@@ -275,7 +275,7 @@ export default function Activate() {
             <button
               type="button"
               onClick={() => { setRoleType('parent'); setErrorMsg(null); }}
-              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'parent' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'parent' ? 'bg-[#102B45] text-[#F8FAFC] shadow-sm' : 'text-[#B6C5D6] hover:text-[#F8FAFC]'}`}
             >
               <Users className="h-3.5 w-3.5" />
               <span>Parent</span>
@@ -283,7 +283,7 @@ export default function Activate() {
             <button
               type="button"
               onClick={() => { setRoleType('staff'); setErrorMsg(null); }}
-              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'staff' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+              className={`py-2 px-1 rounded-lg flex items-center justify-center gap-1.5 transition-all ${roleType === 'staff' ? 'bg-[#102B45] text-[#F8FAFC] shadow-sm' : 'text-[#B6C5D6] hover:text-[#F8FAFC]'}`}
             >
               <User className="h-3.5 w-3.5" />
               <span>Staff</span>
@@ -318,7 +318,7 @@ export default function Activate() {
           <div className="text-center pt-2">
             <Link 
               to="/auth/login" 
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-brand-blue-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#B6C5D6] hover:text-brand-blue-600 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               Back to Sign In
@@ -335,7 +335,7 @@ export default function Activate() {
           </div>
 
           <div className="space-y-2">
-            <label className="text-[11px] font-black uppercase tracking-wider text-slate-400">6-Digit Verification Code *</label>
+            <label className="text-[11px] font-black uppercase tracking-wider text-[#7F94AA]">6-Digit Verification Code *</label>
             <div className="flex justify-between gap-2">
               {otp.map((digit, idx) => (
                 <input
@@ -347,7 +347,7 @@ export default function Activate() {
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                   disabled={loading}
-                  className="w-10 h-11 border border-slate-200 rounded-xl text-center font-black text-base text-slate-800 bg-white focus:border-brand-blue-500 outline-none transition-colors"
+                  className="w-10 h-11 border border-[#284A68] rounded-xl text-center font-black text-base text-[#F8FAFC] bg-[#102B45] focus:border-brand-blue-500 outline-none transition-colors"
                 />
               ))}
             </div>
@@ -368,17 +368,17 @@ export default function Activate() {
             )}
           </Button>
 
-          <div className="flex items-center justify-between pt-2 text-xs font-semibold text-slate-500">
+          <div className="flex items-center justify-between pt-2 text-xs font-semibold text-[#B6C5D6]">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="hover:text-slate-800 transition-colors"
+              className="hover:text-[#F8FAFC] transition-colors"
             >
               Change ID
             </button>
 
             {cooldown > 0 ? (
-              <span className="text-slate-400 font-mono text-[11px]">Resend in {cooldown}s</span>
+              <span className="text-[#7F94AA] font-mono text-[11px]">Resend in {cooldown}s</span>
             ) : (
               <button
                 type="button"
@@ -409,7 +409,7 @@ export default function Activate() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-8 text-slate-400 hover:text-slate-600"
+              className="absolute right-3 top-8 text-[#7F94AA] hover:text-[#B6C5D6]"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -426,25 +426,25 @@ export default function Activate() {
           />
 
           {/* PASSWORD CHECKLIST */}
-          <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 text-[11px] font-semibold text-slate-600">
-            <span className="font-extrabold uppercase text-[10px] tracking-wider text-slate-400 block mb-1">Password Requirements</span>
+          <div className="p-3 bg-[#0A2238] border border-[#284A68] rounded-xl space-y-1.5 text-[11px] font-semibold text-[#B6C5D6]">
+            <span className="font-extrabold uppercase text-[10px] tracking-wider text-[#7F94AA] block mb-1">Password Requirements</span>
             <div className="grid grid-cols-2 gap-1.5">
-              <span className={passwordCriteria.minLength ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.minLength ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.minLength ? '✓' : '•'} At least 8 characters
               </span>
-              <span className={passwordCriteria.hasUpper ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.hasUpper ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.hasUpper ? '✓' : '•'} 1 Uppercase letter
               </span>
-              <span className={passwordCriteria.hasLower ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.hasLower ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.hasLower ? '✓' : '•'} 1 Lowercase letter
               </span>
-              <span className={passwordCriteria.hasNumber ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.hasNumber ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.hasNumber ? '✓' : '•'} 1 Number (0-9)
               </span>
-              <span className={passwordCriteria.hasSpecial ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.hasSpecial ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.hasSpecial ? '✓' : '•'} 1 Special character
               </span>
-              <span className={passwordCriteria.matchConfirm ? 'text-emerald-600 font-bold' : 'text-slate-400'}>
+              <span className={passwordCriteria.matchConfirm ? 'text-emerald-600 font-bold' : 'text-[#7F94AA]'}>
                 {passwordCriteria.matchConfirm ? '✓' : '•'} Passwords match
               </span>
             </div>

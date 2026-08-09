@@ -59,29 +59,29 @@ export const ActivityLogSection = ({ sectionId, searchQuery }) => {
       case 'Error': return 'bg-orange-100 text-orange-800 border-orange-200';
       case 'Warning': return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'Success': return 'bg-green-100 text-green-800 border-green-200';
-      default: return 'bg-blue-100 text-blue-800 border-blue-200';
+      default: return 'bg-[#F4B400]/15 text-blue-800 border-[#F4B400]/30';
     }
   };
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <Activity className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Unified Activity Log</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Track every configuration change, login, and data modification.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Unified Activity Log</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Track every configuration change, login, and data modification.</p>
           </div>
         </div>
 
-        <div className="flex items-center space-x-3 bg-slate-50 p-1.5 rounded-lg border border-slate-200">
-          <span className="text-xs font-bold text-slate-600 px-2 uppercase tracking-wider">Live Monitor</span>
+        <div className="flex items-center space-x-3 bg-[#0A2238] p-1.5 rounded-lg border border-[#284A68]">
+          <span className="text-xs font-bold text-[#B6C5D6] px-2 uppercase tracking-wider">Live Monitor</span>
           <button 
             onClick={() => setIsLive(!isLive)}
-            className={cn("px-3 py-1.5 rounded text-xs font-bold flex items-center transition-colors shadow-sm", isLive ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200")}
+            className={cn("px-3 py-1.5 rounded text-xs font-bold flex items-center transition-colors shadow-sm", isLive ? "bg-red-100 text-red-700 hover:bg-red-200" : "bg-[#102B45] text-[#B6C5D6] hover:bg-[#163554] border border-[#284A68]")}
           >
             {isLive ? <><Pause className="h-3 w-3 mr-1" /> Pause</> : <><Play className="h-3 w-3 mr-1" /> Start</>}
           </button>
@@ -90,19 +90,19 @@ export const ActivityLogSection = ({ sectionId, searchQuery }) => {
       </div>
 
       {/* Toolbar */}
-      <div className="p-4 bg-slate-50 border-b border-slate-100 flex flex-col sm:flex-row gap-3">
+      <div className="p-4 bg-[#0A2238] border-b border-[#284A68] flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#7F94AA]" />
           <input 
             type="text" 
             placeholder="Search by username, resource, or action..." 
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
+            className="w-full pl-9 pr-3 py-2 border border-[#284A68] rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
           />
         </div>
         <div className="flex gap-2">
-          <select value={filterModule} onChange={e => setFilterModule(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-indigo-500">
+          <select value={filterModule} onChange={e => setFilterModule(e.target.value)} className="px-3 py-2 border border-[#284A68] rounded-lg text-sm bg-[#102B45] focus:ring-indigo-500">
             <option value="All">All Modules</option>
             <option value="Authentication">Authentication</option>
             <option value="Users">Users & Roles</option>
@@ -111,7 +111,7 @@ export const ActivityLogSection = ({ sectionId, searchQuery }) => {
             <option value="Import & Export">Import & Export</option>
             <option value="Backup">Backup</option>
           </select>
-          <select value={filterSeverity} onChange={e => setFilterSeverity(e.target.value)} className="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-indigo-500">
+          <select value={filterSeverity} onChange={e => setFilterSeverity(e.target.value)} className="px-3 py-2 border border-[#284A68] rounded-lg text-sm bg-[#102B45] focus:ring-indigo-500">
             <option value="All">All Severities</option>
             <option value="Info">Info</option>
             <option value="Success">Success</option>
@@ -124,25 +124,25 @@ export const ActivityLogSection = ({ sectionId, searchQuery }) => {
 
       <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
         <table className="min-w-full divide-y divide-slate-200">
-          <thead className="bg-white sticky top-0 z-10 shadow-sm">
+          <thead className="bg-[#102B45] sticky top-0 z-10 shadow-sm">
             <tr>
-              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Timestamp</th>
-              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Severity</th>
-              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Actor</th>
-              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Action & Module</th>
-              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">Resource</th>
-              <th scope="col" className="px-4 py-3 text-right text-[10px] font-bold text-slate-500 uppercase tracking-wider"></th>
+              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider">Timestamp</th>
+              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider">Severity</th>
+              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider">Actor</th>
+              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider">Action & Module</th>
+              <th scope="col" className="px-4 py-3 text-left text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider">Resource</th>
+              <th scope="col" className="px-4 py-3 text-right text-[10px] font-bold text-[#B6C5D6] uppercase tracking-wider"></th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-slate-100">
+          <tbody className="bg-[#102B45] divide-y divide-[#284A68]">
             {isLoading ? (
-              <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-slate-500 animate-pulse">Loading audit trail...</td></tr>
+              <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-[#B6C5D6] animate-pulse">Loading audit trail...</td></tr>
             ) : filteredLogs.length === 0 ? (
-              <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-slate-500">No logs match your filters.</td></tr>
+              <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-[#B6C5D6]">No logs match your filters.</td></tr>
             ) : (
               filteredLogs.map((log) => (
-                <tr key={log.id} onClick={() => setSelectedEvent(log)} className="hover:bg-slate-50 cursor-pointer group transition-colors">
-                  <td className="px-4 py-3 whitespace-nowrap text-xs text-slate-600 font-mono">
+                <tr key={log.id} onClick={() => setSelectedEvent(log)} className="hover:bg-[#0A2238] cursor-pointer group transition-colors">
+                  <td className="px-4 py-3 whitespace-nowrap text-xs text-[#B6C5D6] font-mono">
                     {formatDate(log.timestamp)}
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
@@ -151,18 +151,18 @@ export const ActivityLogSection = ({ sectionId, searchQuery }) => {
                     </span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-xs font-bold text-slate-900 truncate max-w-[120px]" title={log.user}>{log.user}</div>
-                    <div className="text-[10px] text-slate-500">{log.role}</div>
+                    <div className="text-xs font-bold text-[#F8FAFC] truncate max-w-[120px]" title={log.user}>{log.user}</div>
+                    <div className="text-[10px] text-[#B6C5D6]">{log.role}</div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-xs font-bold text-slate-900">{log.action}</div>
-                    <div className="text-[10px] text-slate-500">{log.module}</div>
+                    <div className="text-xs font-bold text-[#F8FAFC]">{log.action}</div>
+                    <div className="text-[10px] text-[#B6C5D6]">{log.module}</div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-xs text-slate-700 truncate max-w-[150px]" title={log.resource}>{log.resource}</div>
+                    <div className="text-xs text-[#F8FAFC] truncate max-w-[150px]" title={log.resource}>{log.resource}</div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap text-right">
-                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-indigo-500 ml-auto" />
+                    <ChevronRight className="h-4 w-4 text-[#7F94AA] group-hover:text-indigo-500 ml-auto" />
                   </td>
                 </tr>
               ))

@@ -67,21 +67,21 @@ export default function TeacherInfoHeader({
   const renderTeacherOption = (opt, isSelected) => (
     <div className={cn(
       "px-3.5 py-2 text-xs font-semibold flex items-center justify-between transition-colors",
-      isSelected ? "bg-blue-50 text-brand-blue-700 font-bold" : "hover:bg-slate-50 text-slate-700"
+      isSelected ? "bg-[#F4B400]/10 text-brand-blue-700 font-bold" : "hover:bg-[#0A2238] text-[#F8FAFC]"
     )}>
       <div className="flex items-center gap-2">
-        <User className="h-3.5 w-3.5 text-blue-500" />
+        <User className="h-3.5 w-3.5 text-[#F4B400]" />
         <span>{opt.label}</span>
       </div>
     </div>
   )
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3 select-none text-left print:hidden">
+    <div className="bg-[#102B45] rounded-2xl border border-[#284A68] p-4 shadow-sm space-y-3 select-none text-left print:hidden">
       {/* 1. Top Bar: Search & Selected Teacher Chips */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#284A68] pb-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-1.5">
+          <span className="text-[11px] font-black text-[#7F94AA] uppercase tracking-widest flex items-center gap-1.5">
             <User className="h-3.5 w-3.5 text-brand-blue-600" />
             <span>Select Teacher:</span>
           </span>
@@ -113,7 +113,7 @@ export default function TeacherInfoHeader({
                     "h-8 px-3 rounded-full text-xs font-extrabold flex items-center gap-2 cursor-pointer transition-all border",
                     isActive
                       ? "bg-brand-blue-600 border-brand-blue-600 text-white shadow-xs"
-                      : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                      : "bg-[#0A2238] hover:bg-[#163554] border-[#284A68] text-[#F8FAFC]"
                   )}
                 >
                   <span className="truncate max-w-[130px]">{name}</span>
@@ -123,7 +123,7 @@ export default function TeacherInfoHeader({
                         e.stopPropagation()
                         onRemoveTeacher(tId)
                       }}
-                      className={cn("hover:opacity-80 rounded-full p-0.5", isActive ? "text-white/80 hover:text-white" : "text-slate-400 hover:text-slate-700")}
+                      className={cn("hover:opacity-80 rounded-full p-0.5", isActive ? "text-white/80 hover:text-white" : "text-[#7F94AA] hover:text-[#F8FAFC]")}
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -144,58 +144,58 @@ export default function TeacherInfoHeader({
 
       {/* 2. Teacher Information Banner */}
       {activeTeacher && (
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-slate-50/70 border border-slate-200/60 rounded-xl p-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 bg-[#0A2238]/70 border border-[#284A68] rounded-xl p-3.5">
           {/* Info Column 1: Teacher Profile */}
           <div className="space-y-1">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Instructor Profile</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block">Instructor Profile</span>
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-black text-slate-800 leading-tight">
+              <h4 className="text-sm font-black text-[#F8FAFC] leading-tight">
                 {`${activeTeacher.firstName || ''} ${activeTeacher.lastName || ''}`.trim()}
               </h4>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 uppercase">
+              <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-[#F4B400]/15 text-[#F4B400] uppercase">
                 {activeTeacher.teacherId || 'T001'}
               </span>
             </div>
-            <span className="text-[10.5px] font-extrabold text-slate-500 block truncate">
+            <span className="text-[10.5px] font-extrabold text-[#B6C5D6] block truncate">
               Dept: {activeTeacher.department || 'General Faculty'}
             </span>
           </div>
 
           {/* Info Column 2: Subjects Taught */}
           <div className="space-y-1">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Subjects Taught</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block">Subjects Taught</span>
             <div className="flex flex-wrap gap-1">
               {teacherAssignedSubjects.length > 0 ? (
                 teacherAssignedSubjects.map(sub => (
-                  <span key={sub._id} className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-700">
+                  <span key={sub._id} className="text-[9.5px] font-extrabold px-2 py-0.5 rounded-full bg-[#102B45] border border-[#284A68] text-[#F8FAFC]">
                     {sub.name}
                   </span>
                 ))
               ) : (
-                <span className="text-[10px] text-slate-400 italic">No assigned subjects</span>
+                <span className="text-[10px] text-[#7F94AA] italic">No assigned subjects</span>
               )}
             </div>
           </div>
 
           {/* Info Column 3: Workload Stats */}
           <div className="space-y-1">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Teaching Load</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block">Teaching Load</span>
             <div className="flex items-center gap-3">
               <div>
                 <span className="text-base font-black text-brand-blue-700 leading-none">{weeklyLoad} / {maxWeeklyTarget}</span>
-                <span className="text-[9px] font-extrabold text-slate-400 block mt-0.5 uppercase">Weekly Hours</span>
+                <span className="text-[9px] font-extrabold text-[#7F94AA] block mt-0.5 uppercase">Weekly Hours</span>
               </div>
-              <div className="h-6 w-px bg-slate-200" />
+              <div className="h-6 w-px bg-[#163554]" />
               <div>
-                <span className="text-base font-black text-slate-800 leading-none">{todayClasses}</span>
-                <span className="text-[9px] font-extrabold text-slate-400 block mt-0.5 uppercase">Today's Lectures</span>
+                <span className="text-base font-black text-[#F8FAFC] leading-none">{todayClasses}</span>
+                <span className="text-[9px] font-extrabold text-[#7F94AA] block mt-0.5 uppercase">Today's Lectures</span>
               </div>
             </div>
           </div>
 
           {/* Info Column 4: Free Periods & Conflicts */}
           <div className="space-y-1">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest block">Status & Availability</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-widest block">Status & Availability</span>
             <div className="flex items-center gap-2">
               <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-black flex items-center gap-1">
                 <CheckCircle2 className="h-3 w-3" />
@@ -208,7 +208,7 @@ export default function TeacherInfoHeader({
                   <span>{conflicts.length} Conflict</span>
                 </span>
               ) : (
-                <span className="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-black">
+                <span className="px-2.5 py-1 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/30 text-[10px] font-black">
                   ✓ Clear Schedule
                 </span>
               )}

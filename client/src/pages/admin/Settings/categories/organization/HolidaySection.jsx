@@ -23,28 +23,28 @@ export const HolidaySection = ({ sectionId, searchQuery }) => {
       >
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <div className="md:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-[#102B45] border border-[#284A68] rounded-xl p-4 text-center">
               <h4 className="text-3xl font-bold text-indigo-600 mb-1">0</h4>
-              <p className="text-xs font-medium text-slate-500 uppercase">Current Holidays</p>
+              <p className="text-xs font-medium text-[#B6C5D6] uppercase">Current Holidays</p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-[#102B45] border border-[#284A68] rounded-xl p-4 text-center">
               <h4 className="text-3xl font-bold text-amber-500 mb-1">4</h4>
-              <p className="text-xs font-medium text-slate-500 uppercase">Upcoming Holidays</p>
+              <p className="text-xs font-medium text-[#B6C5D6] uppercase">Upcoming Holidays</p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center">
+            <div className="bg-[#102B45] border border-[#284A68] rounded-xl p-4 text-center">
               <h4 className="text-3xl font-bold text-emerald-600 mb-1">214</h4>
-              <p className="text-xs font-medium text-slate-500 uppercase">Working Days</p>
+              <p className="text-xs font-medium text-[#B6C5D6] uppercase">Working Days</p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-4 text-center">
-              <h4 className="text-3xl font-bold text-slate-700 mb-1">24</h4>
-              <p className="text-xs font-medium text-slate-500 uppercase">Total Holidays</p>
+            <div className="bg-[#102B45] border border-[#284A68] rounded-xl p-4 text-center">
+              <h4 className="text-3xl font-bold text-[#F8FAFC] mb-1">24</h4>
+              <p className="text-xs font-medium text-[#B6C5D6] uppercase">Total Holidays</p>
             </div>
           </div>
           
           <div className="md:col-span-1 flex items-center justify-center">
             <button 
               onClick={() => navigate('/admin/timetable')}
-              className="w-full h-full min-h-[100px] flex flex-col items-center justify-center gap-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors text-slate-700 hover:text-indigo-600"
+              className="w-full h-full min-h-[100px] flex flex-col items-center justify-center gap-2 bg-[#0A2238] hover:bg-[#163554] border border-[#284A68] rounded-xl transition-colors text-[#F8FAFC] hover:text-indigo-600"
             >
               <span className="text-sm font-semibold">Manage Holidays</span>
               <ArrowRight className="h-4 w-4" />

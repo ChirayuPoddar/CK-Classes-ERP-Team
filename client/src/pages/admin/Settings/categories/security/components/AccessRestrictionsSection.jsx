@@ -67,41 +67,41 @@ export const AccessRestrictionsSection = ({ initialData, sectionId, searchQuery 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">IP Whitelisting & Blacklisting</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">IP Whitelisting & Blacklisting</h4>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Allowed IP Addresses (CIDR supported)</label>
-                <textarea {...register('allowedIPs')} disabled={!isEditing} rows="2" placeholder="e.g., 192.168.1.0/24, 10.0.0.1" className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70"></textarea>
-                <p className="mt-1 text-[10px] text-slate-500">Leave blank to allow all. Comma separated.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Allowed IP Addresses (CIDR supported)</label>
+                <textarea {...register('allowedIPs')} disabled={!isEditing} rows="2" placeholder="e.g., 192.168.1.0/24, 10.0.0.1" className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70"></textarea>
+                <p className="mt-1 text-[10px] text-[#B6C5D6]">Leave blank to allow all. Comma separated.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Blocked IP Addresses</label>
-                <textarea {...register('blockedIPs')} disabled={!isEditing} rows="2" placeholder="e.g., 203.0.113.0/24" className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70"></textarea>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Blocked IP Addresses</label>
+                <textarea {...register('blockedIPs')} disabled={!isEditing} rows="2" placeholder="e.g., 203.0.113.0/24" className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70"></textarea>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Country Restrictions (ISO Codes)</label>
-                <input type="text" {...register('countryRestrictions')} disabled={!isEditing} placeholder="e.g., RU, KP, IR" className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70" />
-                <p className="mt-1 text-[10px] text-slate-500">Comma separated. Block logins originating from these countries.</p>
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Country Restrictions (ISO Codes)</label>
+                <input type="text" {...register('countryRestrictions')} disabled={!isEditing} placeholder="e.g., RU, KP, IR" className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70" />
+                <p className="mt-1 text-[10px] text-[#B6C5D6]">Comma separated. Block logins originating from these countries.</p>
               </div>
             </div>
 
             <div className="space-y-4">
-              <h4 className="text-sm font-semibold text-slate-900">Network & Temporal Policies</h4>
+              <h4 className="text-sm font-semibold text-[#F8FAFC]">Network & Temporal Policies</h4>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('officeNetworkOnly')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Enforce Office Network Only (Restricts to internal IPs)</span>
+                <input type="checkbox" {...register('officeNetworkOnly')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Enforce Office Network Only (Restricts to internal IPs)</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('schoolNetworkRequirement')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Enforce School WiFi/Intranet Requirement</span>
+                <input type="checkbox" {...register('schoolNetworkRequirement')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Enforce School WiFi/Intranet Requirement</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('vpnRequirement')} disabled={!isEditing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span className="text-sm font-medium text-slate-700">Require active VPN connection for Admin Roles</span>
+                <input type="checkbox" {...register('vpnRequirement')} disabled={!isEditing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Require active VPN connection for Admin Roles</span>
               </label>
               
               <div className="pt-2">
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Weekend Login Policy (For Staff/Students)</label>
-                <select {...register('weekendLoginRules')} disabled={!isEditing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Weekend Login Policy (For Staff/Students)</label>
+                <select {...register('weekendLoginRules')} disabled={!isEditing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="Allow">Allow Free Access</option>
                   <option value="Warn">Warn Users & Log Event</option>
                   <option value="Block">Block Access Completely</option>

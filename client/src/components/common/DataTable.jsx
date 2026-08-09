@@ -47,8 +47,8 @@ export const TableHeaderFilter = ({
       <button
         onClick={(e) => { e.stopPropagation(); onToggle(); }}
         className={cn(
-          "p-1 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer shrink-0",
-          activeFilter && "text-brand-blue-500 bg-blue-50"
+          "p-1 rounded-full hover:bg-[#163554] text-[#B6C5D6] hover:text-[#F4B400] transition-colors cursor-pointer shrink-0",
+          activeFilter && "text-[#061826] bg-[#F4B400]"
         )}
       >
         <Filter className="h-3 w-3" />
@@ -63,28 +63,28 @@ export const TableHeaderFilter = ({
               onClose()
             }}
           />
-          <div className="absolute top-full left-0 mt-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl p-2 z-50 normal-case font-bold text-slate-600 text-left">
+          <div className="absolute top-full left-0 mt-2 w-48 bg-[#102B45] border border-[#284A68] rounded-2xl shadow-xl p-2 z-50 normal-case font-bold text-[#B6C5D6] text-left">
             {type === 'examDate' ? (
               <div className="p-3 flex flex-col gap-2.5 text-[11px] w-full" onClick={(e) => e.stopPropagation()}>
                 <div className="flex flex-col gap-1">
-                  <span className="text-[10px] text-slate-400 font-black uppercase">Select Date</span>
+                  <span className="text-[10px] text-[#7F94AA] font-black uppercase">Select Date</span>
                   <input
                     type="date"
                     value={activeFilter || ''}
                     onChange={(e) => onSelect(e.target.value)}
-                    className="w-full h-8 px-2 border border-slate-200 rounded-xl text-xs outline-none focus:border-blue-500 font-bold"
+                    className="w-full h-8 px-2 border border-[#284A68] bg-[#0A2238] text-[#FFFFFF] rounded-xl text-xs outline-none focus:border-[#F4B400] font-bold"
                   />
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2">
+                <div className="flex items-center justify-between gap-2 border-t border-[#284A68] pt-2">
                   <button
                     onClick={(e) => { e.stopPropagation(); onSelect(''); onClose(); }}
-                    className="text-[10px] font-black text-red-500 hover:underline uppercase cursor-pointer"
+                    className="text-[10px] font-black text-red-400 hover:underline uppercase cursor-pointer"
                   >
                     Clear
                   </button>
                   <button
                     onClick={(e) => { e.stopPropagation(); onClose(); }}
-                    className="text-[10px] font-black text-slate-500 hover:underline uppercase cursor-pointer"
+                    className="text-[10px] font-black text-[#F4B400] hover:underline uppercase cursor-pointer"
                   >
                     Apply
                   </button>
@@ -99,8 +99,8 @@ export const TableHeaderFilter = ({
                     onClose(); 
                   }}
                   className={cn(
-                    "w-full text-left px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer",
-                    !activeFilter && "bg-slate-100 text-slate-800 font-extrabold"
+                    "w-full text-left px-3 py-1.5 rounded-xl hover:bg-[#163554] transition-colors cursor-pointer text-[#B6C5D6]",
+                    !activeFilter && "bg-[#F4B400] text-[#061826] font-extrabold"
                   )}
                 >
                   {type === 'subject' || type === 'subjectId' ? 'All Subjects' : type === 'class' ? 'All Classes' : 'All Statuses'}
@@ -119,8 +119,8 @@ export const TableHeaderFilter = ({
                         onClose()
                       }}
                       className={cn(
-                        "w-full text-left px-3 py-1.5 rounded-xl hover:bg-slate-50 transition-colors cursor-pointer",
-                        isSelected && "bg-blue-50 text-brand-blue-600 font-extrabold"
+                        "w-full text-left px-3 py-1.5 rounded-xl hover:bg-[#163554] transition-colors cursor-pointer text-[#B6C5D6]",
+                        isSelected && "bg-[#F4B400] text-[#061826] font-extrabold"
                       )}
                     >
                       {itemName}
@@ -139,15 +139,15 @@ export const TableHeaderFilter = ({
 export const TablePagination = ({ page, totalPages, total, onPrev, onNext }) => {
   if (total === 0) return null
   return (
-    <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-4 select-none flex-none">
-      <span className="text-[11px] text-slate-400 font-black">
+    <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none flex-none">
+      <span className="text-[11px] text-[#B6C5D6] font-black">
         Page {page} of {totalPages} (Total: {total})
       </span>
       <div className="flex gap-2">
         <button 
           disabled={page === 1}
           onClick={onPrev}
-          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+          className="h-8 px-3 rounded-full border border-[#284A68] bg-[#163554] hover:bg-[#1D446A] text-[10px] font-bold text-[#F8FAFC] disabled:opacity-40 disabled:hover:bg-[#163554] flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
         >
           <ChevronLeft className="h-3.5 w-3.5" />
           <span>Previous</span>
@@ -155,7 +155,7 @@ export const TablePagination = ({ page, totalPages, total, onPrev, onNext }) => 
         <button 
           disabled={page === totalPages}
           onClick={onNext}
-          className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+          className="h-8 px-3 rounded-full border border-[#284A68] bg-[#163554] hover:bg-[#1D446A] text-[10px] font-bold text-[#F8FAFC] disabled:opacity-40 disabled:hover:bg-[#163554] flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
         >
           <span>Next</span>
           <ChevronRight className="h-3.5 w-3.5" />
@@ -229,7 +229,7 @@ export const TableRowActions = React.memo(({ actions }) => {
           e.stopPropagation()
           setIsOpen(prev => !prev)
         }}
-        className="h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-700 transition-all cursor-pointer select-none border border-transparent hover:border-slate-200/50 active:scale-95 shrink-0"
+        className="h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-all cursor-pointer select-none border border-transparent hover:border-[#284A68] active:scale-95 shrink-0"
         aria-haspopup="true"
         aria-expanded={isOpen}
         title="Actions"
@@ -239,7 +239,7 @@ export const TableRowActions = React.memo(({ actions }) => {
 
       {isOpen && (
         <div 
-          className="absolute right-0 mt-1.5 w-48 bg-white border border-slate-200/60 rounded-2xl shadow-xl p-1.5 z-40 origin-top-right transform transition-all animate-in fade-in scale-in zoom-in-95 duration-100 normal-case text-[11px] text-slate-700 font-bold select-none text-left"
+          className="absolute right-0 mt-1.5 w-48 bg-[#102B45] border border-[#284A68] rounded-2xl shadow-xl p-1.5 z-40 origin-top-right transform transition-all animate-in fade-in scale-in zoom-in-95 duration-100 normal-case text-[11px] text-[#F8FAFC] font-bold select-none text-left"
           role="menu"
           onKeyDown={handleKeyDown}
         >
@@ -257,14 +257,14 @@ export const TableRowActions = React.memo(({ actions }) => {
                   setIsOpen(false)
                 }}
                 className={cn(
-                  "w-full text-left px-3 py-2 rounded-xl flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none font-bold text-[11px] outline-none focus:bg-slate-50",
+                  "w-full text-left px-3 py-2 rounded-xl flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed select-none font-bold text-[11px] outline-none focus:bg-[#163554]",
                   action.danger 
-                    ? "text-red-650 hover:bg-red-50 focus:bg-red-50" 
-                    : "text-slate-600 hover:text-slate-800 hover:bg-slate-55 focus:bg-slate-50"
+                    ? "text-red-400 hover:bg-[#7F1D1D] focus:bg-[#7F1D1D]" 
+                    : "text-[#B6C5D6] hover:text-[#F8FAFC] hover:bg-[#163554] focus:bg-[#163554]"
                 )}
                 role="menuitem"
               >
-                {Icon && <Icon className={cn("h-3.5 w-3.5 shrink-0", action.danger ? "text-red-500" : "text-slate-400")} />}
+                {Icon && <Icon className={cn("h-3.5 w-3.5 shrink-0", action.danger ? "text-red-400" : "text-[#F4B400]")} />}
                 <span>{action.label}</span>
               </button>
             )

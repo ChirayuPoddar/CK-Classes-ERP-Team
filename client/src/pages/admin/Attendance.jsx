@@ -75,9 +75,9 @@ const getStatusBadge = (status) => {
     case 'Late':
       return 'bg-amber-55 text-amber-700 border-amber-100'
     case 'Leave':
-      return 'bg-blue-55 text-blue-700 border-blue-100'
+      return 'bg-blue-55 text-[#F4B400] border-[#F4B400]/20'
     default:
-      return 'bg-slate-50 text-slate-700 border-slate-100'
+      return 'bg-[#0A2238] text-[#F8FAFC] border-[#284A68]'
   }
 }
 
@@ -708,7 +708,7 @@ export default function Attendance() {
   if (searchQuery) activeChips.push({ id: 'search', label: `Search: "${searchQuery}"`, onRemove: () => setSearchQuery('') })
 
   return (
-    <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-2.5 select-none min-h-0 bg-transparent print:bg-white print:p-0 print:m-0">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-2.5 select-none min-h-0 bg-transparent print:bg-[#102B45] print:p-0 print:m-0">
       
       {/* Inject print-only stylesheet */}
       <style dangerouslySetInnerHTML={{__html: `
@@ -747,7 +747,7 @@ export default function Attendance() {
             border-collapse: collapse !important;
           }
           th, td {
-            border: 1px solid #cbd5e1 !important;
+            border: '1px solid #cbd5e1' !important;
             padding: 8px !important;
             text-align: left !important;
           }
@@ -762,8 +762,8 @@ export default function Attendance() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none print:hidden",
-              toast.type === 'success' ? "border-emerald-200 text-slate-850" : "border-red-200 text-slate-850"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none print:hidden",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -778,18 +778,18 @@ export default function Attendance() {
       </AnimatePresence>
 
       {/* ═══════════ 1. MODERN HEADER ACTION BAR ═══════════ */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0 print:hidden bg-white p-3 rounded-2xl border border-slate-200/80 shadow-2xs">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 shrink-0 print:hidden bg-[#102B45] p-3 rounded-2xl border border-[#284A68] shadow-2xs">
         {/* Left: Title & Subtitle */}
         <div className="text-left shrink-0">
-          <div className="flex items-center gap-1.5 text-[9px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[9px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Attendance</span>
           </div>
-          <h2 className="text-lg font-black text-slate-800 tracking-tight leading-none mt-0.5">
+          <h2 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mt-0.5">
             Attendance Management
           </h2>
-          <p className="text-[10px] font-bold text-slate-400 mt-0.5">
+          <p className="text-[10px] font-bold text-[#7F94AA] mt-0.5">
             Mark student attendance, override submissions, lock sessions, and view reports
           </p>
         </div>
@@ -798,13 +798,13 @@ export default function Attendance() {
         <div className="flex flex-wrap items-center gap-2 shrink-0 relative">
           {/* Search Field */}
           <div className="relative w-36 sm:w-44 h-8">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7F94AA]" />
             <input
               type="text"
               placeholder="Search..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-full w-full pl-8 pr-3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-[11px] font-semibold rounded-full focus:outline-none transition-all placeholder:text-slate-400 shadow-2xs"
+              className="h-full w-full pl-8 pr-3 bg-[#0A2238] border border-[#284A68] focus:border-[#F4B400] focus:bg-[#102B45] text-[11px] font-semibold rounded-full focus:outline-none transition-all placeholder:text-[#7F94AA] shadow-2xs"
             />
           </div>
 
@@ -831,7 +831,7 @@ export default function Attendance() {
                 "h-8 w-8 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-2xs",
                 isHeaderOverflowOpen
                   ? "bg-slate-800 border-slate-800 text-white"
-                  : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  : "bg-[#0A2238] border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] hover:text-[#F8FAFC]"
               )}
               title="More options"
             >
@@ -850,15 +850,15 @@ export default function Attendance() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-10 z-50 w-52 bg-white rounded-2xl border border-slate-200 shadow-xl p-1.5 select-none text-left"
+                    className="absolute right-0 top-10 z-50 w-52 bg-[#102B45] rounded-2xl border border-[#284A68] shadow-xl p-1.5 select-none text-left"
                   >
-                    <div className="px-3 py-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-100">
+                    <div className="px-3 py-1.5 text-[10px] font-black text-[#7F94AA] uppercase tracking-wider border-b border-[#284A68]">
                       Attendance Views & Settings
                     </div>
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); navigate('/admin/attendance/history'); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Calendar className="h-3.5 w-3.5 text-brand-blue-500" />
                       <span>Attendance History</span>
@@ -866,7 +866,7 @@ export default function Attendance() {
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); navigate('/admin/attendance/analytics'); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
                       <span>Attendance Analytics</span>
@@ -874,19 +874,19 @@ export default function Attendance() {
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); setIsSettingsOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Settings className="h-3.5 w-3.5 text-slate-500" />
+                      <Settings className="h-3.5 w-3.5 text-[#B6C5D6]" />
                       <span>Attendance Settings</span>
                     </button>
 
-                    <div className="px-3 py-1.5 text-[10px] font-black text-slate-400 uppercase tracking-wider border-t border-b border-slate-100 mt-1">
+                    <div className="px-3 py-1.5 text-[10px] font-black text-[#7F94AA] uppercase tracking-wider border-t border-b border-[#284A68] mt-1">
                       Tools & Actions
                     </div>
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); handleExportExcel(); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5 text-red-500" />
                       <span>Export CSV Report</span>
@@ -894,15 +894,15 @@ export default function Attendance() {
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); window.print(); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
-                      <Printer className="h-3.5 w-3.5 text-blue-500" />
+                      <Printer className="h-3.5 w-3.5 text-[#F4B400]" />
                       <span>Print Page</span>
                     </button>
 
                     <button
                       onClick={() => { setIsHeaderOverflowOpen(false); fetchAttendanceData(); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <RefreshCw className="h-3.5 w-3.5 text-emerald-500" />
                       <span>Refresh Data</span>
@@ -930,20 +930,20 @@ export default function Attendance() {
               toggleKpiExpanded()
             }
           }}
-          className="bg-slate-50/80 hover:bg-slate-100/80 border border-slate-200/80 rounded-xl px-3.5 py-2 flex items-center justify-between transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue-500/40"
+          className="bg-[#0A2238]/80 hover:bg-[#163554]/80 border border-[#284A68] rounded-xl px-3.5 py-2 flex items-center justify-between transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-blue-500/40"
         >
           <div className="flex items-center gap-3 min-w-0">
             <div className="flex items-center gap-1.5 shrink-0">
               <TrendingUp className="h-3.5 w-3.5 text-brand-blue-600" />
-              <span className="text-[11px] font-black text-slate-800 uppercase tracking-wider">
+              <span className="text-[11px] font-black text-[#F8FAFC] uppercase tracking-wider">
                 Attendance Overview
               </span>
             </div>
 
             {/* Compact Summary Pills Row */}
-            <div className="hidden sm:flex items-center gap-2 text-[10.5px] font-bold text-slate-600 truncate">
+            <div className="hidden sm:flex items-center gap-2 text-[10.5px] font-bold text-[#B6C5D6] truncate">
               <span className="h-1 w-1 rounded-full bg-slate-300 shrink-0" />
-              <span className="bg-white border border-slate-200/80 px-2 py-0.5 rounded-md shadow-2xs">
+              <span className="bg-[#102B45] border border-[#284A68] px-2 py-0.5 rounded-md shadow-2xs">
                 {dashboardStats.totalSessions} Sessions
               </span>
               <span className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-2 py-0.5 rounded-md">
@@ -958,14 +958,14 @@ export default function Attendance() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 text-slate-400 hover:text-slate-700 transition-colors shrink-0">
+          <div className="flex items-center gap-1.5 text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shrink-0">
             <span className="text-[10px] font-extrabold uppercase hidden md:inline">
               {isKpiExpanded ? 'Collapse' : 'Expand Metrics'}
             </span>
             {isKpiExpanded ? (
-              <ChevronUp className="h-4 w-4 text-slate-500" />
+              <ChevronUp className="h-4 w-4 text-[#B6C5D6]" />
             ) : (
-              <ChevronDown className="h-4 w-4 text-slate-500" />
+              <ChevronDown className="h-4 w-4 text-[#B6C5D6]" />
             )}
           </div>
         </div>
@@ -994,8 +994,8 @@ export default function Attendance() {
                   value={dashboardStats.totalSessions}
                   subtitle="Scheduled Lectures"
                   icon={Clock}
-                  iconBgColor="bg-blue-50"
-                  iconColor="text-blue-500"
+                  iconBgColor="bg-[#F4B400]/10"
+                  iconColor="text-[#F4B400]"
                   className="py-2.5 px-4 rounded-xl"
                 />
                 <DashboardStatCard
@@ -1066,7 +1066,7 @@ export default function Attendance() {
       />
 
       {/* 3. STICKY WORKSPACE TOOLBAR (Stays visible while scrolling, with Dynamic Selection Mode) */}
-      <div className="sticky top-0 z-30 shrink-0 print:hidden select-none space-y-2 bg-white/95 backdrop-blur-md py-2 px-3 rounded-2xl border border-slate-200/80 shadow-xs transition-all duration-200">
+      <div className="sticky top-0 z-30 shrink-0 print:hidden select-none space-y-2 bg-[#102B45]/95 backdrop-blur-md py-2 px-3 rounded-2xl border border-[#284A68] shadow-xs transition-all duration-200">
         <AnimatePresence mode="wait">
           {selectedSessionIds.length > 0 ? (
             /* SELECTION MODE BULK ACTION TOOLBAR */
@@ -1083,7 +1083,7 @@ export default function Attendance() {
                   <span>{selectedSessionIds.length}</span>
                   <span>Selected</span>
                 </span>
-                <span className="text-[11px] font-bold text-slate-500 hidden sm:inline">
+                <span className="text-[11px] font-bold text-[#B6C5D6] hidden sm:inline">
                   Bulk actions for selected sessions:
                 </span>
               </div>
@@ -1100,7 +1100,7 @@ export default function Attendance() {
 
                 <button
                   onClick={handleExportSelectedCSV}
-                  className="h-8 px-3 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-8 px-3 rounded-full bg-[#F4B400]/10 hover:bg-[#F4B400]/15 border border-[#F4B400]/30 text-[#F4B400] text-xs font-extrabold flex items-center gap-1.5 cursor-pointer transition-colors"
                   title="Export Selected"
                 >
                   <Download className="h-3.5 w-3.5" />
@@ -1118,7 +1118,7 @@ export default function Attendance() {
 
                 <button
                   onClick={() => setSelectedSessionIds([])}
-                  className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+                  className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F8FAFC] cursor-pointer transition-colors"
                   title="Clear Selection"
                 >
                   <X className="h-4 w-4" />
@@ -1140,13 +1140,13 @@ export default function Attendance() {
                 <div className="flex flex-wrap items-center gap-2 min-w-0">
                   {/* Search Input */}
                   <div className="relative w-36 sm:w-44 h-8">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#7F94AA]" />
                     <input
                       type="text"
                       placeholder="Search..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="h-full w-full pl-8 pr-3 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white text-[11px] font-semibold rounded-full focus:outline-none transition-all placeholder:text-slate-400 shadow-2xs"
+                      className="h-full w-full pl-8 pr-3 bg-[#0A2238] border border-[#284A68] focus:border-[#F4B400] focus:bg-[#102B45] text-[11px] font-semibold rounded-full focus:outline-none transition-all placeholder:text-[#7F94AA] shadow-2xs"
                     />
                   </div>
 
@@ -1154,7 +1154,7 @@ export default function Attendance() {
                   <select
                     value={classFilter}
                     onChange={(e) => setClassFilter(e.target.value)}
-                    className="h-8 px-3 bg-slate-50 border border-slate-200 rounded-full text-[11px] font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs"
+                    className="h-8 px-3 bg-[#0A2238] border border-[#284A68] rounded-full text-[11px] font-bold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-2xs"
                   >
                     <option value="">All Classes</option>
                     {classesList.map(c => <option key={c} value={c}>{c}</option>)}
@@ -1165,7 +1165,7 @@ export default function Attendance() {
                     type="date"
                     value={dateFilter}
                     onChange={(e) => setDateFilter(e.target.value)}
-                    className="h-8 px-3 bg-slate-50 border border-slate-200 rounded-full text-[11px] font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer shadow-2xs"
+                    className="h-8 px-3 bg-[#0A2238] border border-[#284A68] rounded-full text-[11px] font-bold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-2xs"
                   />
 
                   {/* Advanced Filters Button */}
@@ -1176,7 +1176,7 @@ export default function Attendance() {
                         "h-8 px-3 rounded-full border text-[11px] font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
                         isAdvancedFiltersOpen || advancedFilterCount > 0
                           ? "bg-brand-blue-50 border-brand-blue-300 text-brand-blue-700 font-extrabold"
-                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                          : "bg-[#102B45] border-[#284A68] text-[#F8FAFC] hover:bg-[#0A2238]"
                       )}
                     >
                       <SlidersHorizontal className="h-3.5 w-3.5 text-brand-blue-600" />
@@ -1201,15 +1201,15 @@ export default function Attendance() {
                             animate={{ opacity: 1, scale: 1, y: 0 }}
                             exit={{ opacity: 0, scale: 0.95, y: 6 }}
                             transition={{ duration: 0.15 }}
-                            className="absolute left-0 top-10 z-50 w-72 bg-white rounded-2xl border border-slate-200 shadow-xl p-3 select-none text-left space-y-3"
+                            className="absolute left-0 top-10 z-50 w-72 bg-[#102B45] rounded-2xl border border-[#284A68] shadow-xl p-3 select-none text-left space-y-3"
                           >
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                            <div className="flex items-center justify-between border-b border-[#284A68] pb-2">
+                              <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider">
                                 Advanced Filters
                               </span>
                               <button
                                 onClick={() => setIsAdvancedFiltersOpen(false)}
-                                className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                                className="text-[#7F94AA] hover:text-[#F8FAFC] cursor-pointer"
                               >
                                 <X className="h-3.5 w-3.5" />
                               </button>
@@ -1217,11 +1217,11 @@ export default function Attendance() {
 
                             {/* Teacher Filter */}
                             <div className="space-y-1">
-                              <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Teacher</label>
+                              <label className="text-[10px] font-extrabold text-[#B6C5D6] uppercase block">Teacher</label>
                               <select
                                 value={teacherFilter}
                                 onChange={(e) => setTeacherFilter(e.target.value)}
-                                className="w-full h-8 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full h-8 px-3 bg-[#0A2238] border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer"
                               >
                                 <option value="">All Teachers</option>
                                 {teachers.map(t => (
@@ -1234,11 +1234,11 @@ export default function Attendance() {
 
                             {/* Subject Filter */}
                             <div className="space-y-1">
-                              <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Subject</label>
+                              <label className="text-[10px] font-extrabold text-[#B6C5D6] uppercase block">Subject</label>
                               <select
                                 value={subjectFilter}
                                 onChange={(e) => setSubjectFilter(e.target.value)}
-                                className="w-full h-8 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full h-8 px-3 bg-[#0A2238] border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer"
                               >
                                 <option value="">All Subjects</option>
                                 {subjects.map(s => <option key={s._id} value={s._id}>{s.name}</option>)}
@@ -1247,11 +1247,11 @@ export default function Attendance() {
 
                             {/* Status Filter */}
                             <div className="space-y-1">
-                              <label className="text-[10px] font-extrabold text-slate-500 uppercase block">Submission Status</label>
+                              <label className="text-[10px] font-extrabold text-[#B6C5D6] uppercase block">Submission Status</label>
                               <select
                                 value={statusFilter}
                                 onChange={(e) => setStatusFilter(e.target.value)}
-                                className="w-full h-8 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                                className="w-full h-8 px-3 bg-[#0A2238] border border-[#284A68] rounded-xl text-xs font-bold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer"
                               >
                                 <option value="">All Statuses</option>
                                 <option value="Submitted">Submitted</option>
@@ -1286,17 +1286,17 @@ export default function Attendance() {
 
               {/* Active Filter Chips Row */}
               {activeChips.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 px-1 pt-0.5 border-t border-slate-100">
-                  <span className="text-[9.5px] font-black text-slate-400 uppercase tracking-widest mr-1">Active:</span>
+                <div className="flex flex-wrap items-center gap-1.5 px-1 pt-0.5 border-t border-[#284A68]">
+                  <span className="text-[9.5px] font-black text-[#7F94AA] uppercase tracking-widest mr-1">Active:</span>
                   {activeChips.map(chip => (
                     <span
                       key={chip.id}
-                      className="h-6 px-2.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-[10.5px] font-bold flex items-center gap-1.5 shadow-2xs transition-colors hover:bg-slate-200/80"
+                      className="h-6 px-2.5 rounded-full bg-[#163554] border border-[#284A68] text-[#F8FAFC] text-[10.5px] font-bold flex items-center gap-1.5 shadow-2xs transition-colors hover:bg-[#163554]/80"
                     >
                       <span>{chip.label}</span>
                       <button
                         onClick={chip.onRemove}
-                        className="h-3.5 w-3.5 rounded-full hover:bg-slate-300/80 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+                        className="h-3.5 w-3.5 rounded-full hover:bg-slate-300/80 flex items-center justify-center text-[#B6C5D6] hover:text-[#F8FAFC] cursor-pointer transition-colors"
                       >
                         <X className="h-2.5 w-2.5" />
                       </button>
@@ -1310,22 +1310,22 @@ export default function Attendance() {
       </div>
 
       {/* Print-only Header block */}
-      <div className="hidden print:flex items-center justify-between border-b border-slate-200 pb-4 mb-6 select-none w-full">
+      <div className="hidden print:flex items-center justify-between border-b border-[#284A68] pb-4 mb-6 select-none w-full">
         <div className="text-left space-y-1">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 bg-blue-600 rounded flex items-center justify-center text-white text-xs font-black">
+            <div className="h-8 w-8 bg-[#F4B400] rounded flex items-center justify-center text-white text-xs font-black">
               CK
             </div>
-            <h1 className="text-lg font-black text-slate-900 tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
+            <h1 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none uppercase">{user?.tenantName || 'Institutional ERP'}</h1>
           </div>
-          <p className="text-[9px] font-bold text-slate-400">Advanced ERP Coaching Portal</p>
+          <p className="text-[9px] font-bold text-[#7F94AA]">Advanced ERP Coaching Portal</p>
         </div>
         <div className="text-right space-y-0.5">
-          <h2 className="text-xs font-black text-slate-800">Student Attendance Report</h2>
-          <p className="text-[10px] font-extrabold text-blue-600 uppercase">
+          <h2 className="text-xs font-black text-[#F8FAFC]">Student Attendance Report</h2>
+          <p className="text-[10px] font-extrabold text-[#F4B400] uppercase">
             Filter: {classFilter || 'All Classes'} | Date: {dateFilter || 'All Dates'}
           </p>
-          <p className="text-[8px] text-slate-400 font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
+          <p className="text-[8px] text-[#7F94AA] font-semibold mt-0.5">Generated Date: {new Date().toLocaleDateString()}</p>
         </div>
       </div>
 
@@ -1338,12 +1338,12 @@ export default function Attendance() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            style={{ borderRadius: '16px', border: '1px solid #ECECEC', padding: '16px' }}
-            className="bg-white shadow-[0_4px_20px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between overflow-hidden min-h-0 print:border-none print:shadow-none print:p-0 print-main-card"
+            style={{ borderRadius: '16px', border: '1px solid #284A68', padding: '16px' }}
+            className="bg-[#102B45] shadow-[0_4px_20px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between overflow-hidden min-h-0 print:border-none print:shadow-none print:p-0 print-main-card"
           >
             <div className="overflow-y-auto overflow-x-auto custom-scrollbar flex-grow min-h-0 pr-1 print:overflow-visible">
               <table className="w-full text-left min-w-[950px] border-collapse">
-                <thead className="bg-slate-50/55 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none sticky top-0 bg-white z-10">
+                <thead className="bg-[#0A2238]/55 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none sticky top-0 bg-[#102B45] z-10">
                   <tr>
                     <th className="py-2.5 pl-4 text-left">Date</th>
                     <th className="py-2.5 px-3">Class</th>
@@ -1358,13 +1358,13 @@ export default function Attendance() {
                     <th className="py-2.5 px-4 text-center print:hidden">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 font-semibold text-xs text-slate-700">
+                <tbody className="divide-y divide-slate-50 font-semibold text-xs text-[#F8FAFC]">
                   {loading ? (
                     <tr className="print:hidden">
                       <td colSpan="11" className="py-24 text-center">
                         <div className="flex flex-col items-center justify-center gap-3">
-                          <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                          <span className="text-xs font-bold text-slate-400">Loading attendance reports...</span>
+                          <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                          <span className="text-xs font-bold text-[#7F94AA]">Loading attendance reports...</span>
                         </div>
                       </td>
                     </tr>
@@ -1381,21 +1381,21 @@ export default function Attendance() {
                     filteredSessions.map((session) => (
                       <tr 
                         key={session._id} 
-                        className="hover:bg-slate-50/65 group transition-colors cursor-pointer"
+                        className="hover:bg-[#0A2238]/65 group transition-colors cursor-pointer"
                         onClick={() => handleOpenViewModal(session)}
                       >
-                        <td className="py-2.5 pl-4 text-slate-800 font-extrabold">
+                        <td className="py-2.5 pl-4 text-[#F8FAFC] font-extrabold">
                           {new Date(session.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short', year: 'numeric' })}
                         </td>
                         <td className="py-2.5 px-3 font-black text-brand-blue-700">{session.classId}</td>
-                        <td className="py-2.5 px-3 text-slate-800 font-bold">{session.subjectId?.name || 'N/A'}</td>
-                        <td className="py-2.5 px-3 text-slate-500">
+                        <td className="py-2.5 px-3 text-[#F8FAFC] font-bold">{session.subjectId?.name || 'N/A'}</td>
+                        <td className="py-2.5 px-3 text-[#B6C5D6]">
                           {session.teacherId ? `${session.teacherId.firstName || ''} ${session.teacherId.lastName || ''}`.trim() : 'Unassigned'}
                         </td>
-                        <td className="py-2.5 px-3 text-slate-400">
-                          <span className="font-extrabold text-slate-650">{session.periodId?.name || 'N/A'}</span>
+                        <td className="py-2.5 px-3 text-[#7F94AA]">
+                          <span className="font-extrabold text-[#B6C5D6]">{session.periodId?.name || 'N/A'}</span>
                           {session.periodId?.startTime && (
-                            <span className="text-[9.5px] block mt-0.5 font-medium text-slate-400">({session.periodId.startTime} - {session.periodId.endTime})</span>
+                            <span className="text-[9.5px] block mt-0.5 font-medium text-[#7F94AA]">({session.periodId.startTime} - {session.periodId.endTime})</span>
                           )}
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -1419,7 +1419,7 @@ export default function Attendance() {
                           {session.stats?.lateCount || 0}
                         </td>
                         <td className="py-2.5 px-3 text-center">
-                          <span className="inline-flex px-2 py-0.5 text-[9.5px] font-black rounded-full border bg-slate-50 border-slate-100 text-slate-600 uppercase tracking-wider">
+                          <span className="inline-flex px-2 py-0.5 text-[9.5px] font-black rounded-full border bg-[#0A2238] border-[#284A68] text-[#B6C5D6] uppercase tracking-wider">
                             {session.status}
                           </span>
                         </td>
@@ -1442,7 +1442,7 @@ export default function Attendance() {
                             {/* Edit Button */}
                             <button
                               onClick={() => handleTriggerEdit(session)}
-                              className="h-8 w-8 rounded-full border border-slate-100 hover:bg-slate-50 text-slate-555 hover:text-blue-600 flex items-center justify-center transition-all"
+                              className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-slate-555 hover:text-[#F4B400] flex items-center justify-center transition-all"
                               title="Edit Session Records"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
@@ -1451,7 +1451,7 @@ export default function Attendance() {
                             {/* Delete Button */}
                             <button
                               onClick={() => handleDeleteSession(session)}
-                              className="h-8 w-8 rounded-full border border-slate-100 hover:bg-red-50 text-slate-555 hover:text-red-655 flex items-center justify-center transition-all"
+                              className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-red-50 text-slate-555 hover:text-red-655 flex items-center justify-center transition-all"
                               title="Delete Session"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -1518,22 +1518,22 @@ export default function Attendance() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-2xl shadow-premium-4 flex flex-col relative max-h-[85vh]"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-2xl shadow-premium-4 flex flex-col relative max-h-[85vh]"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
               {/* Header */}
-              <div className="p-7 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-7 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-base font-black text-slate-800 tracking-tight leading-none uppercase">
+                  <h3 className="text-base font-black text-[#F8FAFC] tracking-tight leading-none uppercase">
                     Select Lecture Slot
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Select a class and date below to see today's scheduled lectures list
                   </p>
                 </div>
                 <button
                   onClick={() => setIsLectureSelectOpen(false)}
-                  className="h-8.5 w-8.5 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer"
+                  className="h-8.5 w-8.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1547,7 +1547,7 @@ export default function Attendance() {
                     <select
                       value={modalClass}
                       onChange={(e) => setModalClass(e.target.value)}
-                      className="h-10 w-full px-4 bg-white border border-slate-200 rounded-[14px] text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                      className="h-10 w-full px-4 bg-[#102B45] border border-[#284A68] rounded-[14px] text-xs font-semibold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer"
                     >
                       {classesList.map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
@@ -1559,19 +1559,19 @@ export default function Attendance() {
                       type="date"
                       value={modalDate}
                       onChange={(e) => setModalDate(e.target.value)}
-                      className="h-10 w-full px-4 bg-white border border-slate-200 rounded-[14px] text-xs font-semibold text-slate-700 focus:outline-none focus:border-blue-500 cursor-pointer"
+                      className="h-10 w-full px-4 bg-[#102B45] border border-[#284A68] rounded-[14px] text-xs font-semibold text-[#F8FAFC] focus:outline-none focus:border-[#F4B400] cursor-pointer"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-3 flex-grow flex flex-col min-h-0">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                  <h4 className="text-[10px] font-black uppercase text-[#7F94AA] tracking-wider">
                     Scheduled Lectures for {modalClass} ({todaySlots.length})
                   </h4>
 
                   <div className="overflow-y-auto flex-grow pr-1 custom-scrollbar min-h-0 space-y-2.5">
                     {todaySlots.length === 0 ? (
-                      <div className="py-20 border border-dashed border-slate-200 rounded-[20px] text-center text-xs font-bold text-slate-450">
+                      <div className="py-20 border border-dashed border-[#284A68] rounded-[20px] text-center text-xs font-bold text-[#7F94AA]">
                         No scheduled lectures found on {new Date(modalDate).toLocaleDateString()}.
                       </div>
                     ) : (
@@ -1580,7 +1580,7 @@ export default function Attendance() {
                         return (
                           <div
                             key={slot._id}
-                            className="p-4 border border-slate-200 rounded-[20px] flex items-center justify-between gap-4 transition-all shadow-[0_2px_8px_rgba(0,0,0,0.015)] hover:border-blue-400 hover:bg-slate-50/20"
+                            className="p-4 border border-[#284A68] rounded-[20px] flex items-center justify-between gap-4 transition-all shadow-[0_2px_8px_rgba(0,0,0,0.015)] hover:border-blue-400 hover:bg-[#0A2238]/20"
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <div 
@@ -1590,11 +1590,11 @@ export default function Attendance() {
                                 {slot.period?.name?.replace('Period ', '') || 'P'}
                               </div>
                               <div className="text-left min-w-0 space-y-0.5">
-                                <h5 className="text-[13px] font-semibold text-slate-800 leading-tight truncate">{slot.subject?.name}</h5>
+                                <h5 className="text-[13px] font-semibold text-[#F8FAFC] leading-tight truncate">{slot.subject?.name}</h5>
                                 <div className="text-[10px] font-medium text-slate-455 truncate">
                                   Class: {slot.class} | Teacher: {slot.teacher ? `${slot.teacher.firstName || ''} ${slot.teacher.lastName || ''}`.trim() : 'Unassigned'}
                                 </div>
-                                <div className="text-[9.5px] font-medium text-slate-400 flex items-center gap-1 mt-0.5 leading-none">
+                                <div className="text-[9.5px] font-medium text-[#7F94AA] flex items-center gap-1 mt-0.5 leading-none">
                                   <Clock className="h-3 w-3" />
                                   <span>{slot.period?.name} ({slot.period?.startTime} – {slot.period?.endTime})</span>
                                 </div>
@@ -1610,7 +1610,7 @@ export default function Attendance() {
                                   </span>
                                   <button
                                     onClick={() => handleSelectSlotForEdit(slot)}
-                                    className="h-8.5 px-3.5 bg-slate-50 border border-slate-200 hover:bg-slate-100 text-[10px] font-black uppercase text-slate-700 rounded-full flex items-center justify-center cursor-pointer transition-all shadow-sm active:scale-95"
+                                    className="h-8.5 px-3.5 bg-[#0A2238] border border-[#284A68] hover:bg-[#163554] text-[10px] font-black uppercase text-[#F8FAFC] rounded-full flex items-center justify-center cursor-pointer transition-all shadow-sm active:scale-95"
                                   >
                                     Edit
                                   </button>
@@ -1633,10 +1633,10 @@ export default function Attendance() {
               </div>
 
               {/* Footer */}
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex justify-end shrink-0">
+              <div className="p-5 border-t border-[#284A68] bg-[#0A2238]/50 flex justify-end shrink-0">
                 <button
                   onClick={() => setIsLectureSelectOpen(false)}
-                  className="h-10 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer transition-colors"
+                  className="h-10 px-5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer transition-colors"
                 >
                   Close
                 </button>
@@ -1680,16 +1680,16 @@ export default function Attendance() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-3xl shadow-premium-4 flex flex-col relative max-h-[90vh]"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-3xl shadow-premium-4 flex flex-col relative max-h-[90vh]"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
               {/* Modal Header */}
-              <div className="p-7 border-b border-slate-100 flex items-center justify-between shrink-0">
+              <div className="p-7 border-b border-[#284A68] flex items-center justify-between shrink-0">
                 <div className="text-left">
-                  <h3 className="text-base font-black text-slate-800 tracking-tight leading-none uppercase">
+                  <h3 className="text-base font-black text-[#F8FAFC] tracking-tight leading-none uppercase">
                     Attendance Log Details
                   </h3>
-                  <p className="text-[10px] font-bold text-slate-400 mt-1">
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-1">
                     Read-only record list of marked students and statistics
                   </p>
                 </div>
@@ -1698,7 +1698,7 @@ export default function Attendance() {
                     setIsViewModalOpen(false)
                     setSelectedSessionForView(null)
                   }}
-                  className="h-8.5 w-8.5 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 hover:text-slate-800 transition-colors shadow-sm cursor-pointer"
+                  className="h-8.5 w-8.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1707,7 +1707,7 @@ export default function Attendance() {
               {/* Modal Body */}
               <div className="p-7 overflow-y-auto flex-grow space-y-6 text-left min-h-0">
                 {/* Stats Summary Bar */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-150/60 select-none">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-[#0A2238] p-4 rounded-2xl border border-slate-150/60 select-none">
                   <div className="text-left">
                     <span className="text-[9px] font-black text-slate-405 uppercase tracking-widest">Attendance Rate</span>
                     <h5 className="text-lg font-black text-brand-blue-700 mt-0.5">
@@ -1728,14 +1728,14 @@ export default function Attendance() {
                   </div>
                   <div className="text-left">
                     <span className="text-[9px] font-black text-slate-405 uppercase tracking-widest">Late / Leave</span>
-                    <h5 className="text-lg font-black text-slate-700 mt-0.5">
+                    <h5 className="text-lg font-black text-[#F8FAFC] mt-0.5">
                       {(selectedSessionForView.session.stats?.lateCount || 0) + (selectedSessionForView.session.stats?.leaveCount || 0)}
                     </h5>
                   </div>
                 </div>
 
                 {/* Details list */}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-2 border-t border-slate-100 pt-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-y-4 gap-x-2 border-t border-[#284A68] pt-5">
                   <div className="space-y-0.5">
                     <span className="text-[8.5px] font-black uppercase text-slate-405 tracking-wider block">Class & Subject</span>
                     <p className="text-xs font-black text-slate-705">
@@ -1781,14 +1781,14 @@ export default function Attendance() {
                 </div>
 
                 {/* Records list table */}
-                <div className="border-t border-slate-100 pt-5 space-y-3">
-                  <h4 className="text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                <div className="border-t border-[#284A68] pt-5 space-y-3">
+                  <h4 className="text-[10px] font-black uppercase text-[#7F94AA] tracking-wider">
                     Enrolled Student Attendance Records ({selectedSessionForView.records.length})
                   </h4>
 
                   <div className="border border-slate-150/65 rounded-[20px] overflow-hidden max-h-[300px] overflow-y-auto custom-scrollbar">
-                    <table className="w-full text-left text-xs text-slate-700">
-                      <thead className="bg-slate-50 text-[9.5px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100 select-none">
+                    <table className="w-full text-left text-xs text-[#F8FAFC]">
+                      <thead className="bg-[#0A2238] text-[9.5px] font-black text-[#7F94AA] uppercase tracking-widest border-b border-[#284A68] select-none">
                         <tr>
                           <th className="py-2.5 pl-5">Student Name</th>
                           <th className="py-2.5 px-3">Roll Number</th>
@@ -1801,16 +1801,16 @@ export default function Attendance() {
                           const st = rec.studentId || {}
                           return (
                             <tr key={rec._id}>
-                              <td className="py-3 pl-5 font-black text-slate-800">
+                              <td className="py-3 pl-5 font-black text-[#F8FAFC]">
                                 {`${st.firstName || ''} ${st.lastName || ''}`.trim()}
                               </td>
-                              <td className="py-3 px-3 text-slate-400 uppercase font-bold">{st.studentId || 'N/A'}</td>
+                              <td className="py-3 px-3 text-[#7F94AA] uppercase font-bold">{st.studentId || 'N/A'}</td>
                               <td className="py-3 px-3 text-center">
                                 <span className={cn("inline-flex px-2.5 py-0.5 text-[9px] font-black rounded-full border uppercase tracking-wider", getStatusBadge(rec.status))}>
                                   {rec.status}
                                 </span>
                               </td>
-                              <td className="py-3 pr-5 text-slate-500 italic max-w-[200px] truncate">
+                              <td className="py-3 pr-5 text-[#B6C5D6] italic max-w-[200px] truncate">
                                 {rec.remarks || '—'}
                               </td>
                             </tr>
@@ -1823,14 +1823,14 @@ export default function Attendance() {
               </div>
 
               {/* Modal Footer */}
-              <div className="p-5 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-3 shrink-0">
+              <div className="p-5 border-t border-[#284A68] bg-[#0A2238]/50 flex items-center justify-end gap-3 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
                     setIsViewModalOpen(false)
                     setSelectedSessionForView(null)
                   }}
-                  className="h-10 px-5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
+                  className="h-10 px-5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
                 >
                   Close
                 </button>
@@ -1860,17 +1860,17 @@ export default function Attendance() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              className="bg-white w-full max-w-xl shadow-premium-4 flex flex-col relative"
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
+              className="bg-[#102B45] w-full max-w-xl shadow-premium-4 flex flex-col relative"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
             >
-              <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+              <div className="p-6 border-b border-[#284A68] flex items-center justify-between">
                 <div className="text-left flex items-center gap-2">
-                  <Settings className="h-5 w-5 text-slate-500 animate-spin-slow" />
-                  <h3 className="text-sm font-black uppercase text-slate-800">Attendance Config Settings</h3>
+                  <Settings className="h-5 w-5 text-[#B6C5D6] animate-spin-slow" />
+                  <h3 className="text-sm font-black uppercase text-[#F8FAFC]">Attendance Config Settings</h3>
                 </div>
                 <button
                   onClick={() => setIsSettingsOpen(false)}
-                  className="h-8 w-8 rounded-full border border-slate-100 hover:bg-slate-50 flex items-center justify-center text-slate-400 cursor-pointer"
+                  className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#7F94AA] cursor-pointer"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -1879,44 +1879,44 @@ export default function Attendance() {
               <form onSubmit={handleSaveSettings} className="p-6 space-y-4 text-left">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase">Alert Threshold %</label>
+                    <label className="text-[10px] font-black text-[#7F94AA] uppercase">Alert Threshold %</label>
                     <input
                       type="number"
                       min="50"
                       max="95"
                       value={settingsData.attendanceThreshold}
                       onChange={(e) => setSettingsData(prev => ({ ...prev, attendanceThreshold: parseInt(e.target.value) }))}
-                      className="h-9 w-full px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-450"
+                      className="h-9 w-full px-3 border border-[#284A68] rounded-xl text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-blue-450"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase">Late Arrivals limit (min)</label>
+                    <label className="text-[10px] font-black text-[#7F94AA] uppercase">Late Arrivals limit (min)</label>
                     <input
                       type="number"
                       min="5"
                       max="60"
                       value={settingsData.lateThreshold}
                       onChange={(e) => setSettingsData(prev => ({ ...prev, lateThreshold: parseInt(e.target.value) }))}
-                      className="h-9 w-full px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-450"
+                      className="h-9 w-full px-3 border border-[#284A68] rounded-xl text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-blue-450"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase">Auto Lock Timer (hours)</label>
+                    <label className="text-[10px] font-black text-[#7F94AA] uppercase">Auto Lock Timer (hours)</label>
                     <input
                       type="number"
                       min="1"
                       max="72"
                       value={settingsData.attendanceLockTime}
                       onChange={(e) => setSettingsData(prev => ({ ...prev, attendanceLockTime: parseInt(e.target.value) }))}
-                      className="h-9 w-full px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 bg-slate-50/50 focus:outline-none focus:bg-white focus:border-blue-450"
+                      className="h-9 w-full px-3 border border-[#284A68] rounded-xl text-xs font-semibold text-[#F8FAFC] bg-[#0A2238]/50 focus:outline-none focus:bg-[#102B45] focus:border-blue-450"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-black text-slate-400 uppercase">Default Status Option</label>
+                    <label className="text-[10px] font-black text-[#7F94AA] uppercase">Default Status Option</label>
                     <select
                       value={settingsData.defaultStatus}
                       onChange={(e) => setSettingsData(prev => ({ ...prev, defaultStatus: e.target.value }))}
-                      className="h-9 w-full px-3 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-blue-450 cursor-pointer"
+                      className="h-9 w-full px-3 border border-[#284A68] rounded-xl text-xs font-semibold text-[#F8FAFC] bg-[#102B45] focus:outline-none focus:border-blue-450 cursor-pointer"
                     >
                       <option value="Present">Present</option>
                       <option value="Absent">Absent</option>
@@ -1925,8 +1925,8 @@ export default function Attendance() {
                   </div>
                 </div>
 
-                <div className="border-t border-slate-100 pt-3 grid grid-cols-2 gap-y-3">
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-650">
+                <div className="border-t border-[#284A68] pt-3 grid grid-cols-2 gap-y-3">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-[#B6C5D6]">
                     <input
                       type="checkbox"
                       checked={settingsData.weekendAttendance}
@@ -1936,7 +1936,7 @@ export default function Attendance() {
                     <span>Allow Weekend Attendance</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-650">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-[#B6C5D6]">
                     <input
                       type="checkbox"
                       checked={settingsData.autoLockAttendance}
@@ -1946,7 +1946,7 @@ export default function Attendance() {
                     <span>Auto Lock Submissions</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-650">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-[#B6C5D6]">
                     <input
                       type="checkbox"
                       checked={settingsData.enableRemarks}
@@ -1956,7 +1956,7 @@ export default function Attendance() {
                     <span>Enable Student Remarks</span>
                   </label>
 
-                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-slate-650">
+                  <label className="flex items-center gap-2 cursor-pointer select-none text-xs font-bold text-[#B6C5D6]">
                     <input
                       type="checkbox"
                       checked={settingsData.enableLeave}
@@ -1967,11 +1967,11 @@ export default function Attendance() {
                   </label>
                 </div>
 
-                <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 mt-2">
+                <div className="flex items-center justify-end gap-3 border-t border-[#284A68] pt-4 mt-2">
                   <button
                     type="button"
                     onClick={() => setIsSettingsOpen(false)}
-                    className="h-9.5 px-4.5 border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
+                    className="h-9.5 px-4.5 border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-slate-550 rounded-full cursor-pointer"
                   >
                     Cancel
                   </button>

@@ -64,28 +64,28 @@ export const ConstraintsSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('teacherConflict')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Prevent Teacher Conflicts</span>
+              <input type="checkbox" {...register('teacherConflict')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Prevent Teacher Conflicts</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('studentConflict')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Prevent Student Conflicts</span>
+              <input type="checkbox" {...register('studentConflict')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Prevent Student Conflicts</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('roomConflict')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Prevent Room Conflicts</span>
+              <input type="checkbox" {...register('roomConflict')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Prevent Room Conflicts</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('noDuplicatePeriods')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Prevent Duplicate Periods in Same Day</span>
+              <input type="checkbox" {...register('noDuplicatePeriods')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Prevent Duplicate Periods in Same Day</span>
             </label>
 
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('noEmptyTimetable')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Prevent Empty Days</span>
+              <input type="checkbox" {...register('noEmptyTimetable')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Prevent Empty Days</span>
             </label>
 
           </div>

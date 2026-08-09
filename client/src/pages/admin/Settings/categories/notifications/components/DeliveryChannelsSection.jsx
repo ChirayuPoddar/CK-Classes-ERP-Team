@@ -57,34 +57,34 @@ export const DeliveryChannelsSection = ({ initialData, sectionId, searchQuery })
   );
 
   const renderChannelConfig = (channelName, label) => (
-    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
+    <div className="bg-[#0A2238] border border-[#284A68] rounded-xl p-4 space-y-4">
       <div className="flex items-center justify-between">
         <label className="flex items-center space-x-3 cursor-pointer">
-          <input type="checkbox" {...register(`${channelName}.enabled`)} disabled={!isEditing} className="h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-          <span className="text-sm font-bold text-slate-900">{label}</span>
+          <input type="checkbox" {...register(`${channelName}.enabled`)} disabled={!isEditing} className="h-5 w-5 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+          <span className="text-sm font-bold text-[#F8FAFC]">{label}</span>
         </label>
       </div>
       
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Priority</label>
-          <select {...register(`${channelName}.priority`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-indigo-500 text-xs bg-white">
+          <label className="block text-xs font-medium text-[#F8FAFC] mb-1">Priority</label>
+          <select {...register(`${channelName}.priority`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-[#284A68] rounded focus:ring-indigo-500 text-xs bg-[#102B45]">
             <option value="High">High</option>
             <option value="Medium">Medium</option>
             <option value="Low">Low</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Retry Policy</label>
-          <select {...register(`${channelName}.retryPolicy`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-indigo-500 text-xs bg-white">
+          <label className="block text-xs font-medium text-[#F8FAFC] mb-1">Retry Policy</label>
+          <select {...register(`${channelName}.retryPolicy`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-[#284A68] rounded focus:ring-indigo-500 text-xs bg-[#102B45]">
             <option value="None">None</option>
             <option value="Linear">Linear</option>
             <option value="Exponential">Exponential</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Timeout (s)</label>
-          <input type="number" {...register(`${channelName}.timeout`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-slate-300 rounded focus:ring-indigo-500 text-xs bg-white" />
+          <label className="block text-xs font-medium text-[#F8FAFC] mb-1">Timeout (s)</label>
+          <input type="number" {...register(`${channelName}.timeout`)} disabled={!isEditing} className="block w-full px-2 py-1.5 border border-[#284A68] rounded focus:ring-indigo-500 text-xs bg-[#102B45]" />
         </div>
       </div>
     </div>

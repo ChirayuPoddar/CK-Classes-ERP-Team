@@ -71,20 +71,20 @@ export default function TeacherDetailDrawer({
         animate={{ x: 0 }}
         exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 350, damping: 32 }}
-        className="relative w-full sm:w-[480px] lg:w-[540px] bg-white h-full shadow-2xl flex flex-col justify-between z-10 border-l border-slate-200"
+        className="relative w-full sm:w-[480px] lg:w-[540px] bg-[#102B45] h-full shadow-2xl flex flex-col justify-between z-10 border-l border-[#284A68]"
       >
         {/* Drawer Header */}
-        <div className="p-4 border-b border-slate-100 bg-slate-50/70 shrink-0">
+        <div className="p-4 border-b border-[#284A68] bg-[#0A2238]/70 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-brand-blue-600 text-white font-black text-sm flex items-center justify-center shrink-0 shadow-2xs">
                 {teacher.firstName ? teacher.firstName[0].toUpperCase() : 'T'}
               </div>
               <div>
-                <h3 className="text-base font-black text-slate-800 tracking-tight leading-tight">
+                <h3 className="text-base font-black text-[#F8FAFC] tracking-tight leading-tight">
                   {teacherName}
                 </h3>
-                <span className="text-[11px] font-bold text-slate-500 block mt-0.5">
+                <span className="text-[11px] font-bold text-[#B6C5D6] block mt-0.5">
                   {department}
                 </span>
               </div>
@@ -92,7 +92,7 @@ export default function TeacherDetailDrawer({
 
             <button
               onClick={onClose}
-              className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer transition-colors"
+              className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F8FAFC] cursor-pointer transition-colors"
               title="Close Panel (Esc)"
             >
               <X className="h-4 w-4" />
@@ -100,7 +100,7 @@ export default function TeacherDetailDrawer({
           </div>
 
           {/* Quick Contact & Progress Summary */}
-          <div className="mt-3 pt-3 border-t border-slate-200/60 space-y-2">
+          <div className="mt-3 pt-3 border-t border-[#284A68] space-y-2">
             <AttendanceProgress
               percentage={subRate}
               presentCount={submittedCount}
@@ -114,25 +114,25 @@ export default function TeacherDetailDrawer({
         {/* Scrollable Body Content */}
         <div className="p-4 flex-grow overflow-y-auto custom-scrollbar space-y-4 text-left min-h-0">
           {/* Contact Details Card */}
-          <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-3 grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+          <div className="bg-[#0A2238] border border-[#284A68] rounded-xl p-3 grid grid-cols-2 gap-2 text-xs font-semibold text-[#F8FAFC]">
             <div className="flex items-center gap-2">
-              <Mail className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <Mail className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
               <span className="truncate">{teacherEmail}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Phone className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              <Phone className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
               <span className="truncate">{teacherPhone}</span>
             </div>
           </div>
 
           {/* Assigned Classes */}
           <div className="space-y-1.5">
-            <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
+            <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">
               Assigned Classes ({assignedClasses.length})
             </h4>
             <div className="flex flex-wrap gap-1.5">
               {assignedClasses.length === 0 ? (
-                <span className="text-xs font-semibold text-slate-400">No active classes assigned.</span>
+                <span className="text-xs font-semibold text-[#7F94AA]">No active classes assigned.</span>
               ) : (
                 assignedClasses.map(c => (
                   <span key={c} className="h-6 px-2.5 rounded-full bg-brand-blue-50 border border-brand-blue-200 text-brand-blue-700 text-[10.5px] font-black">
@@ -145,23 +145,23 @@ export default function TeacherDetailDrawer({
 
           {/* Recent Attendance Session Activity */}
           <div className="space-y-2">
-            <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider">
+            <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">
               Recent Session Submissions ({teacherSessions.length})
             </h4>
             {teacherSessions.length === 0 ? (
-              <div className="py-8 text-center text-xs font-bold text-slate-400 border border-dashed border-slate-200 rounded-xl">
+              <div className="py-8 text-center text-xs font-bold text-[#7F94AA] border border-dashed border-[#284A68] rounded-xl">
                 No recent attendance sessions logged for this teacher.
               </div>
             ) : (
               <div className="space-y-2">
                 {teacherSessions.map(session => (
-                  <div key={session._id} className="p-3 rounded-xl border border-slate-200/80 bg-white hover:border-brand-blue-300 transition-colors flex items-center justify-between text-xs">
+                  <div key={session._id} className="p-3 rounded-xl border border-[#284A68] bg-[#102B45] hover:border-brand-blue-300 transition-colors flex items-center justify-between text-xs">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="font-black text-slate-800">{session.subjectId?.name || 'Subject'}</span>
-                        <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 text-[9.5px] font-bold">{session.classId}</span>
+                        <span className="font-black text-[#F8FAFC]">{session.subjectId?.name || 'Subject'}</span>
+                        <span className="px-1.5 py-0.2 rounded bg-[#163554] text-[#B6C5D6] text-[9.5px] font-bold">{session.classId}</span>
                       </div>
-                      <span className="text-[10.5px] font-semibold text-slate-400 block mt-0.5">
+                      <span className="text-[10.5px] font-semibold text-[#7F94AA] block mt-0.5">
                         {new Date(session.date).toLocaleDateString()} • {session.periodId?.name || 'Period'}
                       </span>
                     </div>
@@ -180,11 +180,11 @@ export default function TeacherDetailDrawer({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 shrink-0">
+        <div className="p-4 border-t border-[#284A68] bg-[#0A2238]/80 flex items-center justify-between gap-3 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 px-4 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-colors cursor-pointer"
+            className="h-9 px-4 rounded-xl border border-[#284A68] hover:bg-[#163554] text-xs font-bold text-[#B6C5D6] transition-colors cursor-pointer"
           >
             Close
           </button>

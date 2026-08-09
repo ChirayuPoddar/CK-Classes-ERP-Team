@@ -64,7 +64,7 @@ const formatTimeRange = (startTimeStr, endTimeStr) => {
 const getStatusBadgeClass = (status) => {
   switch (status) {
     case 'Scheduled':
-      return 'bg-blue-50 text-blue-700 border-blue-100'
+      return 'bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/20'
     case 'Active':
       return 'bg-orange-50 text-orange-700 border-orange-100'
     case 'Completed':
@@ -72,7 +72,7 @@ const getStatusBadgeClass = (status) => {
     case 'Published':
       return 'bg-purple-50 text-purple-700 border-purple-100'
     default:
-      return 'bg-slate-50 text-slate-550 border-slate-200'
+      return 'bg-[#0A2238] text-slate-550 border-[#284A68]'
   }
 }
 
@@ -755,7 +755,7 @@ export default function Exams() {
   const totalPages = Math.ceil(total / limit) || 1
 
   return (
-    <div className="flex-grow w-full h-full text-slate-800 flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -765,8 +765,8 @@ export default function Exams() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -783,12 +783,12 @@ export default function Exams() {
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div className="text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>ERP</span>
             <span>/</span>
             <span className="text-brand-blue-600">Exams</span>
             {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-black leading-none">
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[9px] font-black leading-none">
                 Filters ({activeFiltersCount})
               </span>
             )}
@@ -796,10 +796,10 @@ export default function Exams() {
               <span className="ml-2 text-[9px] text-brand-blue-500 font-extrabold animate-pulse">Syncing...</span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
             Exams Management
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1.5">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
             Configure exam timetables, record marks sheet, and review academic report card results.
           </p>
         </div>
@@ -822,9 +822,9 @@ export default function Exams() {
               placeholder="Search exam, class, subject..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-white shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
 
         </div>
@@ -841,9 +841,9 @@ export default function Exams() {
             value={stats?.totalExams || 0}
             subtitle="Registered exams"
             icon={Calendar}
-            iconBgColor="bg-blue-50"
-            iconColor="text-blue-500"
-            className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+            iconBgColor="bg-[#F4B400]/10"
+            iconColor="text-[#F4B400]"
+            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
           />
         </div>
         <div 
@@ -861,7 +861,7 @@ export default function Exams() {
             iconBgColor="bg-amber-50"
             iconColor="text-amber-555"
             valueColor="text-amber-600"
-            className="py-3 px-5 border border-slate-100/50 hover:border-slate-200"
+            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
           />
         </div>
         <div 
@@ -879,7 +879,7 @@ export default function Exams() {
             iconBgColor="bg-emerald-50"
             iconColor="text-emerald-500"
             valueColor="text-emerald-600"
-            className="py-3 px-5 border border-slate-100/50 hover:border-slate-200"
+            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
           />
         </div>
         <div 
@@ -897,20 +897,20 @@ export default function Exams() {
             iconBgColor="bg-red-50"
             iconColor="text-red-500"
             valueColor="text-red-655"
-            className="py-3 px-5 border border-slate-100/50 hover:border-slate-200"
+            className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68]"
           />
         </div>
       </div>
 
       {/* 4. Table Listing Panel with fixed heights and sticky headers (blinking fix integrated) */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
       >
         <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
           <table className="w-full text-left min-w-[900px] border-collapse">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
-              <tr className="h-14 bg-slate-50 sticky top-0 z-10">
+            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
+              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
                 <th className="pl-6 text-left">
                   <TableHeadSort
                     title="Exam"
@@ -921,7 +921,7 @@ export default function Exams() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="academicYear"
                     title={
@@ -942,7 +942,7 @@ export default function Exams() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -963,7 +963,7 @@ export default function Exams() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="subject"
                     title={
@@ -984,7 +984,7 @@ export default function Exams() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="examDate"
                     title={
@@ -1009,7 +1009,7 @@ export default function Exams() {
                   <div className="py-4">Time</div>
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -1034,13 +1034,13 @@ export default function Exams() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100/50 text-[11px] font-bold text-slate-655">
+            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655">
               {loading && filteredExams.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="py-20 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading examinations...</span>
+                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                      <span className="text-xs font-bold text-[#7F94AA]">Loading examinations...</span>
                     </div>
                   </td>
                 </tr>
@@ -1057,14 +1057,14 @@ export default function Exams() {
                 <tr>
                   <td colSpan="8" className="py-24 text-center">
                     <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                      <div className="h-14 w-14 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200/50 text-slate-350">
+                      <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-slate-350">
                         <Calendar className="h-7 w-7" />
                       </div>
-                      <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">No examinations have been created yet.</h4>
+                      <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No examinations have been created yet.</h4>
                       {isTeacherOrAdmin && (
                         <button
                           onClick={(e) => { e.stopPropagation(); handleOpenCreate(); }}
-                          className="mt-2 h-9 px-4 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-all border border-slate-200 cursor-pointer"
+                          className="mt-2 h-9 px-4 rounded-full bg-[#163554] hover:bg-[#163554] text-xs font-bold text-[#F8FAFC] transition-all border border-[#284A68] cursor-pointer"
                         >
                           Create First Exam
                         </button>
@@ -1077,7 +1077,7 @@ export default function Exams() {
                   <tr 
                     key={exam._id} 
                     onClick={() => handleOpenView(exam)} 
-                    className="h-[68px] hover:bg-slate-50/50 transition-all cursor-pointer"
+                    className="h-[68px] hover:bg-[#0A2238]/50 transition-all cursor-pointer"
                   >
                     <td className="pl-6 text-xs font-black text-slate-808">
                       {exam.examName}
@@ -1087,7 +1087,7 @@ export default function Exams() {
                       {exam.academicYear}
                     </td>
 
-                    <td className="px-4 text-slate-850">
+                    <td className="px-4 text-[#F8FAFC]">
                       {exam.class}
                     </td>
 
@@ -1177,7 +1177,7 @@ export default function Exams() {
         title={currentExam ? "Edit Exam Configuration" : "Schedule New Exam"}
         size="lg"
       >
-        <form onSubmit={handleSaveExam} className="space-y-5 text-left text-xs font-bold text-slate-700">
+        <form onSubmit={handleSaveExam} className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
               label="Exam Name *"
@@ -1206,7 +1206,7 @@ export default function Exams() {
                 value={formFields.class}
                 onChange={(e) => handleFormClassChange(e.target.value)}
                 className={cn(
-                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-white text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all outline-none",
+                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all outline-none",
                   validationErrors.class && "border-red-500 focus:border-red-500"
                 )}
               >
@@ -1223,7 +1223,7 @@ export default function Exams() {
                 value={formFields.subjectId}
                 onChange={(e) => setFormFields({ ...formFields, subjectId: e.target.value })}
                 className={cn(
-                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-white text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
+                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
                   validationErrors.subjectId && "border-red-500"
                 )}
               >
@@ -1257,7 +1257,7 @@ export default function Exams() {
                 value={formFields.startTime}
                 onChange={(e) => setFormFields({ ...formFields, startTime: e.target.value })}
                 className={cn(
-                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-white text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
+                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
                   validationErrors.startTime && "border-red-500"
                 )}
               />
@@ -1272,7 +1272,7 @@ export default function Exams() {
                 value={formFields.endTime}
                 onChange={(e) => setFormFields({ ...formFields, endTime: e.target.value })}
                 className={cn(
-                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-white text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
+                  "w-full h-10 px-3.5 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] focus:border-brand-blue-500 focus:outline-none transition-all outline-none",
                   validationErrors.endTime && "border-red-500"
                 )}
               />
@@ -1305,7 +1305,7 @@ export default function Exams() {
             onChange={(e) => setFormFields({ ...formFields, instructions: e.target.value })}
           />
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#284A68]">
             <Button variant="secondary" onClick={() => setIsAddEditModalOpen(false)}>
               Cancel
             </Button>
@@ -1323,25 +1323,25 @@ export default function Exams() {
         title="Exam Details"
         size="md"
       >
-        <div className="space-y-4 text-xs font-bold text-slate-700 text-left">
+        <div className="space-y-4 text-xs font-bold text-[#F8FAFC] text-left">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Exam</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Exam</p>
               <p className="text-slate-808 mt-1 font-extrabold text-[13px]">{currentExam?.examName}</p>
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Subject</p>
-              <p className="text-slate-800 mt-1">{currentExam?.subjectId?.name || 'Deleted Subject'}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Subject</p>
+              <p className="text-[#F8FAFC] mt-1">{currentExam?.subjectId?.name || 'Deleted Subject'}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Class</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Class</p>
               <p className="text-slate-805 mt-1">{currentExam?.class}</p>
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Current Status</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Current Status</p>
               <span className={cn(
                 "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border mt-1",
                 getStatusBadgeClass(currentExam?.status)
@@ -1353,34 +1353,34 @@ export default function Exams() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Date</p>
-              <p className="text-slate-800 mt-1">{formatDate(currentExam?.examDate)}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Date</p>
+              <p className="text-[#F8FAFC] mt-1">{formatDate(currentExam?.examDate)}</p>
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Time</p>
-              <p className="text-slate-850 mt-1">{formatTimeRange(currentExam?.startTime, currentExam?.endTime)}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Time</p>
+              <p className="text-[#F8FAFC] mt-1">{formatTimeRange(currentExam?.startTime, currentExam?.endTime)}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Maximum Marks</p>
-              <p className="text-slate-800 mt-1 font-extrabold text-brand-blue-600">{currentExam?.maxMarks}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Maximum Marks</p>
+              <p className="text-[#F8FAFC] mt-1 font-extrabold text-brand-blue-600">{currentExam?.maxMarks}</p>
             </div>
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Passing Marks</p>
-              <p className="text-slate-800 mt-1 font-extrabold text-red-505">{currentExam?.passingMarks}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Passing Marks</p>
+              <p className="text-[#F8FAFC] mt-1 font-extrabold text-red-505">{currentExam?.passingMarks}</p>
             </div>
           </div>
 
           {currentExam?.instructions && (
             <div>
-              <p className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider">Instructions</p>
-              <p className="text-slate-600 mt-1 font-semibold">{currentExam.instructions}</p>
+              <p className="text-[10px] font-extrabold uppercase text-[#7F94AA] tracking-wider">Instructions</p>
+              <p className="text-[#B6C5D6] mt-1 font-semibold">{currentExam.instructions}</p>
             </div>
           )}
 
-          <div className="flex justify-end pt-3 border-t border-slate-100">
+          <div className="flex justify-end pt-3 border-t border-[#284A68]">
             <Button variant="secondary" onClick={() => setIsViewModalOpen(false)}>
               Close
             </Button>
@@ -1395,12 +1395,12 @@ export default function Exams() {
         title="Delete Exam Configuration"
         size="sm"
       >
-        <div className="space-y-4 text-left text-xs font-bold text-slate-700">
+        <div className="space-y-4 text-left text-xs font-bold text-[#F8FAFC]">
           <p className="leading-relaxed">
             Are you sure you want to delete <span className="text-slate-805 font-black">"{currentExam?.examName}"</span>? 
             This action cannot be undone. All marks registered for this exam will remain in archive.
           </p>
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#284A68]">
             <Button variant="secondary" onClick={() => setIsDeleteConfirmOpen(false)}>
               Cancel
             </Button>
@@ -1421,11 +1421,11 @@ export default function Exams() {
         <div className="space-y-4 text-left">
           
           {selectedExamForMarks && (
-            <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-150 rounded-2xl select-none">
+            <div className="flex items-center justify-between p-3.5 bg-[#0A2238] border border-slate-150 rounded-2xl select-none">
               <div className="flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-brand-blue-500" />
                 <div>
-                  <p className="text-[9px] font-black uppercase text-slate-400 tracking-wider leading-none">Subject</p>
+                  <p className="text-[9px] font-black uppercase text-[#7F94AA] tracking-wider leading-none">Subject</p>
                   <p className="text-xs font-black text-slate-705 mt-1 leading-none">
                     {selectedExamForMarks.subjectId?.name || 'Loading Subject...'}
                   </p>
@@ -1439,19 +1439,19 @@ export default function Exams() {
 
           <div className="overflow-auto border border-slate-150 rounded-2xl max-h-[50vh] min-h-[250px]">
             {marksStudentsLoading ? (
-              <div className="h-full flex items-center justify-center text-xs font-extrabold text-slate-400 min-h-[250px]">
+              <div className="h-full flex items-center justify-center text-xs font-extrabold text-[#7F94AA] min-h-[250px]">
                 Loading student marks sheet...
               </div>
             ) : marksStudents.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center gap-2 p-10 text-center min-h-[250px]">
-                <GraduationCap className="h-10 w-10 text-slate-300" />
-                <h3 className="text-sm font-black text-slate-700 uppercase tracking-wider mt-1">No Enrolled Students</h3>
-                <p className="text-xs text-slate-450 font-bold mt-1">No active student profiles are enrolled in {selectedExamForMarks?.class}.</p>
+                <GraduationCap className="h-10 w-10 text-[#7F94AA]" />
+                <h3 className="text-sm font-black text-[#F8FAFC] uppercase tracking-wider mt-1">No Enrolled Students</h3>
+                <p className="text-xs text-[#7F94AA] font-bold mt-1">No active student profiles are enrolled in {selectedExamForMarks?.class}.</p>
               </div>
             ) : (
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-155 sticky top-0 z-10 text-[9px] font-black tracking-wider text-slate-455 uppercase text-left select-none">
+                  <tr className="bg-[#0A2238] border-b border-slate-155 sticky top-0 z-10 text-[9px] font-black tracking-wider text-slate-455 uppercase text-left select-none">
                     <th className="py-2.5 px-4">Photo</th>
                     <th className="py-2.5 px-4">Roll No</th>
                     <th className="py-2.5 px-4">Student Name</th>
@@ -1463,25 +1463,25 @@ export default function Exams() {
                     <th className="py-2.5 px-4">Remarks</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                <tbody className="divide-y divide-[#284A68] text-xs font-bold text-[#F8FAFC]">
                   {marksStudents.map((row, idx) => (
-                    <tr key={row.student._id} className={cn("hover:bg-slate-50/40", row.isChanged && "bg-blue-50/25")}>
+                    <tr key={row.student._id} className={cn("hover:bg-[#0A2238]/40", row.isChanged && "bg-[#F4B400]/10/25")}>
                       <td className="py-1.5 px-4">
                         {row.student.photo?.secure_url ? (
                           <img
                             src={row.student.photo.secure_url}
                             alt={row.student.firstName}
-                            className="w-7 h-7 rounded-full object-cover border border-slate-200"
+                            className="w-7 h-7 rounded-full object-cover border border-[#284A68]"
                           />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[10px] font-extrabold text-slate-550 uppercase select-none">
+                          <div className="w-7 h-7 rounded-full bg-[#163554] border border-[#284A68] flex items-center justify-center text-[10px] font-extrabold text-slate-550 uppercase select-none">
                             {row.student.firstName[0]}{row.student.lastName[0]}
                           </div>
                         )}
                       </td>
-                      <td className="py-1.5 px-4 text-slate-500 font-mono">{row.student.rollNumber || '-'}</td>
+                      <td className="py-1.5 px-4 text-[#B6C5D6] font-mono">{row.student.rollNumber || '-'}</td>
                       <td className="py-1.5 px-4 font-extrabold text-slate-805">{row.student.firstName} {row.student.lastName}</td>
-                      <td className="py-1.5 px-4 text-slate-500 font-mono">{row.student.studentId}</td>
+                      <td className="py-1.5 px-4 text-[#B6C5D6] font-mono">{row.student.studentId}</td>
                       <td className="py-1.5 px-4">
                         <input
                           type="number"
@@ -1492,19 +1492,19 @@ export default function Exams() {
                           placeholder={`Max: ${row.maxMarks}`}
                           className={cn(
                             "w-full max-w-[100px] px-3 py-1 border rounded-xl text-xs font-extrabold focus:outline-none focus:border-brand-blue-500",
-                            row.inputError ? "border-red-500 focus:ring-red-50" : "border-slate-200 focus:ring-brand-blue-50"
+                            row.inputError ? "border-red-500 focus:ring-red-50" : "border-[#284A68] focus:ring-brand-blue-50"
                           )}
                         />
                         {row.inputError && (
                           <p className="text-[9px] font-black text-red-500 uppercase mt-0.5 leading-none">{row.inputError}</p>
                         )}
                       </td>
-                      <td className="py-1.5 px-4 text-slate-500 font-mono">{row.percentage !== null && row.percentage !== undefined ? `${row.percentage}%` : '-'}</td>
+                      <td className="py-1.5 px-4 text-[#B6C5D6] font-mono">{row.percentage !== null && row.percentage !== undefined ? `${row.percentage}%` : '-'}</td>
                       <td className="py-1.5 px-4">
                         {row.grade ? (
                           <span className={cn(
                             "px-2 py-0.5 rounded font-black text-[9px]",
-                            row.grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'
+                            row.grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-[#F4B400]/10 text-[#F4B400]'
                           )}>
                             {row.grade}
                           </span>
@@ -1526,7 +1526,7 @@ export default function Exams() {
                           value={row.remarks || ''}
                           onChange={(e) => handleRemarksChange(idx, e.target.value)}
                           placeholder="Remarks"
-                          className="w-full max-w-[150px] px-2.5 py-1 border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none"
+                          className="w-full max-w-[150px] px-2.5 py-1 border border-[#284A68] rounded-xl text-xs font-semibold focus:outline-none"
                         />
                       </td>
                     </tr>
@@ -1536,7 +1536,7 @@ export default function Exams() {
             )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#284A68]">
             <Button variant="secondary" onClick={handleCloseMarksEntry}>
               Cancel
             </Button>
@@ -1561,22 +1561,22 @@ export default function Exams() {
       >
         <div className="space-y-4 text-left">
           
-          <div className="flex flex-wrap items-center gap-3.5 p-3.5 bg-slate-50 border border-slate-150 rounded-2xl shrink-0">
+          <div className="flex flex-wrap items-center gap-3.5 p-3.5 bg-[#0A2238] border border-slate-150 rounded-2xl shrink-0">
             <div className="relative w-48">
               <input
                 type="text"
                 placeholder="Search student..."
                 value={resultsSearch}
                 onChange={(e) => setResultsSearch(e.target.value)}
-                className="w-full h-9 pl-10 pr-4 rounded-full border border-slate-200 text-xs font-semibold focus:outline-none bg-white"
+                className="w-full h-9 pl-10 pr-4 rounded-full border border-[#284A68] text-xs font-semibold focus:outline-none bg-[#102B45]"
               />
-              <Search className="absolute left-3.5 top-2 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3.5 top-2 h-4 w-4 text-[#7F94AA]" />
             </div>
 
             <select
               value={resultsSortBy}
               onChange={(e) => setResultsSortBy(e.target.value)}
-              className="h-9 px-3.5 bg-white border border-slate-200 rounded-full text-xs font-bold text-slate-655 focus:outline-none ml-auto"
+              className="h-9 px-3.5 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-bold text-slate-655 focus:outline-none ml-auto"
             >
               <option value="Alphabetical">Alphabetical</option>
               <option value="Percentage">Percentage</option>
@@ -1585,19 +1585,19 @@ export default function Exams() {
 
           <div className="overflow-auto border border-slate-150 rounded-2xl max-h-[50vh] min-h-[250px]">
             {resultsLoading ? (
-              <div className="h-full flex items-center justify-center text-xs font-extrabold text-slate-400 min-h-[250px]">
+              <div className="h-full flex items-center justify-center text-xs font-extrabold text-[#7F94AA] min-h-[250px]">
                 Loading results records...
               </div>
             ) : studentSearchResults.length === 0 ? (
               <div className="h-full flex flex-col items-center justify-center gap-2 p-10 text-center min-h-[250px]">
-                <Award className="h-10 w-10 text-slate-300" />
-                <h3 className="text-sm font-black text-slate-700 uppercase tracking-wider mt-1">No Results Recorded</h3>
+                <Award className="h-10 w-10 text-[#7F94AA]" />
+                <h3 className="text-sm font-black text-[#F8FAFC] uppercase tracking-wider mt-1">No Results Recorded</h3>
                 <p className="text-xs text-slate-455 font-bold mt-1">No published results are recorded for this exam filter.</p>
               </div>
             ) : (
               <table className="w-full border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-150 sticky top-0 z-10 text-[9px] font-black tracking-wider text-slate-455 uppercase text-left select-none">
+                  <tr className="bg-[#0A2238] border-b border-slate-150 sticky top-0 z-10 text-[9px] font-black tracking-wider text-slate-455 uppercase text-left select-none">
                     <th className="py-2.5 px-4">Student</th>
                     <th className="py-2.5 px-4 text-center">Score</th>
                     <th className="py-2.5 px-4 text-center">Percentage</th>
@@ -1606,27 +1606,27 @@ export default function Exams() {
                     <th className="py-2.5 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                <tbody className="divide-y divide-[#284A68] text-xs font-bold text-[#F8FAFC]">
                   {studentSearchResults.map((card, cIdx) => (
-                    <tr key={cIdx} className="hover:bg-slate-50/40">
-                      <td className="py-2 px-4 font-extrabold text-slate-800 flex items-center gap-2">
+                    <tr key={cIdx} className="hover:bg-[#0A2238]/40">
+                      <td className="py-2 px-4 font-extrabold text-[#F8FAFC] flex items-center gap-2">
                         {card.student.photo?.secure_url ? (
                           <img
                             src={card.student.photo.secure_url}
                             alt={card.student.firstName}
-                            className="w-7 h-7 rounded-full object-cover border border-slate-200"
+                            className="w-7 h-7 rounded-full object-cover border border-[#284A68]"
                           />
                         ) : (
-                          <div className="w-7 h-7 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-[9px] font-extrabold text-slate-550 uppercase select-none">
+                          <div className="w-7 h-7 rounded-full bg-[#163554] border border-[#284A68] flex items-center justify-center text-[9px] font-extrabold text-slate-550 uppercase select-none">
                             {card.student.firstName[0]}{card.student.lastName[0]}
                           </div>
                         )}
                         <span>{card.student.firstName} {card.student.lastName}</span>
                       </td>
                       <td className="py-2 px-4 text-center font-mono text-slate-808">{card.totalObtained} / {card.totalMax}</td>
-                      <td className="py-2 px-4 text-center font-mono text-slate-500">{card.percentage}%</td>
+                      <td className="py-2 px-4 text-center font-mono text-[#B6C5D6]">{card.percentage}%</td>
                       <td className="py-2 px-4 text-center">
-                        <span className="px-2 py-0.5 rounded font-black text-[9px] bg-blue-50 text-blue-700">
+                        <span className="px-2 py-0.5 rounded font-black text-[9px] bg-[#F4B400]/10 text-[#F4B400]">
                           {card.grade}
                         </span>
                       </td>
@@ -1641,7 +1641,7 @@ export default function Exams() {
                       <td className="py-2 px-4 text-right">
                         <button
                           onClick={() => handleOpenStudentResultCard(card.student._id)}
-                          className="px-3.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-655 rounded-xl text-[9px] font-black uppercase transition-colors border-none bg-transparent cursor-pointer"
+                          className="px-3.5 py-1 bg-[#163554] hover:bg-[#163554] text-slate-655 rounded-xl text-[9px] font-black uppercase transition-colors border-none bg-transparent cursor-pointer"
                         >
                           View Card
                         </button>
@@ -1653,7 +1653,7 @@ export default function Exams() {
             )}
           </div>
 
-          <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#284A68]">
             <Button variant="secondary" onClick={() => setIsResultsModalOpen(false)}>
               Close
             </Button>
@@ -1679,15 +1679,15 @@ export default function Exams() {
         <div className="space-y-6 text-left">
           
           {selectedStudentResult?.student && (
-            <div className="flex items-center gap-4 bg-slate-50 border border-slate-150 rounded-3xl p-4 shrink-0">
+            <div className="flex items-center gap-4 bg-[#0A2238] border border-slate-150 rounded-3xl p-4 shrink-0">
               {selectedStudentResult.student.photo?.secure_url ? (
                 <img
                   src={selectedStudentResult.student.photo.secure_url}
                   alt={selectedStudentResult.student.firstName}
-                  className="w-12 h-12 rounded-full object-cover border border-slate-200"
+                  className="w-12 h-12 rounded-full object-cover border border-[#284A68]"
                 />
               ) : (
-                <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-extrabold text-slate-555 uppercase select-none">
+                <div className="w-12 h-12 rounded-full bg-[#163554] border border-[#284A68] flex items-center justify-center text-sm font-extrabold text-slate-555 uppercase select-none">
                   {selectedStudentResult.student.firstName[0]}{selectedStudentResult.student.lastName[0]}
                 </div>
               )}
@@ -1707,10 +1707,10 @@ export default function Exams() {
             {selectedStudentResult?.results?.map((examRes, idx) => (
               <div key={idx} className="p-4.5 border border-slate-155 rounded-[24px] space-y-4">
                 
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[#284A68] pb-3">
                   <div>
                     <h4 className="text-xs font-black text-slate-808 uppercase tracking-wider">{examRes.exam.examName}</h4>
-                    <p className="text-[10px] text-slate-400 font-bold mt-1">
+                    <p className="text-[10px] text-[#7F94AA] font-bold mt-1">
                       Academic Session: {examRes.exam.academicYear} | Date: {formatDate(examRes.exam.examDate)}
                     </p>
                   </div>
@@ -1727,7 +1727,7 @@ export default function Exams() {
                 <div className="overflow-x-auto border border-slate-150/40 rounded-2xl">
                   <table className="w-full border-collapse">
                     <thead>
-                      <tr className="bg-slate-50 border-b border-slate-150/40 text-[9px] font-black tracking-wider text-slate-400 uppercase text-left select-none">
+                      <tr className="bg-[#0A2238] border-b border-slate-150/40 text-[9px] font-black tracking-wider text-[#7F94AA] uppercase text-left select-none">
                         <th className="py-2.5 px-4">Subject</th>
                         <th className="py-2.5 px-4 text-center">Obtained</th>
                         <th className="py-2.5 px-4 text-center">Max Marks</th>
@@ -1737,17 +1737,17 @@ export default function Exams() {
                         <th className="py-2.5 px-4">Remarks</th>
                       </tr>
                     </thead>
-                    <tbody className="text-[11px] font-bold text-slate-700">
+                    <tbody className="text-[11px] font-bold text-[#F8FAFC]">
                       {examRes.subjects?.map((sub, sIdx) => (
-                        <tr key={sIdx} className="border-b border-slate-105 hover:bg-slate-50/30">
+                        <tr key={sIdx} className="border-b border-slate-105 hover:bg-[#0A2238]/30">
                           <td className="py-2 px-4 uppercase">{sub.subjectName}</td>
-                          <td className="py-2 px-4 text-center text-slate-800 font-extrabold">{sub.marksObtained}</td>
+                          <td className="py-2 px-4 text-center text-[#F8FAFC] font-extrabold">{sub.marksObtained}</td>
                           <td className="py-2 px-4 text-center text-slate-555 font-mono">{sub.maxMarks}</td>
                           <td className="py-2 px-4 text-center text-slate-555 font-mono">{sub.percentage}%</td>
                           <td className="py-2 px-4 text-center">
                             <span className={cn(
                               "px-2 py-0.5 rounded font-black text-[9px]",
-                              sub.grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'
+                              sub.grade === 'F' ? 'bg-red-50 text-red-700' : 'bg-[#F4B400]/10 text-[#F4B400]'
                             )}>
                               {sub.grade}
                             </span>
@@ -1769,15 +1769,15 @@ export default function Exams() {
                   </table>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between p-3.5 bg-slate-50 border border-slate-150 rounded-2xl text-[11px] font-extrabold text-slate-655 select-none">
+                <div className="flex flex-wrap items-center justify-between p-3.5 bg-[#0A2238] border border-slate-150 rounded-2xl text-[11px] font-extrabold text-slate-655 select-none">
                   <div>
-                    Percentage: <span className="text-slate-800 font-black">{examRes.percentage}%</span>
+                    Percentage: <span className="text-[#F8FAFC] font-black">{examRes.percentage}%</span>
                   </div>
                   <div>
-                    Grade: <span className="text-slate-800 font-black">{examRes.grade}</span>
+                    Grade: <span className="text-[#F8FAFC] font-black">{examRes.grade}</span>
                   </div>
                   <div>
-                    Score: <span className="text-slate-800 font-black">{examRes.totalObtained} / {examRes.totalMax}</span>
+                    Score: <span className="text-[#F8FAFC] font-black">{examRes.totalObtained} / {examRes.totalMax}</span>
                   </div>
                 </div>
 
@@ -1785,7 +1785,7 @@ export default function Exams() {
             ))}
           </div>
 
-          <div className="flex justify-end pt-3 border-t border-slate-100">
+          <div className="flex justify-end pt-3 border-t border-[#284A68]">
             <Button variant="secondary" onClick={() => setResultDetailOpen(false)}>
               Close
             </Button>

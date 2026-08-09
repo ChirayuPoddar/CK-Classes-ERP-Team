@@ -1728,7 +1728,7 @@ export default function Students() {
   }
 
   return (
-    <div className="flex-1 w-full h-full text-slate-800 flex flex-col gap-5 select-none min-h-0 bg-transparent">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -1738,8 +1738,8 @@ export default function Students() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -1757,15 +1757,15 @@ export default function Students() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left space-y-1">
           {/* Breadcrumb */}
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Students</span>
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight leading-none">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Student Management
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
             Create, view, edit, and organize coaching class student enrollments
           </p>
         </div>
@@ -1783,7 +1783,7 @@ export default function Students() {
               </button>
               <button
                 onClick={() => setIsBulkStatusModalOpen(true)}
-                className="h-10 px-4 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+                className="h-10 px-4 rounded-full bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
               >
                 <span>Change Status</span>
               </button>
@@ -1811,16 +1811,16 @@ export default function Students() {
               placeholder="Search students..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-slate-50/50"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
 
           {/* Three-Dot Dropdown Menu for Secondary Actions */}
           <div className="relative">
             <button
               onClick={() => setIsSecondaryMenuOpen(!isSecondaryMenuOpen)}
-              className="h-10 w-10 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-all"
+              className="h-10 w-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shadow-sm transition-all"
             >
               <MoreHorizontal className="h-5 w-5" />
             </button>
@@ -1828,15 +1828,15 @@ export default function Students() {
             {isSecondaryMenuOpen && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setIsSecondaryMenuOpen(false)} />
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-20 text-left">
+                <div className="absolute right-0 mt-2 w-48 bg-[#102B45] rounded-2xl shadow-xl border border-[#284A68] py-1.5 z-20 text-left">
                   <button
                     onClick={() => {
                       setIsSecondaryMenuOpen(false);
                       handleDownloadTemplate();
                     }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                   >
-                    <Download className="h-4 w-4 text-blue-500" />
+                    <Download className="h-4 w-4 text-[#F4B400]" />
                     <span>Download Template</span>
                   </button>
                   <div className="relative w-full">
@@ -1849,7 +1849,7 @@ export default function Students() {
                       }}
                       className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                     />
-                    <div className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                    <div className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer">
                       <Upload className="h-4 w-4 text-emerald-500" />
                       <span>Import Students</span>
                     </div>
@@ -1859,9 +1859,9 @@ export default function Students() {
                       setIsSecondaryMenuOpen(false);
                       handleExportCSV();
                     }}
-                    className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                   >
-                    <Download className="h-4 w-4 text-slate-500" />
+                    <Download className="h-4 w-4 text-[#B6C5D6]" />
                     <span>Export Students</span>
                   </button>
                 </div>
@@ -1876,15 +1876,15 @@ export default function Students() {
         <div 
           onClick={clearFilters}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-blue-200 group active:scale-[0.98]",
-            !statusFilter && !classFilter && !genderFilter && !categoryFilter && !search ? "border-blue-500 ring-1 ring-blue-500/20 bg-blue-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-[#F4B400]/30 group active:scale-[0.98]",
+            !statusFilter && !classFilter && !genderFilter && !categoryFilter && !search ? "border-[#F4B400] ring-1 ring-blue-500/20 bg-[#F4B400]/10/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-blue-600 transition-colors">Total Students</span>
-            <span className="text-xl font-black text-slate-800 leading-tight block mt-0.5">{stats?.total || 0}</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">Total Students</span>
+            <span className="text-xl font-black text-[#F8FAFC] leading-tight block mt-0.5">{stats?.total || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-9 w-9 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center group-hover:scale-110 transition-transform">
             <GraduationCap className="h-4.5 w-4.5" />
           </div>
         </div>
@@ -1892,12 +1892,12 @@ export default function Students() {
         <div 
           onClick={() => { setStatusFilter(statusFilter === 'Active' ? '' : 'Active'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
-            statusFilter === 'Active' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            statusFilter === 'Active' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active Students</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Active Students</span>
             <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.active || 0}</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1908,15 +1908,15 @@ export default function Students() {
         <div 
           onClick={() => { setStatusFilter(statusFilter === 'Inactive' ? '' : 'Inactive'); setPage(1); }}
           className={cn(
-            "bg-white px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
-            statusFilter === 'Inactive' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-slate-100"
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
+            statusFilter === 'Inactive' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-[#284A68]"
           )}
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive Students</span>
-            <span className="text-xl font-black text-slate-500 leading-tight block mt-0.5">{stats?.inactive || 0}</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Inactive Students</span>
+            <span className="text-xl font-black text-[#B6C5D6] leading-tight block mt-0.5">{stats?.inactive || 0}</span>
           </div>
-          <div className="h-9 w-9 rounded-xl bg-slate-50 text-slate-500 flex items-center justify-center group-hover:scale-110 transition-transform">
+          <div className="h-9 w-9 rounded-xl bg-[#0A2238] text-[#B6C5D6] flex items-center justify-center group-hover:scale-110 transition-transform">
             <X className="h-4.5 w-4.5" />
           </div>
         </div>
@@ -1927,10 +1927,10 @@ export default function Students() {
             setSortOrder('desc')
             setPage(1)
           }}
-          className="bg-white px-5 py-3.5 rounded-2xl border border-slate-100 transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]"
+          className="bg-[#102B45] px-5 py-3.5 rounded-2xl border border-[#284A68] transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]"
         >
           <div className="text-left">
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Today's Admissions</span>
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Today's Admissions</span>
             <span className="text-xl font-black text-indigo-600 leading-tight block mt-0.5">{stats?.todayAdmissions || 0}</span>
           </div>
           <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -1942,24 +1942,24 @@ export default function Students() {
 
       {/* 3. Main Data Card / Listing Section */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
       >
         <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
           <table className="w-full text-left min-w-[900px]">
-            <thead className="sticky top-0 bg-slate-50 z-30 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none shadow-sm">
+            <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
               <tr className="h-14">
-                <th className="pl-6 w-[50px] bg-slate-50">
+                <th className="pl-6 w-[50px] bg-[#0A2238]">
                   <input
                     ref={headerCheckboxRef}
                     type="checkbox"
                     checked={total > 0 && selectedStudents.length === total}
                     onChange={handleHeaderCheckboxClick}
-                    className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                    className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
                   />
                 </th>
-                <th className="px-4 w-[80px] hidden sm:table-cell bg-slate-50">Photo</th>
-                <th className="px-4 w-[130px] bg-slate-50 text-left">
+                <th className="px-4 w-[80px] hidden sm:table-cell bg-[#0A2238]">Photo</th>
+                <th className="px-4 w-[130px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Student ID"
                     sortField="studentId"
@@ -1968,7 +1968,7 @@ export default function Students() {
                     onClick={() => handleSort('studentId')}
                   />
                 </th>
-                <th className="px-4 w-[240px] bg-slate-50 text-left">
+                <th className="px-4 w-[240px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Full Name"
                     sortField="firstName"
@@ -1977,7 +1977,7 @@ export default function Students() {
                     onClick={() => handleSort('firstName')}
                   />
                 </th>
-                <th className="px-4 w-[140px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[140px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -1997,7 +1997,7 @@ export default function Students() {
                     options={classes}
                   />
                 </th>
-                <th className="px-4 w-[130px] bg-slate-50 text-left hidden lg:table-cell">
+                <th className="px-4 w-[130px] bg-[#0A2238] text-left hidden lg:table-cell">
                   <TableHeadSort
                     title="Phone"
                     sortField="phone"
@@ -2006,7 +2006,7 @@ export default function Students() {
                     onClick={() => handleSort('phone')}
                   />
                 </th>
-                <th className="px-4 w-[160px] bg-slate-50 text-left hidden xl:table-cell">
+                <th className="px-4 w-[160px] bg-[#0A2238] text-left hidden xl:table-cell">
                   <TableHeadSort
                     title="Admission Date"
                     sortField="admissionDate"
@@ -2015,7 +2015,7 @@ export default function Students() {
                     onClick={() => handleSort('admissionDate')}
                   />
                 </th>
-                <th className="px-4 w-[120px] relative bg-slate-50 text-left">
+                <th className="px-4 w-[120px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -2035,28 +2035,28 @@ export default function Students() {
                     options={['Active', 'Inactive', 'Graduated']}
                   />
                 </th>
-                <th className="pr-6 text-right w-[80px] bg-slate-50">Actions</th>
+                <th className="pr-6 text-right w-[80px] bg-[#0A2238]">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100 text-xs font-semibold text-slate-700 bg-white">
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC] bg-[#102B45]">
               {loading ? (
                 // Skeletons State
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i} className="h-[78px] animate-pulse">
                     <td className="pl-6 py-4.5">
-                      <div className="h-4 w-4 bg-slate-100 rounded" />
+                      <div className="h-4 w-4 bg-[#163554] rounded" />
                     </td>
                     <td className="px-4 py-4.5 hidden sm:table-cell">
-                      <div className="h-12 w-12 rounded-full bg-slate-100" />
+                      <div className="h-12 w-12 rounded-full bg-[#163554]" />
                     </td>
-                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-4 w-32 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5 hidden lg:table-cell"><div className="h-3 w-20 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5 hidden xl:table-cell"><div className="h-3 w-16 bg-slate-100 rounded" /></td>
-                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-slate-100 rounded-full" /></td>
-                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-slate-100 rounded-full ml-auto" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-32 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-3 w-16 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5 hidden lg:table-cell"><div className="h-3 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5 hidden xl:table-cell"><div className="h-3 w-16 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-14 bg-[#163554] rounded-full" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-[#163554] rounded-full ml-auto" /></td>
                   </tr>
                 ))
               ) : error ? (
@@ -2070,10 +2070,10 @@ export default function Students() {
               ) : students.length === 0 ? (
                 // Empty State
                 <tr>
-                  <td colSpan="9" className="text-center py-24 text-slate-400 font-bold">
-                    <GraduationCap className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                    <span className="text-[14px] text-slate-500 font-extrabold block">No students found</span>
-                    <span className="text-xs text-slate-400 block mt-1 font-semibold">Try modifying your search or filter values</span>
+                  <td colSpan="9" className="text-center py-24 text-[#7F94AA] font-bold">
+                    <GraduationCap className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
+                    <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No students found</span>
+                    <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filter values</span>
                   </td>
                 </tr>
               ) : (
@@ -2093,7 +2093,7 @@ export default function Students() {
                           type="checkbox"
                           checked={selectedStudents.some(sel => sel._id === student._id)}
                           onChange={() => handleSelectStudent(student)}
-                          className="h-4.5 w-4.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                          className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
                         />
                       </td>
 
@@ -2103,7 +2103,7 @@ export default function Students() {
                           <img 
                             src={student.photo.secure_url} 
                             alt={student.firstName} 
-                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-slate-200/50" 
+                            className="h-12 w-12 rounded-full object-cover shadow-sm border border-[#284A68]/50" 
                           />
                         ) : (
                           <div className="h-12 w-12 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm select-none">
@@ -2113,32 +2113,32 @@ export default function Students() {
                       </td>
 
                       {/* Student ID */}
-                      <td className="px-4 py-3 text-slate-800 font-bold">
+                      <td className="px-4 py-3 text-[#F8FAFC] font-bold">
                         {student.studentId}
                       </td>
 
                       {/* Name / Email */}
                       <td className="px-4 py-3 text-left">
-                        <span className="text-[14px] font-bold text-slate-800 block">
+                        <span className="text-[14px] font-bold text-[#F8FAFC] block">
                           {student.firstName} {student.middleName ? student.middleName + ' ' : ''}{student.lastName}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-semibold block mt-0.5">{student.email}</span>
+                        <span className="text-[11px] text-[#7F94AA] font-semibold block mt-0.5">{student.email}</span>
                       </td>
 
                       {/* Class */}
                       <td className="px-4 py-3">
-                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                        <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                           {student.class}
                         </span>
                       </td>
 
                       {/* Phone */}
-                      <td className="px-4 py-3 text-slate-400 font-bold hidden lg:table-cell">
+                      <td className="px-4 py-3 text-[#7F94AA] font-bold hidden lg:table-cell">
                         {student.phone}
                       </td>
 
                       {/* Admission Date */}
-                      <td className="px-4 py-3 text-slate-500 font-medium hidden xl:table-cell">
+                      <td className="px-4 py-3 text-[#B6C5D6] font-medium hidden xl:table-cell">
                         {student.admissionDate ? formatDateToDDMMYYYY(student.admissionDate) : 'N/A'}
                       </td>
 
@@ -2148,7 +2148,7 @@ export default function Students() {
                           "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border select-none",
                           student.status === 'Active' && "bg-emerald-50 text-emerald-700 border-emerald-100",
                           student.status === 'Inactive' && "bg-red-50 text-red-700 border-red-100",
-                          student.status === 'Graduated' && "bg-blue-50 text-blue-700 border-blue-100"
+                          student.status === 'Graduated' && "bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/20"
                         )}>
                           {student.status}
                         </span>
@@ -2159,7 +2159,7 @@ export default function Students() {
                         <div className="flex justify-end relative">
                            <button
                             onClick={(e) => handleDropdownClick(e, student._id)}
-                            className="h-8 w-8 rounded-full border border-slate-200 hover:bg-slate-50 flex items-center justify-center text-slate-500 cursor-pointer shadow-sm transition-colors select-none"
+                            className="h-8 w-8 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shadow-sm transition-colors select-none"
                             title="Actions"
                           >
                             <MoreVertical className="h-4.5 w-4.5" />
@@ -2172,7 +2172,7 @@ export default function Students() {
                                 onClick={() => setOpenRowMenuId(null)} 
                               />
                               <div className={cn(
-                                "absolute right-0 w-44 bg-white rounded-xl shadow-lg border border-slate-100 py-1 text-left select-none",
+                                "absolute right-0 w-44 bg-[#102B45] rounded-xl shadow-lg border border-[#284A68] py-1 text-left select-none",
                                 openDropdownDirection === 'up' ? "bottom-full mb-2 z-[60]" : "top-full mt-2 z-[60]"
                               )}>
                                 <button
@@ -2180,7 +2180,7 @@ export default function Students() {
                                     setOpenRowMenuId(null);
                                     handleViewProfile(student);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
                                   <Eye className="h-4 w-4" />
                                   <span>View Profile</span>
@@ -2190,7 +2190,7 @@ export default function Students() {
                                     setOpenRowMenuId(null);
                                     handleOpenEdit(student);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
                                   <Edit3 className="h-4 w-4" />
                                   <span>Edit Student</span>
@@ -2200,7 +2200,7 @@ export default function Students() {
                                     setOpenRowMenuId(null);
                                     handleDownloadIDCard(student);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
                                   <Download className="h-4 w-4" />
                                   <span>Download ID Card</span>
@@ -2210,7 +2210,7 @@ export default function Students() {
                                     setOpenRowMenuId(null);
                                     handleOpenActivationInfo(student);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
                                   <KeyRound className="h-4 w-4" />
                                   <span>Activation Info</span>
@@ -2220,12 +2220,12 @@ export default function Students() {
                                     setOpenRowMenuId(null);
                                     handlePrintProfile(student);
                                   }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
                                 >
                                   <Printer className="h-4 w-4" />
                                   <span>Print Profile</span>
                                 </button>
-                                <div className="border-t border-slate-100 my-1" />
+                                <div className="border-t border-[#284A68] my-1" />
                                 <button
                                   onClick={() => {
                                     setOpenRowMenuId(null);
@@ -2255,15 +2255,15 @@ export default function Students() {
           const startIndex = total === 0 ? 0 : (page - 1) * limit + 1;
           const endIndex = Math.min(page * limit, total);
           return (
-            <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-4 select-none">
-              <span className="text-[11px] text-slate-400 font-black">
+            <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none">
+              <span className="text-[11px] text-[#7F94AA] font-black">
                 Showing {startIndex}–{endIndex} of {total} students
               </span>
             <div className="flex gap-2">
               <button 
                 disabled={page === 1}
                 onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Previous</span>
@@ -2271,7 +2271,7 @@ export default function Students() {
               <button 
                 disabled={page === pages}
                 onClick={() => setPage(prev => Math.min(prev + 1, pages))}
-                className="h-8 px-3 rounded-full border border-slate-200 hover:bg-slate-50 text-[10px] font-bold text-slate-500 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
               >
                 <span>Next</span>
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -2293,21 +2293,21 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-4xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto custom-scrollbar"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-7 w-full max-w-4xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto custom-scrollbar"
             >
               <button 
                 onClick={() => { if (!submitting) setIsAddEditModalOpen(false); }}
                 disabled={submitting}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
+              <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                 {currentStudent ? 'Edit Student Profile' : 'Register New Student'}
               </h3>
-              <p className="text-[11px] font-bold text-slate-400 mb-6">
+              <p className="text-[11px] font-bold text-[#7F94AA] mb-6">
                 Fill in the academic, personal, contact, and upload info to document the student file
               </p>
 
@@ -2320,7 +2320,7 @@ export default function Students() {
 
               {/* Uploading progress notification for saving process */}
               {submitting && uploadProgressMsg && (
-                <div className="p-3 mb-4 rounded-xl bg-blue-50 border border-blue-100 text-xs font-semibold text-blue-600 flex items-center gap-2">
+                <div className="p-3 mb-4 rounded-xl bg-[#F4B400]/10 border border-[#F4B400]/20 text-xs font-semibold text-[#F4B400] flex items-center gap-2">
                   <RefreshCw className="h-4.5 w-4.5 animate-spin shrink-0" />
                   <span>{uploadProgressMsg}</span>
                 </div>
@@ -2331,20 +2331,20 @@ export default function Students() {
                 
                 {/* SECTION 1: PERSONAL DETAILS */}
                 <div className="space-y-4">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <User className="h-4.5 w-4.5" />
                     <span>Personal Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* First Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">First Name *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">First Name *</label>
                       <input
                         type="text"
                         required
                         value={formFields.firstName}
                         onChange={(e) => setFormFields({ ...formFields, firstName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.firstName && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.firstName}</p>
@@ -2353,12 +2353,12 @@ export default function Students() {
 
                     {/* Middle Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Middle Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Middle Name</label>
                       <input
                         type="text"
                         value={formFields.middleName}
                         onChange={(e) => setFormFields({ ...formFields, middleName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.middleName && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.middleName}</p>
@@ -2367,13 +2367,13 @@ export default function Students() {
 
                     {/* Last Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Last Name *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Last Name *</label>
                       <input
                         type="text"
                         required
                         value={formFields.lastName}
                         onChange={(e) => setFormFields({ ...formFields, lastName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.lastName && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.lastName}</p>
@@ -2382,11 +2382,11 @@ export default function Students() {
 
                     {/* Gender */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Gender</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Gender</label>
                       <select
                         value={formFields.gender}
                         onChange={(e) => setFormFields({ ...formFields, gender: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
@@ -2399,14 +2399,14 @@ export default function Students() {
 
                     {/* DOB */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Date of Birth *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Date of Birth *</label>
                       <input
                         type="text"
                         required
                         placeholder="DD/MM/YYYY"
                         value={formFields.dateOfBirth}
                         onChange={(e) => setFormFields({ ...formFields, dateOfBirth: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.dateOfBirth && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.dateOfBirth}</p>
@@ -2415,13 +2415,13 @@ export default function Students() {
 
                     {/* Blood Group */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Blood Group</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Blood Group</label>
                       <input
                         type="text"
                         placeholder="e.g. A+, O-, AB+"
                         value={formFields.bloodGroup}
                         onChange={(e) => setFormFields({ ...formFields, bloodGroup: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.bloodGroup && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.bloodGroup}</p>
@@ -2430,11 +2430,11 @@ export default function Students() {
 
                     {/* Category */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Category</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Category</label>
                       <select
                         value={formFields.category}
                         onChange={(e) => setFormFields({ ...formFields, category: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="General">General</option>
                         <option value="OBC">OBC</option>
@@ -2450,13 +2450,13 @@ export default function Students() {
 
                     {/* Religion */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Religion</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Religion</label>
                       <input
                         type="text"
                         placeholder="e.g. Hinduism, Islam..."
                         value={formFields.religion}
                         onChange={(e) => setFormFields({ ...formFields, religion: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.religion && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.religion}</p>
@@ -2465,13 +2465,13 @@ export default function Students() {
 
                     {/* Aadhaar Number */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Aadhaar Number</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Aadhaar Number</label>
                       <input
                         type="text"
                         placeholder="XXXX XXXX XXXX"
                         value={formFields.aadhaarNumber || ''}
                         onChange={(e) => setFormFields({ ...formFields, aadhaarNumber: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.aadhaarNumber && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.aadhaarNumber}</p>
@@ -2481,21 +2481,21 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 2: ACADEMIC DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <BookOpen className="h-4.5 w-4.5" />
                     <span>Academic Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Admission Date */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Admission Date</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Admission Date</label>
                       <input
                         type="text"
                         placeholder="DD/MM/YYYY"
                         value={formFields.admissionDate}
                         onChange={(e) => setFormFields({ ...formFields, admissionDate: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.admissionDate && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.admissionDate}</p>
@@ -2504,12 +2504,12 @@ export default function Students() {
 
                     {/* Class */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Class/Grade *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Class/Grade *</label>
                       <select
                         required
                         value={formFields.class}
                         onChange={(e) => setFormFields({ ...formFields, class: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="">Select Class</option>
                         {classes.map(c => (
@@ -2523,11 +2523,11 @@ export default function Students() {
 
                     {/* Status */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Status</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Status</label>
                       <select
                         value={formFields.status}
                         onChange={(e) => setFormFields({ ...formFields, status: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white focus:border-blue-500 outline-none cursor-pointer"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] focus:border-[#F4B400] outline-none cursor-pointer"
                       >
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
@@ -2541,21 +2541,21 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 3: CONTACT DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Info className="h-4.5 w-4.5" />
                     <span>Contact Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Student Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Student Phone (10 Digits) *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Student Phone (10 Digits) *</label>
                       <input
                         type="text"
                         required
                         value={formFields.phone}
                         onChange={(e) => setFormFields({ ...formFields, phone: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.phone && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.phone}</p>
@@ -2564,13 +2564,13 @@ export default function Students() {
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Email Address *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Email Address *</label>
                       <input
                         type="email"
                         required
                         value={formFields.email}
                         onChange={(e) => setFormFields({ ...formFields, email: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.email && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.email}</p>
@@ -2579,13 +2579,13 @@ export default function Students() {
 
                     {/* Parent Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Parent Phone</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Parent Phone</label>
                       <div className="flex gap-2 items-center">
                         <input
                           type="text"
                           value={formFields.parentPhone}
                           onChange={(e) => setFormFields({ ...formFields, parentPhone: e.target.value })}
-                          className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                          className="flex-1 h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                           placeholder="Primary parent number"
                         />
                         <button
@@ -2596,7 +2596,7 @@ export default function Students() {
                               additionalParentPhones: [...(formFields.additionalParentPhones || []), '']
                             })
                           }}
-                          className="h-10 w-10 shrink-0 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-100 transition font-black text-lg flex items-center justify-center cursor-pointer"
+                          className="h-10 w-10 shrink-0 bg-[#F4B400]/10 text-[#F4B400] rounded-xl hover:bg-[#F4B400]/15 transition font-black text-lg flex items-center justify-center cursor-pointer"
                         >
                           +
                         </button>
@@ -2616,7 +2616,7 @@ export default function Students() {
                               updated[idx] = e.target.value
                               setFormFields({ ...formFields, additionalParentPhones: updated })
                             }}
-                            className="flex-1 h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                            className="flex-1 h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                             placeholder={`Alt phone ${idx + 2}`}
                           />
                           <button
@@ -2636,12 +2636,12 @@ export default function Students() {
 
                     {/* Address */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Full Address</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Full Address</label>
                       <input
                         type="text"
                         value={formFields.address}
                         onChange={(e) => setFormFields({ ...formFields, address: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.address && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.address}</p>
@@ -2650,12 +2650,12 @@ export default function Students() {
 
                     {/* City */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">City</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">City</label>
                       <input
                         type="text"
                         value={formFields.city}
                         onChange={(e) => setFormFields({ ...formFields, city: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.city && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.city}</p>
@@ -2664,12 +2664,12 @@ export default function Students() {
 
                     {/* Pincode */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Pincode (6 Digits)</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Pincode (6 Digits)</label>
                       <input
                         type="text"
                         value={formFields.pincode}
                         onChange={(e) => setFormFields({ ...formFields, pincode: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                       {validationErrors.pincode && (
                         <p className="text-[10px] font-extrabold text-red-500 mt-1">{validationErrors.pincode}</p>
@@ -2679,57 +2679,57 @@ export default function Students() {
                 </div>
 
                 {/* SECTION 4: PARENT DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Briefcase className="h-4.5 w-4.5" />
                     <span>Parent Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Father Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Father's Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Father's Name</label>
                       <input
                         type="text"
                         value={formFields.fatherName}
                         onChange={(e) => setFormFields({ ...formFields, fatherName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Mother Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Mother's Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Mother's Name</label>
                       <input
                         type="text"
                         value={formFields.motherName}
                         onChange={(e) => setFormFields({ ...formFields, motherName: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Occupation */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Occupation</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Occupation</label>
                       <input
                         type="text"
                         value={formFields.occupation}
                         onChange={(e) => setFormFields({ ...formFields, occupation: e.target.value })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 5: EMERGENCY CONTACT DETAILS */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Phone className="h-4.5 w-4.5" />
                     <span>Emergency Contact Details</span>
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {/* Emergency Contact Name */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Name</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Contact Name</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact?.name || ''}
@@ -2737,13 +2737,13 @@ export default function Students() {
                           ...formFields,
                           emergencyContact: { ...(formFields.emergencyContact || {}), name: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
 
                     {/* Emergency Contact Relationship */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Relationship</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Contact Relationship</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact?.relation || ''}
@@ -2751,14 +2751,14 @@ export default function Students() {
                           ...formFields,
                           emergencyContact: { ...(formFields.emergencyContact || {}), relation: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                         placeholder="e.g. Spouse, Father..."
                       />
                     </div>
 
                     {/* Emergency Contact Phone */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact Phone</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Contact Phone</label>
                       <input
                         type="text"
                         value={formFields.emergencyContact?.phone || ''}
@@ -2766,15 +2766,15 @@ export default function Students() {
                           ...formFields,
                           emergencyContact: { ...(formFields.emergencyContact || {}), phone: e.target.value }
                         })}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
                       />
                     </div>
                   </div>
                 </div>
 
                 {/* SECTION 6: PHOTO UPLOAD */}
-                <div className="space-y-4 pt-8 border-t border-slate-100/50">
-                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-blue-600 border-b border-slate-100 pb-2 flex items-center gap-2">
+                <div className="space-y-4 pt-8 border-t border-[#284A68]/50">
+                  <h4 className="text-xs uppercase font-extrabold tracking-wider text-[#F4B400] border-b border-[#284A68] pb-2 flex items-center gap-2">
                     <Camera className="h-4.5 w-4.5" />
                     <span>Profile Photo</span>
                   </h4>
@@ -2782,7 +2782,7 @@ export default function Students() {
                   <div className="flex flex-col sm:flex-row gap-6 items-center">
                     {/* Drag and drop panel */}
                     <div className={cn(
-                      "flex-1 w-full border-2 border-dashed border-slate-200 hover:border-blue-500 rounded-2xl p-6 text-center transition-colors relative cursor-pointer",
+                      "flex-1 w-full border-2 border-dashed border-[#284A68] hover:border-[#F4B400] rounded-2xl p-6 text-center transition-colors relative cursor-pointer",
                       submitting && "pointer-events-none opacity-50"
                     )}>
                       <input
@@ -2791,15 +2791,15 @@ export default function Students() {
                         onChange={handlePhotoDrop}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       />
-                      <Camera className="h-8 w-8 text-slate-300 mx-auto mb-2" />
-                      <span className="text-xs font-bold text-slate-500 block">
+                      <Camera className="h-8 w-8 text-[#7F94AA] mx-auto mb-2" />
+                      <span className="text-xs font-bold text-[#B6C5D6] block">
                         {formPhotoFile ? formPhotoFile.name : 'Drag & drop profile picture or click to select'}
                       </span>
                     </div>
 
                     {/* Preview box */}
                     {formPhotoPreview && (
-                      <div className="h-24 w-24 rounded-2xl overflow-hidden shadow-sm border border-slate-200 relative shrink-0">
+                      <div className="h-24 w-24 rounded-2xl overflow-hidden shadow-sm border border-[#284A68] relative shrink-0">
                         <img src={formPhotoPreview} alt="Preview" className="h-full w-full object-cover" />
                         {formPhotoPreview === currentStudent?.photo?.secure_url ? (
                           <button
@@ -2825,17 +2825,17 @@ export default function Students() {
                 </div>
 
                 {/* Footer Buttons */}
-                <div className="flex justify-end gap-3 pt-5 border-t border-slate-100">
+                <div className="flex justify-end gap-3 pt-5 border-t border-[#284A68]">
                   <button
                     type="button"
                     onClick={() => setIsAddEditModalOpen(false)}
-                    className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors active:scale-95"
+                    className="h-10 px-5 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors active:scale-95"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
+                    className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer transition-all active:scale-95 shadow-md flex items-center justify-center gap-1.5"
                   >
                     {submitting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                     <span>{submitting ? (currentStudent ? 'Saving...' : 'Creating...') : (currentStudent ? 'Save Changes' : 'Register Student')}</span>
@@ -2855,24 +2855,24 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-7 w-full max-w-2xl shadow-premium-3 relative max-h-[90vh] overflow-y-auto text-left custom-scrollbar"
             >
 
 
               <button 
                 onClick={() => setIsViewModalOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="flex flex-col sm:flex-row gap-6 items-start pb-4 border-b border-slate-100">
+              <div className="flex flex-col sm:flex-row gap-6 items-start pb-4 border-b border-[#284A68]">
                 {currentStudent.photo?.secure_url ? (
                   <img 
                     src={currentStudent.photo.secure_url} 
                     alt={currentStudent.firstName} 
-                    className="h-20 w-20 rounded-2xl object-cover shadow-sm border border-slate-200/50 shrink-0" 
+                    className="h-20 w-20 rounded-2xl object-cover shadow-sm border border-[#284A68]/50 shrink-0" 
                   />
                 ) : (
                   <div className="h-20 w-20 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm select-none shrink-0">
@@ -2881,29 +2881,29 @@ export default function Students() {
                 )}
                 <div className="space-y-1 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-blue-50 text-blue-700 border border-blue-100/50">
+                    <span className="inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20">
                       ID: {currentStudent.studentId}
                     </span>
                     <span className={cn(
                       "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
                       currentStudent.status === 'Active' && "bg-emerald-50 text-emerald-700 border-emerald-100",
                       currentStudent.status === 'Inactive' && "bg-red-50 text-red-700 border-red-100",
-                      currentStudent.status === 'Graduated' && "bg-blue-50 text-blue-700 border-blue-100"
+                      currentStudent.status === 'Graduated' && "bg-[#F4B400]/10 text-[#F4B400] border-[#F4B400]/20"
                     )}>
                       {currentStudent.status}
                     </span>
                   </div>
-                  <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mt-1">
+                  <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
                     {currentStudent.firstName} {currentStudent.middleName ? currentStudent.middleName + ' ' : ''}{currentStudent.lastName}
                   </h3>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400 font-semibold mt-1">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#7F94AA] font-semibold mt-1">
                     <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> {currentStudent.email}</span>
                     <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" /> {currentStudent.phone}</span>
                   </div>
                   {/* Completeness Indicator */}
                   <div className="mt-2.5 flex items-center gap-2">
-                    <span className="text-[10px] font-extrabold text-slate-500">Profile Complete: {calculateCompleteness(currentStudent)}%</span>
-                    <div className="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                    <span className="text-[10px] font-extrabold text-[#B6C5D6]">Profile Complete: {calculateCompleteness(currentStudent)}%</span>
+                    <div className="w-24 h-1.5 bg-[#163554] rounded-full overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${calculateCompleteness(currentStudent)}%` }} />
                     </div>
                   </div>
@@ -2912,43 +2912,43 @@ export default function Students() {
               <div className="space-y-8 mt-6">
                 
                 {/* Academic & Personal Details Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-slate-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-[#284A68]">
                   {/* Academic Details */}
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Academic Details</h4>
+                    <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Academic Details</h4>
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Class/Grade:</span><span className="font-extrabold text-slate-700">{currentStudent.class}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Admission Date:</span><span className="font-extrabold text-slate-700">{currentStudent.admissionDate ? formatDateToDDMMYYYY(currentStudent.admissionDate) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Class/Grade:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.class}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Admission Date:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.admissionDate ? formatDateToDDMMYYYY(currentStudent.admissionDate) : 'N/A'}</span></div>
                     </div>
                   </div>
 
                   {/* Personal Details */}
                   <div className="space-y-4">
-                    <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Personal Details</h4>
+                    <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Personal Details</h4>
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Gender:</span><span className="font-extrabold text-slate-700">{currentStudent.gender}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Date of Birth:</span><span className="font-extrabold text-slate-700">{currentStudent.dateOfBirth ? formatDateToDDMMYYYY(currentStudent.dateOfBirth) : 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Blood Group:</span><span className="font-extrabold text-slate-700">{currentStudent.bloodGroup || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Category:</span><span className="font-extrabold text-slate-700">{currentStudent.category || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Religion:</span><span className="font-extrabold text-slate-700">{currentStudent.religion || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Aadhaar Number:</span><span className="font-extrabold text-slate-700">{currentStudent.aadhaarNumber || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Gender:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.gender}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Date of Birth:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.dateOfBirth ? formatDateToDDMMYYYY(currentStudent.dateOfBirth) : 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Blood Group:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.bloodGroup || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Category:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.category || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Religion:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.religion || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Aadhaar Number:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.aadhaarNumber || 'N/A'}</span></div>
                     </div>
                   </div>
                 </div>
 
                 {/* Contact Details */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Contact Details</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Contact Details</h4>
                   <div className="space-y-2.5 text-xs">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Student Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.phone}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Email:</span><span className="font-extrabold text-slate-700">{currentStudent.email}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Student Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.phone}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Email:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.email}</span></div>
                     </div>
                     {currentStudent.address && (
                       <div className="space-y-2 mt-2">
-                        <span className="text-slate-400 font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
-                        <div className="text-xs text-slate-600 font-semibold flex items-start gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/50">
-                          <MapPin className="h-4.5 w-4.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span className="text-[#7F94AA] font-semibold block text-[10px] uppercase tracking-wide">Address Info</span>
+                        <div className="text-xs text-[#B6C5D6] font-semibold flex items-start gap-2 bg-[#0A2238] p-3 rounded-xl border border-[#284A68]/50">
+                          <MapPin className="h-4.5 w-4.5 text-[#7F94AA] shrink-0 mt-0.5" />
                           <span>{currentStudent.address}, {currentStudent.city}, {currentStudent.state}, {currentStudent.country} - {currentStudent.pincode}</span>
                         </div>
                       </div>
@@ -2957,20 +2957,20 @@ export default function Students() {
                 </div>
 
                 {/* Parent Details */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Parent Details</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Parent Details</h4>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
                     <div className="space-y-2">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Father's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.fatherName || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Mother's Name:</span><span className="font-extrabold text-slate-700">{currentStudent.motherName || 'N/A'}</span></div>
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Occupation:</span><span className="font-extrabold text-slate-700">{currentStudent.occupation || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Father's Name:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.fatherName || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Mother's Name:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.motherName || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Occupation:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.occupation || 'N/A'}</span></div>
                     </div>
                     <div className="space-y-2">
-                      <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Primary Parent Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.parentPhone || 'N/A'}</span></div>
+                      <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Primary Parent Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.parentPhone || 'N/A'}</span></div>
                       {currentStudent.additionalParentPhones && currentStudent.additionalParentPhones.map((ph, index) => (
-                        <div key={index} className="flex justify-between border-b border-slate-100 pb-1.5">
-                          <span className="text-slate-400 font-semibold">Parent Phone {index + 2}:</span>
-                          <span className="font-extrabold text-slate-700">{ph}</span>
+                        <div key={index} className="flex justify-between border-b border-[#284A68] pb-1.5">
+                          <span className="text-[#7F94AA] font-semibold">Parent Phone {index + 2}:</span>
+                          <span className="font-extrabold text-[#F8FAFC]">{ph}</span>
                         </div>
                       ))}
                     </div>
@@ -2978,35 +2978,35 @@ export default function Students() {
                 </div>
 
                 {/* Emergency Contact */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Emergency Contact</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Emergency Contact</h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Name:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.name || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Phone:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.phone || 'N/A'}</span></div>
-                    <div className="flex justify-between border-b border-slate-100 pb-1.5"><span className="text-slate-400 font-semibold">Relation:</span><span className="font-extrabold text-slate-700">{currentStudent.emergencyContact?.relation || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Name:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.emergencyContact?.name || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Phone:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.emergencyContact?.phone || 'N/A'}</span></div>
+                    <div className="flex justify-between border-b border-[#284A68] pb-1.5"><span className="text-[#7F94AA] font-semibold">Relation:</span><span className="font-extrabold text-[#F8FAFC]">{currentStudent.emergencyContact?.relation || 'N/A'}</span></div>
                   </div>
                 </div>
 
                 {/* Portal Account Details */}
-                <div className="space-y-4 pt-8 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Portal Account Details</h4>
+                <div className="space-y-4 pt-8 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Portal Account Details</h4>
                   
-                  <div className="bg-slate-50/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6">
+                  <div className="bg-[#0A2238]/50 border border-slate-150 rounded-2xl p-5 md:p-6 space-y-6">
                     {/* Two-Column Card Layout */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       
                       {/* Column 1: Registered Email */}
                       <div className="space-y-1.5 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Registered Email</span>
-                        <span className="text-xs font-extrabold text-slate-700 block bg-white px-4 py-2.5 rounded-xl border border-slate-200/60 shadow-sm">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Registered Email</span>
+                        <span className="text-xs font-extrabold text-[#F8FAFC] block bg-[#102B45] px-4 py-2.5 rounded-xl border border-[#284A68] shadow-sm">
                           {currentStudent.portalAccount?.email || currentStudent.email}
                         </span>
                       </div>
 
                       {/* Column 2: Activation Status */}
                       <div className="space-y-1.5 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Activation Status</span>
-                        <div className="flex items-center h-10 bg-white px-4 py-2 rounded-xl border border-slate-200/60 shadow-sm">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Activation Status</span>
+                        <div className="flex items-center h-10 bg-[#102B45] px-4 py-2 rounded-xl border border-[#284A68] shadow-sm">
                           <span className={cn(
                             "font-black px-2.5 py-0.5 rounded-full border text-[10px] flex items-center gap-1.5",
                             currentStudent.portalAccount 
@@ -3022,10 +3022,10 @@ export default function Students() {
                     </div>
 
                     {/* Portal Access Controls */}
-                    <div className="pt-5 border-t border-slate-200/60 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="pt-5 border-t border-[#284A68] flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1 text-left">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Portal Access</span>
-                        <p className="text-xs font-semibold text-slate-500 leading-normal">
+                        <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Portal Access</span>
+                        <p className="text-xs font-semibold text-[#B6C5D6] leading-normal">
                           {currentStudent.portalAccount 
                             ? "Enable or disable this student's access to the client portal."
                             : "This account has not yet activated their portal access."
@@ -3061,30 +3061,30 @@ export default function Students() {
                 </div>
 
                 {/* Documents */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Documents</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Documents</h4>
                   <div className="space-y-4 text-xs">
                     {/* Document upload form */}
-                    <form onSubmit={handleDocumentSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-4">
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Upload Student Profile Document</p>
+                    <form onSubmit={handleDocumentSubmit} className="bg-[#0A2238] border border-slate-150 p-4 rounded-2xl space-y-4">
+                      <p className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Upload Student Profile Document</p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black text-slate-400">Document Name</label>
+                          <label className="text-[9px] font-black text-[#7F94AA]">Document Name</label>
                           <input
                             type="text"
                             required
                             value={docName}
                             onChange={(e) => setDocName(e.target.value)}
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            className="w-full h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45]"
                             placeholder="e.g. Resume, Certificate"
                           />
                         </div>
                         <div className="space-y-1">
-                          <label className="text-[9px] font-black text-slate-400">Document Type</label>
+                          <label className="text-[9px] font-black text-[#7F94AA]">Document Type</label>
                           <select
                             value={docType}
                             onChange={(e) => setDocType(e.target.value)}
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
+                            className="w-full h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45] cursor-pointer"
                           >
                             <option value="Identity Document">Identity Document</option>
                             <option value="Previous Academic Record">Previous Academic Record</option>
@@ -3099,12 +3099,12 @@ export default function Students() {
                           type="file"
                           required
                           onChange={(e) => setDocFile(e.target.files[0])}
-                          className="text-xs text-slate-500 file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer"
+                          className="text-xs text-[#B6C5D6] file:mr-4 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-[#F4B400]/10 file:text-[#F4B400] hover:file:bg-[#F4B400]/15 cursor-pointer"
                         />
                         <button
                           type="submit"
                           disabled={uploadingDoc}
-                          className="h-9 px-4 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
+                          className="h-9 px-4 bg-[#F4B400] hover:bg-[#D9A000] active:scale-95 text-white rounded-xl font-extrabold cursor-pointer transition-all disabled:opacity-50 ml-auto"
                         >
                           {uploadingDoc ? 'Uploading...' : 'Upload'}
                         </button>
@@ -3114,14 +3114,14 @@ export default function Students() {
                     {/* Documents list */}
                     <div className="space-y-3">
                       {(!currentStudent.documents || currentStudent.documents.length === 0) ? (
-                        <p className="text-slate-400 italic">No documents uploaded for this student.</p>
+                        <p className="text-[#7F94AA] italic">No documents uploaded for this student.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {currentStudent.documents.map((doc, idx) => (
-                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                            <div key={idx} className="flex items-center justify-between p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm">
                               <div>
-                                <p className="font-extrabold text-slate-800 leading-tight">{doc.name}</p>
-                                <p className="text-[10px] font-semibold text-slate-400 mt-1">
+                                <p className="font-extrabold text-[#F8FAFC] leading-tight">{doc.name}</p>
+                                <p className="text-[10px] font-semibold text-[#7F94AA] mt-1">
                                   {doc.type} &bull; Uploaded on {new Date(doc.uploadDate).toLocaleDateString()} &bull; {(doc.fileSize / 1024).toFixed(1)} KB
                                 </p>
                               </div>
@@ -3130,7 +3130,7 @@ export default function Students() {
                                   href={doc.url}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="h-7 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 flex items-center justify-center font-bold text-slate-500 hover:text-slate-700 cursor-pointer"
+                                  className="h-7 px-3 rounded-lg border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center font-bold text-[#B6C5D6] hover:text-[#F8FAFC] cursor-pointer"
                                 >
                                   View
                                 </a>
@@ -3151,8 +3151,8 @@ export default function Students() {
                 </div>
 
                 {/* Notes */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Notes</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Notes</h4>
                   <div className="space-y-4 text-xs">
                     {/* Add internal note form */}
                     <form onSubmit={handleNoteSubmit} className="space-y-3">
@@ -3161,7 +3161,7 @@ export default function Students() {
                         placeholder="Add an internal note visible only to staff..."
                         value={noteText}
                         onChange={(e) => setNoteText(e.target.value)}
-                        className="w-full p-3 rounded-2xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-20 resize-none bg-slate-50/50"
+                        className="w-full p-3 rounded-2xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none h-20 resize-none bg-[#0A2238]/50"
                       />
                       <button
                         type="submit"
@@ -3175,13 +3175,13 @@ export default function Students() {
                     {/* Notes list */}
                     <div className="space-y-3">
                       {(!currentStudent.internalNotes || currentStudent.internalNotes.length === 0) ? (
-                        <p className="text-slate-400 italic">No notes added yet.</p>
+                        <p className="text-[#7F94AA] italic">No notes added yet.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {currentStudent.internalNotes.map((note, idx) => (
-                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm relative">
-                              <p className="text-slate-700 font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
-                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-slate-400 font-bold">
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm relative">
+                              <p className="text-[#F8FAFC] font-semibold text-[11px] leading-relaxed pr-6">{note.text}</p>
+                              <div className="flex justify-between items-center mt-2.5 text-[9px] text-[#7F94AA] font-bold">
                                 <span>By: {note.createdBy} &bull; {new Date(note.createdAt).toLocaleString()}</span>
                                 <button
                                   onClick={() => handleDeleteInternalNote(note._id)}
@@ -3199,19 +3199,19 @@ export default function Students() {
                 </div>
 
                 {/* Activity History */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Activity History</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Activity History</h4>
                   <div className="space-y-6 text-xs">
                     {/* Class / Promotion History */}
                     <div className="space-y-3">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Class & Promotion History</span>
+                      <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Class & Promotion History</span>
                       {(!currentStudent.classHistory || currentStudent.classHistory.length === 0) ? (
-                        <p className="text-slate-400 italic">No class history available.</p>
+                        <p className="text-[#7F94AA] italic">No class history available.</p>
                       ) : (
-                        <div className="border border-slate-150 rounded-2xl bg-white overflow-hidden shadow-sm">
+                        <div className="border border-slate-150 rounded-2xl bg-[#102B45] overflow-hidden shadow-sm">
                           <table className="w-full text-left border-collapse">
                             <thead>
-                              <tr className="bg-slate-50 text-[9px] font-black text-slate-400 uppercase border-b border-slate-150 tracking-wider">
+                              <tr className="bg-[#0A2238] text-[9px] font-black text-[#7F94AA] uppercase border-b border-slate-150 tracking-wider">
                                 <th className="px-4 py-2">Old Class</th>
                                 <th className="px-4 py-2">New Class</th>
                                 <th className="px-4 py-2">Date</th>
@@ -3220,11 +3220,11 @@ export default function Students() {
                             </thead>
                             <tbody>
                               {currentStudent.classHistory.map((hist, idx) => (
-                                <tr key={idx} className="border-b border-slate-100 last:border-b-0 hover:bg-slate-50/50">
-                                  <td className="px-4 py-2 font-semibold text-slate-600">{hist.oldClass}</td>
-                                  <td className="px-4 py-2 font-extrabold text-blue-600">{hist.newClass}</td>
-                                  <td className="px-4 py-2 text-slate-400 font-bold">{new Date(hist.promotionDate).toLocaleDateString()}</td>
-                                  <td className="px-4 py-2 text-slate-500 font-bold">{hist.promotedBy}</td>
+                                <tr key={idx} className="border-b border-[#284A68] last:border-b-0 hover:bg-[#0A2238]/50">
+                                  <td className="px-4 py-2 font-semibold text-[#B6C5D6]">{hist.oldClass}</td>
+                                  <td className="px-4 py-2 font-extrabold text-[#F4B400]">{hist.newClass}</td>
+                                  <td className="px-4 py-2 text-[#7F94AA] font-bold">{new Date(hist.promotionDate).toLocaleDateString()}</td>
+                                  <td className="px-4 py-2 text-[#B6C5D6] font-bold">{hist.promotedBy}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -3235,19 +3235,19 @@ export default function Students() {
 
                     {/* Administrative Activity Logs */}
                     <div className="space-y-3 pt-2">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-wide block">Administrative Activity Logs</span>
+                      <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide block">Administrative Activity Logs</span>
                       {(!currentStudent.history || currentStudent.history.length === 0) ? (
-                        <p className="text-slate-400 italic">No log entries available.</p>
+                        <p className="text-[#7F94AA] italic">No log entries available.</p>
                       ) : (
                         <div className="space-y-2.5">
                           {currentStudent.history.slice().reverse().map((log, idx) => (
-                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-white shadow-sm">
+                            <div key={idx} className="p-3 border border-slate-150 rounded-2xl bg-[#102B45] shadow-sm">
                               <div className="flex justify-between items-center">
-                                <span className="font-extrabold text-slate-800">{log.action}</span>
-                                <span className="text-[9px] text-slate-400 font-bold">{new Date(log.timestamp).toLocaleString()}</span>
+                                <span className="font-extrabold text-[#F8FAFC]">{log.action}</span>
+                                <span className="text-[9px] text-[#7F94AA] font-bold">{new Date(log.timestamp).toLocaleString()}</span>
                               </div>
-                              <p className="text-slate-500 font-semibold mt-1 text-[11px]">{log.details}</p>
-                              <p className="text-[9px] text-slate-400 font-bold mt-1.5">Performed by: {log.performedBy}</p>
+                              <p className="text-[#B6C5D6] font-semibold mt-1 text-[11px]">{log.details}</p>
+                              <p className="text-[9px] text-[#7F94AA] font-bold mt-1.5">Performed by: {log.performedBy}</p>
                             </div>
                           ))}
                         </div>
@@ -3257,19 +3257,19 @@ export default function Students() {
                 </div>
 
                 {/* Leaving/Transfer Status Details Form */}
-                <div className="space-y-4 pt-6 border-t border-slate-100">
-                  <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Leaving / Transfer Information</h4>
+                <div className="space-y-4 pt-6 border-t border-[#284A68]">
+                  <h4 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Leaving / Transfer Information</h4>
                   <div className="text-xs text-left">
                     {currentStudent.leavingInfo && currentStudent.leavingInfo.date ? (
                       <div className="bg-red-50/50 border border-red-100 p-3.5 rounded-2xl space-y-1.5">
                         <p className="font-extrabold text-red-700">Student Has Left the Institute</p>
-                        <p><span className="font-bold text-slate-500">Leaving Date:</span> <span className="font-extrabold text-slate-700">{formatDateToDDMMYYYY(currentStudent.leavingInfo.date)}</span></p>
-                        <p><span className="font-bold text-slate-500">Reason:</span> <span className="font-semibold text-slate-700">{currentStudent.leavingInfo.reason || 'N/A'}</span></p>
-                        <p><span className="font-bold text-slate-500">Notes:</span> <span className="font-semibold text-slate-700">{currentStudent.leavingInfo.notes || 'N/A'}</span></p>
+                        <p><span className="font-bold text-[#B6C5D6]">Leaving Date:</span> <span className="font-extrabold text-[#F8FAFC]">{formatDateToDDMMYYYY(currentStudent.leavingInfo.date)}</span></p>
+                        <p><span className="font-bold text-[#B6C5D6]">Reason:</span> <span className="font-semibold text-[#F8FAFC]">{currentStudent.leavingInfo.reason || 'N/A'}</span></p>
+                        <p><span className="font-bold text-[#B6C5D6]">Notes:</span> <span className="font-semibold text-[#F8FAFC]">{currentStudent.leavingInfo.notes || 'N/A'}</span></p>
                       </div>
                     ) : (
-                      <form onSubmit={handleLeavingSubmit} className="bg-slate-50 border border-slate-150 p-4 rounded-2xl space-y-3">
-                        <p className="text-[10px] font-extrabold text-slate-500">Record student departure/transfer:</p>
+                      <form onSubmit={handleLeavingSubmit} className="bg-[#0A2238] border border-slate-150 p-4 rounded-2xl space-y-3">
+                        <p className="text-[10px] font-extrabold text-[#B6C5D6]">Record student departure/transfer:</p>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                           <input
                             type="text"
@@ -3277,21 +3277,21 @@ export default function Students() {
                             required
                             value={leavingDate}
                             onChange={(e) => setLeavingDate(e.target.value)}
-                            className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            className="h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45]"
                           />
                           <input
                             type="text"
                             placeholder="Reason (e.g. Relocated, Course Complete)"
                             value={leavingReason}
                             onChange={(e) => setLeavingReason(e.target.value)}
-                            className="h-9 px-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white"
+                            className="h-9 px-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45]"
                           />
                         </div>
                         <textarea
                           placeholder="Leaving/Transfer Notes"
                           value={leavingNotes}
                           onChange={(e) => setLeavingNotes(e.target.value)}
-                          className="w-full p-3 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none h-16 bg-white resize-none"
+                          className="w-full p-3 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none h-16 bg-[#102B45] resize-none"
                         />
                         <button
                           type="submit"
@@ -3319,17 +3319,17 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
             >
               <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
                 <Trash2 className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Delete Student Profile
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   Are you sure you want to delete this student? This action cannot be undone.
                 </p>
               </div>
@@ -3337,7 +3337,7 @@ export default function Students() {
               <div className="flex gap-3 pt-2">
                 <button
                   onClick={() => setIsDeleteConfirmOpen(false)}
-                  className="flex-1 h-10 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors"
+                  className="flex-1 h-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
@@ -3360,17 +3360,17 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
             >
               <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
                 <Trash2 className="h-6 w-6" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Delete {selectedStudents.length} Students?
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   This action cannot be undone.
                 </p>
               </div>
@@ -3379,7 +3379,7 @@ export default function Students() {
                 <button
                   onClick={() => setIsBulkDeleteConfirmOpen(false)}
                   disabled={bulkDeleting}
-                  className="flex-1 h-10 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors disabled:opacity-50"
+                  className="flex-1 h-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -3403,27 +3403,27 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '24px', border: '1px solid #ECECEC' }}
-              className="bg-white p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
+              style={{ borderRadius: '24px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-6 w-full max-w-sm shadow-premium-3 relative text-center space-y-4"
             >
-              <div className="h-12 w-12 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mx-auto shadow-sm">
-                <Layers className="h-6 w-6 text-blue-600" />
+              <div className="h-12 w-12 rounded-full bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center mx-auto shadow-sm">
+                <Layers className="h-6 w-6 text-[#F4B400]" />
               </div>
               <div>
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Change Status for {selectedStudents.length} Students
                 </h3>
-                <p className="text-xs text-slate-400 mt-1.5 font-semibold">
+                <p className="text-xs text-[#7F94AA] mt-1.5 font-semibold">
                   Select the new status for all selected student profiles:
                 </p>
               </div>
 
               <div className="text-left space-y-1">
-                <label className="text-[9px] font-black text-slate-400 uppercase tracking-wide">Select Status</label>
+                <label className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wide">Select Status</label>
                 <select
                   value={bulkTargetStatus}
                   onChange={(e) => setBulkTargetStatus(e.target.value)}
-                  className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-semibold focus:border-blue-500 outline-none bg-white cursor-pointer"
+                  className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none bg-[#102B45] cursor-pointer"
                 >
                   <option value="Active">Active</option>
                   <option value="Inactive">Inactive</option>
@@ -3435,14 +3435,14 @@ export default function Students() {
                 <button
                   onClick={() => setIsBulkStatusModalOpen(false)}
                   disabled={bulkStatusUpdating}
-                  className="flex-1 h-10 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors disabled:opacity-50"
+                  className="flex-1 h-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleBulkStatusChangeSubmit}
                   disabled={bulkStatusUpdating}
-                  className="flex-1 h-10 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="flex-1 h-10 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer shadow-md transition-all active:scale-95 flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {bulkStatusUpdating && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>Apply Change</span>
@@ -3460,21 +3460,21 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               transition={spring}
-              style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-              className="bg-white p-7 w-full max-w-md shadow-premium-3 relative text-left flex flex-col gap-6"
+              style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+              className="bg-[#102B45] p-7 w-full max-w-md shadow-premium-3 relative text-left flex flex-col gap-6"
             >
               <button 
                 onClick={() => setIsPromoteModalOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
 
               <div>
-                <h3 className="text-lg font-black text-slate-800 tracking-tight leading-none mb-1">
+                <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
                   Promote Selected Students
                 </h3>
-                <p className="text-[11px] font-bold text-slate-400">
+                <p className="text-[11px] font-bold text-[#7F94AA]">
                   Bulk promote {selectedStudents.length} selected students to their next grades
                 </p>
               </div>
@@ -3494,11 +3494,11 @@ export default function Students() {
                 <div className="space-y-4">
                   {selectedStudents.some(s => s.class === 'Class 10') && (
                     <div className="space-y-1.5 animate-in fade-in duration-200">
-                      <label className="text-[10px] font-black text-slate-400 uppercase tracking-wide">Choose Stream (For Class 10 Students)</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Choose Stream (For Class 10 Students)</label>
                       <select
                         value={selectedStream}
                         onChange={(e) => setSelectedStream(e.target.value)}
-                        className="w-full h-10 px-4 rounded-xl border border-slate-200 text-xs font-extrabold text-slate-600 bg-white cursor-pointer outline-none focus:border-blue-500"
+                        className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-extrabold text-[#B6C5D6] bg-[#102B45] cursor-pointer outline-none focus:border-[#F4B400]"
                       >
                         <option value="Class 11 Science">Class 11 Science</option>
                         <option value="Class 11 Commerce">Class 11 Commerce</option>
@@ -3507,11 +3507,11 @@ export default function Students() {
                   )}
 
                   {/* Confirmation Warning Block */}
-                  <div className="p-4 bg-slate-50 border border-slate-200/50 rounded-2xl text-center">
-                    <span className="text-xs font-black text-slate-700 block">
+                  <div className="p-4 bg-[#0A2238] border border-[#284A68]/50 rounded-2xl text-center">
+                    <span className="text-xs font-black text-[#F8FAFC] block">
                       You are about to promote {selectedStudents.length} {selectedStudents.length === 1 ? 'student' : 'students'}.
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 block mt-1">
+                    <span className="text-[10px] font-bold text-[#7F94AA] block mt-1">
                       This action cannot be undone.
                     </span>
                   </div>
@@ -3523,7 +3523,7 @@ export default function Students() {
                 <button
                   type="button"
                   onClick={() => setIsPromoteModalOpen(false)}
-                  className="h-10 px-5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-extrabold text-slate-500 cursor-pointer transition-colors"
+                  className="h-10 px-5 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#B6C5D6] cursor-pointer transition-colors"
                 >
                   Cancel
                 </button>
@@ -3531,7 +3531,7 @@ export default function Students() {
                   type="button"
                   onClick={handlePromoteStudents}
                   disabled={promoting || selectedStudents.length === 0 || selectedStudents.some(s => s.class === 'Class 12 Science' || s.class === 'Class 12 Commerce')}
-                  className="h-10 px-6 rounded-full bg-blue-600 hover:bg-blue-700 text-xs font-extrabold text-white cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50"
+                  className="h-10 px-6 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-white cursor-pointer shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50"
                 >
                   {promoting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>Promote Students</span>
@@ -3549,11 +3549,11 @@ export default function Students() {
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               style={{ borderRadius: '24px' }}
-              className="bg-white p-6 w-full max-w-md shadow-premium-3 relative text-left"
+              className="bg-[#102B45] p-6 w-full max-w-md shadow-premium-3 relative text-left"
             >
               <button 
                 onClick={() => setIsActivationInfoOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 cursor-pointer"
+                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -3563,31 +3563,31 @@ export default function Students() {
                   <KeyRound className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-slate-900">Account Activation Info</h3>
-                  <p className="text-xs font-semibold text-slate-400">Institutional student onboarding status</p>
+                  <h3 className="text-base font-extrabold text-[#F8FAFC]">Account Activation Info</h3>
+                  <p className="text-xs font-semibold text-[#7F94AA]">Institutional student onboarding status</p>
                 </div>
               </div>
 
               {loadingActivation ? (
                 <div className="py-10 text-center">
                   <RefreshCw className="h-6 w-6 text-brand-blue-500 animate-spin mx-auto mb-2" />
-                  <span className="text-xs font-semibold text-slate-400">Fetching activation details...</span>
+                  <span className="text-xs font-semibold text-[#7F94AA]">Fetching activation details...</span>
                 </div>
               ) : (
                 <div className="space-y-4 py-2">
-                  <div className="p-3.5 bg-slate-50 border border-slate-200/60 rounded-xl space-y-2.5 text-xs font-bold text-slate-700">
+                  <div className="p-3.5 bg-[#0A2238] border border-[#284A68] rounded-xl space-y-2.5 text-xs font-bold text-[#F8FAFC]">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">Student ID</span>
-                      <span className="font-mono text-slate-900">{currentStudent.studentId}</span>
+                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Student ID</span>
+                      <span className="font-mono text-[#F8FAFC]">{currentStudent.studentId}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">Registered Email</span>
-                      <span className="text-slate-800">{activationData?.email || activationData?.maskedEmail || 'N/A'}</span>
+                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Registered Email</span>
+                      <span className="text-[#F8FAFC]">{activationData?.email || activationData?.maskedEmail || 'N/A'}</span>
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 font-semibold uppercase text-[10px] tracking-wider">Account Status</span>
+                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Account Status</span>
                       <span className={cn(
                         "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
                         activationData?.status === 'Activated' ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"
@@ -3597,7 +3597,7 @@ export default function Students() {
                     </div>
                   </div>
 
-                  <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-xl text-[11px] font-semibold text-blue-800 leading-relaxed">
+                  <div className="p-3 bg-[#F4B400]/10/60 border border-[#F4B400]/20 rounded-xl text-[11px] font-semibold text-blue-800 leading-relaxed">
                     {activationData?.status === 'Activated' ? (
                       <span>This student account is active. The student can log in using their email and password.</span>
                     ) : (
@@ -3610,7 +3610,7 @@ export default function Students() {
               <div className="pt-4 flex justify-end">
                 <button
                   onClick={() => setIsActivationInfoOpen(false)}
-                  className="h-9 px-5 rounded-full bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 transition-colors"
+                  className="h-9 px-5 rounded-full bg-[#163554] hover:bg-[#163554] text-xs font-bold text-[#F8FAFC] transition-colors"
                 >
                   Close
                 </button>

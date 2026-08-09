@@ -54,17 +54,17 @@ export const Modal = ({
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              "relative w-full bg-white border border-[var(--border-light)] rounded-premium-xl shadow-premium-4 flex flex-col overflow-hidden max-h-[90vh]",
+              "relative w-full bg-[#102B45] border border-[#284A68] rounded-premium-xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh]",
               sizes[size],
               className
             )}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-b-[var(--border-light)]">
-              <h3 className="text-base font-bold text-[var(--text-primary)]">{title}</h3>
+            <div className="flex items-center justify-between px-6 py-4 bg-[#0A2238] border-b border-[#284A68]">
+              <h3 className="text-base font-bold text-[#F8FAFC]">{title}</h3>
               <button
                 onClick={onClose}
-                className="p-1 rounded-premium-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
+                className="p-1 rounded-premium-sm text-[#7F94AA] hover:text-[#F8FAFC] hover:bg-[#163554] transition-all"
               >
                 <X className="h-4 w-4" />
               </button>

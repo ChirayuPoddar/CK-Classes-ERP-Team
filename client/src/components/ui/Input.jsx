@@ -28,9 +28,9 @@ export const Input = React.forwardRef(({
         ref={ref}
         type={type}
         className={cn(
-          "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-white text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200",
-          error && "border-[var(--danger-solid)] focus:border-[var(--danger-solid)] focus:ring-red-50/50",
-          props.disabled && "bg-[var(--bg-secondary)] border-[var(--border-light)] text-[var(--text-tertiary)] cursor-not-allowed shadow-none",
+          "w-full h-10 px-3 rounded-premium-md border border-[#284A68] bg-[#0A2238] text-sm text-[#FFFFFF] placeholder:text-[#7F94AA] shadow-sm focus:border-[#F4B400] focus:outline-none focus:ring-2 focus:ring-[#F4B400]/30 transition-all duration-200",
+          error && "border-red-500 focus:border-red-500 focus:ring-red-500/30",
+          props.disabled && "bg-[#102B45] border-[#284A68] text-[#7F94AA] cursor-not-allowed shadow-none",
           className
         )}
         {...props}

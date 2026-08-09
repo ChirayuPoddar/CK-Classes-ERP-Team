@@ -67,36 +67,36 @@ export const RecipientGroupsSection = ({ initialData, sectionId, searchQuery }) 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
             
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('administrators')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Administrators</span>
+              <input type="checkbox" {...register('administrators')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Administrators</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('principals')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Principals</span>
+              <input type="checkbox" {...register('principals')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Principals</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('hods')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">HODs</span>
+              <input type="checkbox" {...register('hods')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">HODs</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('teachers')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Teachers</span>
+              <input type="checkbox" {...register('teachers')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Teachers</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('classTeachers')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Class Teachers</span>
+              <input type="checkbox" {...register('classTeachers')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Class Teachers</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('students')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Students</span>
+              <input type="checkbox" {...register('students')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Students</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('parents')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Parents</span>
+              <input type="checkbox" {...register('parents')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Parents</span>
             </label>
             <label className="flex items-center space-x-3 cursor-pointer">
-              <input type="checkbox" {...register('departmentStaff')} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-              <span className="text-sm font-medium text-slate-700">Department Staff</span>
+              <input type="checkbox" {...register('departmentStaff')} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500" />
+              <span className="text-sm font-medium text-[#F8FAFC]">Department Staff</span>
             </label>
 
           </div>

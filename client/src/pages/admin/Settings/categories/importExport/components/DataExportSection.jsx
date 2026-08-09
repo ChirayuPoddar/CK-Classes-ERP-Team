@@ -65,15 +65,15 @@ export const DataExportSection = ({ sectionId, searchQuery }) => {
   );
 
   return (
-    <div id={sectionId} className={`bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
-      <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+    <div id={sectionId} className={`bg-[#102B45] rounded-2xl shadow-sm border border-[#284A68] overflow-hidden ${isMatch ? 'ring-2 ring-indigo-500 ring-offset-2' : ''}`}>
+      <div className="px-6 py-5 border-b border-[#284A68] flex items-center justify-between">
         <div className="flex items-center space-x-3">
           <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
             <DownloadCloud className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-slate-900">Data Export Engine</h3>
-            <p className="text-sm text-slate-500 mt-0.5">Generate bulk data exports across any module in multiple formats.</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">Data Export Engine</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">Generate bulk data exports across any module in multiple formats.</p>
           </div>
         </div>
       </div>
@@ -92,15 +92,15 @@ export const DataExportSection = ({ sectionId, searchQuery }) => {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Source Module *</label>
-                <select {...register('module')} disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Source Module *</label>
+                <select {...register('module')} disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   {MODULES.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
                 {errors.module && <p className="text-xs text-red-500 mt-1">{errors.module.message}</p>}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Export Format</label>
-                <select {...register('format')} disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Export Format</label>
+                <select {...register('format')} disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="CSV">CSV (Fastest, Raw Data)</option>
                   <option value="Excel">Excel (.xlsx) (Formatted)</option>
                   <option value="JSON">JSON (For API Integrations)</option>
@@ -108,8 +108,8 @@ export const DataExportSection = ({ sectionId, searchQuery }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Data Range Filter</label>
-                <select {...register('dateRange')} disabled={isProcessing} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white disabled:opacity-70">
+                <label className="block text-sm font-medium text-[#F8FAFC] mb-1.5">Data Range Filter</label>
+                <select {...register('dateRange')} disabled={isProcessing} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45] disabled:opacity-70">
                   <option value="All Time">All Time (Warning: May be slow)</option>
                   <option value="Last 30 Days">Last 30 Days</option>
                   <option value="This Academic Year">This Academic Year</option>
@@ -118,34 +118,34 @@ export const DataExportSection = ({ sectionId, searchQuery }) => {
               </div>
             </div>
 
-            <div className="space-y-4 p-4 bg-slate-50 border border-slate-200 rounded-xl h-fit">
-              <h4 className="text-sm font-semibold text-slate-900 border-b border-slate-200 pb-2">Export Options</h4>
+            <div className="space-y-4 p-4 bg-[#0A2238] border border-[#284A68] rounded-xl h-fit">
+              <h4 className="text-sm font-semibold text-[#F8FAFC] border-b border-[#284A68] pb-2">Export Options</h4>
               
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('includeHeaders')} disabled={isProcessing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
-                <span className="text-sm font-medium text-slate-700">Include Column Headers</span>
+                <input type="checkbox" {...register('includeHeaders')} disabled={isProcessing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
+                <span className="text-sm font-medium text-[#F8FAFC]">Include Column Headers</span>
               </label>
               
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('includeMetadata')} disabled={isProcessing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
+                <input type="checkbox" {...register('includeMetadata')} disabled={isProcessing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
                 <div>
-                  <span className="block text-sm font-medium text-slate-700">Include System Metadata</span>
-                  <span className="block text-xs text-slate-500">Adds Created At, Updated At, and DB IDs</span>
+                  <span className="block text-sm font-medium text-[#F8FAFC]">Include System Metadata</span>
+                  <span className="block text-xs text-[#B6C5D6]">Adds Created At, Updated At, and DB IDs</span>
                 </div>
               </label>
               
               <label className="flex items-center space-x-3 cursor-pointer">
-                <input type="checkbox" {...register('compressExport')} disabled={isProcessing} className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
+                <input type="checkbox" {...register('compressExport')} disabled={isProcessing} className="h-4 w-4 rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500 disabled:opacity-50" />
                 <div>
-                  <span className="block text-sm font-medium text-slate-700">Compress Output (.zip)</span>
-                  <span className="block text-xs text-slate-500">Recommended for exports &gt; 10,000 rows</span>
+                  <span className="block text-sm font-medium text-[#F8FAFC]">Compress Output (.zip)</span>
+                  <span className="block text-xs text-[#B6C5D6]">Recommended for exports &gt; 10,000 rows</span>
                 </div>
               </label>
             </div>
 
           </div>
 
-          <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="pt-4 border-t border-[#284A68] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="w-full sm:w-1/2">
               {isProcessing && (
                 <div className="w-full">

@@ -9,11 +9,11 @@ export default function TeacherDashboard() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 bg-white border border-[var(--border-light)] rounded-premium-lg shadow-premium-1">
+        <div className="p-6 bg-[#102B45] border border-[var(--border-light)] rounded-premium-lg shadow-premium-1">
           <span className="text-[10px] uppercase font-bold text-[var(--text-tertiary)] tracking-wider">Assigned Batches</span>
           <h3 className="text-2xl font-bold text-[var(--text-primary)] mt-1">4 Batches</h3>
         </div>
-        <div className="p-6 bg-white border border-[var(--border-light)] rounded-premium-lg shadow-premium-1">
+        <div className="p-6 bg-[#102B45] border border-[var(--border-light)] rounded-premium-lg shadow-premium-1">
           <span className="text-[10px] uppercase font-bold text-[var(--text-tertiary)] tracking-wider">Pending Gradings</span>
           <h3 className="text-2xl font-bold text-[var(--text-primary)] mt-1">12 Items</h3>
         </div>

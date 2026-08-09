@@ -82,18 +82,18 @@ export const UsersList = ({ searchQuery }) => {
   const getStatusColor = (status) => {
     switch(status) {
       case 'Active': return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-      case 'Inactive': return 'bg-slate-100 text-slate-800 border-slate-200';
+      case 'Inactive': return 'bg-[#163554] text-[#F8FAFC] border-[#284A68]';
       case 'Suspended': return 'bg-red-100 text-red-800 border-red-200';
       case 'Pending Verification': return 'bg-orange-100 text-orange-800 border-orange-200';
-      default: return 'bg-slate-100 text-slate-800 border-slate-200';
+      default: return 'bg-[#163554] text-[#F8FAFC] border-[#284A68]';
     }
   };
 
   if (isLoading) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="h-12 bg-slate-200 rounded-lg w-full" />
-        {[1,2,3,4,5].map(i => <div key={i} className="h-16 bg-slate-100 rounded-lg w-full" />)}
+        <div className="h-12 bg-[#163554] rounded-lg w-full" />
+        {[1,2,3,4,5].map(i => <div key={i} className="h-16 bg-[#163554] rounded-lg w-full" />)}
       </div>
     );
   }
@@ -101,24 +101,24 @@ export const UsersList = ({ searchQuery }) => {
   return (
     <div className="flex flex-col h-full space-y-4 relative">
       {/* Toolbar */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-[#102B45] p-4 rounded-xl border border-[#284A68] shadow-sm">
         <div className="flex items-center flex-1 w-full gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F94AA]" />
             <input
               type="text"
               placeholder="Search users..."
               value={localSearch}
               onChange={(e) => setLocalSearch(e.target.value)}
-              className="pl-10 pr-4 py-2 w-full border border-slate-300 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
+              className="pl-10 pr-4 py-2 w-full border border-[#284A68] rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#7F94AA]" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="pl-10 pr-8 py-2 border border-slate-300 rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500 bg-white"
+              className="pl-10 pr-8 py-2 border border-[#284A68] rounded-lg text-sm focus:ring-indigo-500 focus:border-indigo-500 bg-[#102B45]"
             >
               <option value="All">All Statuses</option>
               <option value="Active">Active</option>
@@ -130,8 +130,8 @@ export const UsersList = ({ searchQuery }) => {
         </div>
         
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          <button className="flex-1 sm:flex-none flex items-center justify-center px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <Download className="h-4 w-4 mr-2 text-slate-500" />
+          <button className="flex-1 sm:flex-none flex items-center justify-center px-4 py-2 bg-[#102B45] border border-[#284A68] rounded-lg text-sm font-medium text-[#F8FAFC] hover:bg-[#0A2238]">
+            <Download className="h-4 w-4 mr-2 text-[#B6C5D6]" />
             Export
           </button>
           <button 
@@ -165,10 +165,10 @@ export const UsersList = ({ searchQuery }) => {
             >
               <Ban className="h-4 w-4" />
             </button>
-            <button className="p-2 text-blue-600 hover:bg-blue-100 rounded-md transition-colors" title="Reset Password">
+            <button className="p-2 text-[#F4B400] hover:bg-[#F4B400]/15 rounded-md transition-colors" title="Reset Password">
               <RotateCcw className="h-4 w-4" />
             </button>
-            <button className="p-2 text-slate-600 hover:bg-slate-200 rounded-md transition-colors" title="Email Users">
+            <button className="p-2 text-[#B6C5D6] hover:bg-[#163554] rounded-md transition-colors" title="Email Users">
               <Mail className="h-4 w-4" />
             </button>
             <div className="w-px h-4 bg-indigo-200 mx-1"></div>
@@ -188,31 +188,31 @@ export const UsersList = ({ searchQuery }) => {
       )}
 
       {/* Table */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex-1">
+      <div className="bg-[#102B45] border border-[#284A68] rounded-xl overflow-hidden shadow-sm flex-1">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-slate-200">
-            <thead className="bg-slate-50">
+            <thead className="bg-[#0A2238]">
               <tr>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider w-12">
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider w-12">
                   <input
                     type="checkbox"
-                    className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                    className="rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500"
                     checked={selectedUsers.length > 0 && selectedUsers.length === filteredUsers.length}
                     onChange={handleSelectAll}
                   />
                 </th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Role & Dept</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">ID</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
-                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Last Login</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">User</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">Role & Dept</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">ID</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[#B6C5D6] uppercase tracking-wider">Last Login</th>
                 <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-slate-200">
+            <tbody className="bg-[#102B45] divide-y divide-slate-200">
               {filteredUsers.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-6 py-12 text-center text-slate-500">
+                  <td colSpan="7" className="px-6 py-12 text-center text-[#B6C5D6]">
                     No users found matching your criteria.
                   </td>
                 </tr>
@@ -220,7 +220,7 @@ export const UsersList = ({ searchQuery }) => {
                 filteredUsers.map((user) => (
                   <tr 
                     key={user.id} 
-                    className="hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="hover:bg-[#0A2238] transition-colors cursor-pointer"
                     onClick={(e) => {
                       if (e.target.type !== 'checkbox' && !e.target.closest('button')) {
                         openUserProfile(user);
@@ -230,7 +230,7 @@ export const UsersList = ({ searchQuery }) => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <input
                         type="checkbox"
-                        className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                        className="rounded border-[#284A68] text-indigo-600 focus:ring-indigo-500"
                         checked={selectedUsers.includes(user.id)}
                         onChange={() => handleSelectUser(user.id)}
                       />
@@ -243,16 +243,16 @@ export const UsersList = ({ searchQuery }) => {
                           </div>
                         </div>
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-slate-900">{user.firstName} {user.lastName}</div>
-                          <div className="text-sm text-slate-500">{user.email}</div>
+                          <div className="text-sm font-medium text-[#F8FAFC]">{user.firstName} {user.lastName}</div>
+                          <div className="text-sm text-[#B6C5D6]">{user.email}</div>
                         </div>
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="text-sm text-slate-900 font-medium">{user.role}</div>
-                      <div className="text-xs text-slate-500">{user.department}</div>
+                      <div className="text-sm text-[#F8FAFC] font-medium">{user.role}</div>
+                      <div className="text-xs text-[#B6C5D6]">{user.department}</div>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500 font-mono">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#B6C5D6] font-mono">
                       {user.employeeId || user.studentId || '-'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -260,11 +260,11 @@ export const UsersList = ({ searchQuery }) => {
                         {user.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-[#B6C5D6]">
                       {user.lastLogin ? new Date(user.lastLogin).toLocaleDateString() : 'Never'}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <button className="text-slate-400 hover:text-slate-600 p-1 rounded-full hover:bg-slate-100">
+                      <button className="text-[#7F94AA] hover:text-[#B6C5D6] p-1 rounded-full hover:bg-[#163554]">
                         <MoreVertical className="h-5 w-5" />
                       </button>
                     </td>

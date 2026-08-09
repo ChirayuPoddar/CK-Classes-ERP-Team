@@ -528,7 +528,7 @@ export default function Homework() {
   const todayStr = new Date().toISOString().split('T')[0]
 
   return (
-    <div className="flex-grow w-full h-full text-slate-800 flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -538,8 +538,8 @@ export default function Homework() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-white max-w-sm select-none",
-              toast.type === 'success' ? "border-emerald-200 text-slate-800" : "border-red-200 text-slate-800"
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
             <div className={cn(
@@ -556,20 +556,20 @@ export default function Homework() {
       {/* 1. Header Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
         <div className="text-left space-y-1">
-          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-slate-400 tracking-wider uppercase select-none">
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>ERP</span>
             <span>/</span>
             <span className="text-brand-blue-600">Homework</span>
             {activeFiltersCount > 0 && (
-              <span className="ml-2 px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-100 text-[9px] font-black leading-none">
+              <span className="ml-2 px-2 py-0.5 rounded-full bg-[#F4B400]/10 text-[#F4B400] border border-[#F4B400]/20 text-[9px] font-black leading-none">
                 Filters ({activeFiltersCount})
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-slate-800 tracking-tight mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight mt-1">
             Homework Management
           </h2>
-          <p className="text-[11px] font-bold text-slate-400 mt-1.5">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
             Assign homework tasks, set classes deadlines, upload reference materials, and view outstanding assignments.
           </p>
         </div>
@@ -592,9 +592,9 @@ export default function Homework() {
               placeholder="Search homework, subject, class..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-slate-200 text-xs font-semibold focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-white shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
             />
-            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-slate-400" />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
 
         </div>
@@ -607,9 +607,9 @@ export default function Homework() {
           value={stats?.totalHomework || 0}
           subtitle="Assignments logged"
           icon={BookOpen}
-          iconBgColor="bg-blue-50"
-          iconColor="text-blue-500"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          iconBgColor="bg-[#F4B400]/10"
+          iconColor="text-[#F4B400]"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Pending"
@@ -619,7 +619,7 @@ export default function Homework() {
           iconBgColor="bg-amber-50"
           iconColor="text-amber-550"
           valueColor="text-amber-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Completed"
@@ -629,7 +629,7 @@ export default function Homework() {
           iconBgColor="bg-emerald-50"
           iconColor="text-emerald-500"
           valueColor="text-emerald-600"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
         <DashboardStatCard
           title="Overdue"
@@ -639,19 +639,19 @@ export default function Homework() {
           iconBgColor="bg-red-50"
           iconColor="text-red-500"
           valueColor="text-red-650"
-          className="py-3 px-5 border border-slate-100/50 hover:border-slate-200 transition-all"
+          className="py-3 px-5 border border-[#284A68]/50 hover:border-[#284A68] transition-all"
         />
       </div>
 
       {/* 4. Table Listing Panel */}
       <div 
-        style={{ borderRadius: '28px', border: '1px solid #ECECEC' }}
-        className="bg-white p-7 shadow-[0_8px_30px_rgba(0,0,0,0.01)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
       >
         <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
           <table className="w-full text-left min-w-[900px] border-collapse">
-            <thead className="bg-slate-50/50 border-b border-slate-100 text-[10px] font-black text-slate-400 uppercase tracking-widest select-none">
-              <tr className="h-14 bg-slate-50 sticky top-0 z-10">
+            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
+              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
                 <th className="pl-6 text-left">
                   <TableHeadSort
                     title="Title"
@@ -662,7 +662,7 @@ export default function Homework() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="subject"
                     title={
@@ -683,7 +683,7 @@ export default function Homework() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -704,7 +704,7 @@ export default function Homework() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <div className="inline-flex items-center gap-1.5 justify-start">
                     <TableHeadSort
                       title="Date"
@@ -720,7 +720,7 @@ export default function Homework() {
                   <div className="py-4">Attachment</div>
                 </th>
 
-                <th className="px-4 relative bg-slate-50 text-left">
+                <th className="px-4 relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -745,13 +745,13 @@ export default function Homework() {
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-100/50 text-[11px] font-bold text-slate-655 flex-grow">
+            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655 flex-grow">
               {loading && homeworks.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="py-20 text-center">
                     <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-blue-500 animate-spin" />
-                      <span className="text-xs font-bold text-slate-400">Loading homework records...</span>
+                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
+                      <span className="text-xs font-bold text-[#7F94AA]">Loading homework records...</span>
                     </div>
                   </td>
                 </tr>
@@ -768,10 +768,10 @@ export default function Homework() {
                 <tr>
                   <td colSpan="7" className="py-24 text-center">
                     <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                      <div className="h-14 w-14 rounded-full bg-slate-50 flex items-center justify-center border border-slate-200/50 text-slate-350">
+                      <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-slate-350">
                         <BookOpen className="h-7 w-7" />
                       </div>
-                      <h4 className="text-xs font-black text-slate-700 uppercase tracking-wider">No homework has been assigned yet.</h4>
+                      <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No homework has been assigned yet.</h4>
                       <p className="text-[10px] text-slate-455 leading-normal mt-1 text-center font-bold">
                         Click 'Add Homework' to create the first assignment.
                       </p>
@@ -784,8 +784,8 @@ export default function Homework() {
                   const attachmentName = hw.attachment?.fileName || ''
 
                   return (
-                    <tr key={hw._id} className="h-[68px] hover:bg-slate-50/50 transition-colors">
-                      <td className="pl-6 text-xs font-black text-slate-800">
+                    <tr key={hw._id} className="h-[68px] hover:bg-[#0A2238]/50 transition-colors">
+                      <td className="pl-6 text-xs font-black text-[#F8FAFC]">
                         {hw.title}
                       </td>
 
@@ -793,7 +793,7 @@ export default function Homework() {
                         {subjectName}
                       </td>
 
-                      <td className="px-4 text-slate-850">
+                      <td className="px-4 text-[#F8FAFC]">
                         {hw.class}
                       </td>
 
@@ -803,8 +803,8 @@ export default function Homework() {
 
                       <td className="px-4">
                         {attachmentName ? (
-                          <div className="flex items-center gap-2 text-slate-500 font-medium truncate max-w-[160px]">
-                            <Paperclip className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                          <div className="flex items-center gap-2 text-[#B6C5D6] font-medium truncate max-w-[160px]">
+                            <Paperclip className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
                             <a
                               href={hw.attachment?.url || ''}
                               target="_blank"
@@ -816,7 +816,7 @@ export default function Homework() {
                             </a>
                             <button
                               onClick={(e) => { e.stopPropagation(); handleDownload(hw.attachment); }}
-                              className="p-1 rounded hover:bg-slate-100 text-slate-400 hover:text-slate-600 cursor-pointer shrink-0 transition-colors"
+                              className="p-1 rounded hover:bg-[#163554] text-[#7F94AA] hover:text-[#B6C5D6] cursor-pointer shrink-0 transition-colors"
                               title="Download attachment"
                             >
                               <Download className="h-3.5 w-3.5" />
@@ -892,7 +892,7 @@ export default function Homework() {
         title={currentHomework ? "Edit Homework Assignment" : "Assign New Homework"}
         size="md"
       >
-        <form onSubmit={handleSaveHomework} className="space-y-5 text-left text-xs font-bold text-slate-700">
+        <form onSubmit={handleSaveHomework} className="space-y-5 text-left text-xs font-bold text-[#F8FAFC]">
           <Input
             label="Homework Title *"
             type="text"
@@ -912,7 +912,7 @@ export default function Homework() {
               onChange={(e) => setFormFields({ ...formFields, description: e.target.value })}
               rows="4"
               className={cn(
-                "w-full p-3.5 rounded-premium-md border border-[var(--border-light)] bg-white text-xs font-bold text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-55/40 outline-none transition-all resize-none",
+                "w-full p-3.5 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-55/40 outline-none transition-all resize-none",
                 validationErrors.description && "border-[var(--danger-solid)]"
               )}
             />
@@ -930,7 +930,7 @@ export default function Homework() {
                 value={formFields.class}
                 onChange={(e) => handleFormClassChange(e.target.value)}
                 className={cn(
-                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-white text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer",
+                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer",
                   validationErrors.class && "border-[var(--danger-solid)]"
                 )}
               >
@@ -949,14 +949,14 @@ export default function Homework() {
                 Select Subject *
               </label>
               {classSubjectsLoading ? (
-                <div className="h-10 px-3 border border-slate-200 bg-slate-50 flex items-center rounded-premium-md text-slate-400 font-medium">
+                <div className="h-10 px-3 border border-[#284A68] bg-[#0A2238] flex items-center rounded-premium-md text-[#7F94AA] font-medium">
                   <RefreshCw className="h-3.5 w-3.5 animate-spin mr-2" />
                   <span>Loading subjects...</span>
                 </div>
               ) : classSubjects.length === 0 ? (
                 <select
                   disabled
-                  className="w-full h-10 px-3 rounded-premium-md border border-slate-200 bg-slate-50 text-sm text-slate-400 font-semibold cursor-not-allowed"
+                  className="w-full h-10 px-3 rounded-premium-md border border-[#284A68] bg-[#0A2238] text-sm text-[#7F94AA] font-semibold cursor-not-allowed"
                 >
                   <option>No subjects available for this class.</option>
                 </select>
@@ -987,7 +987,7 @@ export default function Homework() {
                 value={formFields.dueDate ? formFields.dueDate.split('T')[0] : ''}
                 onChange={(e) => setFormFields({ ...formFields, dueDate: e.target.value })}
                 className={cn(
-                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-white text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer",
+                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer",
                   validationErrors.dueDate && "border-[var(--danger-solid)]"
                 )}
               />
@@ -1004,7 +1004,7 @@ export default function Homework() {
               <select
                 value={formFields.status}
                 onChange={(e) => setFormFields({ ...formFields, status: e.target.value })}
-                className="w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-white text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer"
+                className="w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200 cursor-pointer"
               >
                 <option value="Pending">Pending</option>
                 <option value="Completed">Completed</option>
@@ -1015,54 +1015,54 @@ export default function Homework() {
 
           {/* Automatic Resolved Assigned Teacher Field */}
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-500 tracking-wide">
+            <label className="text-xs font-semibold text-[#B6C5D6] tracking-wide">
               Assigned Teacher
             </label>
             <input
               type="text"
               readOnly
               value={displayTeacherName}
-              className="w-full h-10 px-3.5 rounded-premium-md border border-slate-200 bg-slate-50 text-slate-500 text-xs font-black tracking-wide cursor-not-allowed shadow-inner"
+              className="w-full h-10 px-3.5 rounded-premium-md border border-[#284A68] bg-[#0A2238] text-[#B6C5D6] text-xs font-black tracking-wide cursor-not-allowed shadow-inner"
             />
           </div>
 
           {/* Attachment upload handling */}
-          <div className="flex flex-col gap-2 p-4 bg-slate-50 border border-slate-100 rounded-2xl">
+          <div className="flex flex-col gap-2 p-4 bg-[#0A2238] border border-[#284A68] rounded-2xl">
             <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
               Reference Attachment (PDF/JPG/PNG)
             </label>
             {formFields.attachment?.fileName ? (
-              <div className="flex items-center justify-between p-2 bg-white border border-slate-200 rounded-xl">
+              <div className="flex items-center justify-between p-2 bg-[#102B45] border border-[#284A68] rounded-xl">
                  <div className="flex items-center gap-2">
                    <Paperclip className="h-4 w-4 text-brand-blue-500" />
                    <div className="text-[11px] leading-tight">
-                     <p className="font-extrabold text-slate-800">{formFields.attachment.fileName}</p>
-                     <p className="text-slate-400 text-[9px] font-mono">{(formFields.attachment.fileSize / 1024).toFixed(1)} KB</p>
+                     <p className="font-extrabold text-[#F8FAFC]">{formFields.attachment.fileName}</p>
+                     <p className="text-[#7F94AA] text-[9px] font-mono">{(formFields.attachment.fileSize / 1024).toFixed(1)} KB</p>
                    </div>
                  </div>
                  <button
                    type="button"
                    onClick={handleClearAttachment}
-                   className="h-6 w-6 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-red-500 cursor-pointer"
+                   className="h-6 w-6 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] hover:text-red-500 cursor-pointer"
                  >
                    <X className="h-3.5 w-3.5" />
                  </button>
                </div>
              ) : (
-               <div className="relative border-2 border-dashed border-slate-200 rounded-xl p-4 text-center hover:border-blue-400 cursor-pointer transition-colors">
+               <div className="relative border-2 border-dashed border-[#284A68] rounded-xl p-4 text-center hover:border-blue-400 cursor-pointer transition-colors">
                  <input
                    type="file"
                    accept="image/png,image/jpeg,image/jpg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain"
                    onChange={handleFileChange}
                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                  />
-                 <Paperclip className="h-5 w-5 text-slate-400 mx-auto mb-1" />
+                 <Paperclip className="h-5 w-5 text-[#7F94AA] mx-auto mb-1" />
                  <span className="text-[10px] text-slate-455 block font-extrabold">Click to upload file (PDF, DOC/X, PPT/X, XLS/X, TXT, Images - Max 20MB)</span>
                </div>
              )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#284A68]">
             <Button
               variant="secondary"
               onClick={() => setIsAddEditModalOpen(false)}
@@ -1089,12 +1089,12 @@ export default function Homework() {
         size="md"
       >
         {currentHomework && (
-          <div className="space-y-6 text-left text-xs font-bold text-slate-700">
+          <div className="space-y-6 text-left text-xs font-bold text-[#F8FAFC]">
             
             {/* Header info card */}
-            <div className="bg-slate-50 p-5 border border-slate-100 rounded-2xl space-y-4">
+            <div className="bg-[#0A2238] p-5 border border-[#284A68] rounded-2xl space-y-4">
               <div className="flex justify-between items-start gap-4">
-                <h3 className="text-sm font-black text-slate-800 tracking-tight leading-snug">
+                <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-snug">
                   {currentHomework.title}
                 </h3>
                 <span className={cn(
@@ -1106,26 +1106,26 @@ export default function Homework() {
                   {currentHomework.status}
                 </span>
               </div>
-              <hr className="border-slate-100" />
+              <hr className="border-[#284A68]" />
               <div className="grid grid-cols-2 gap-4 text-[10px]">
                 <div>
-                  <span className="text-slate-400 block uppercase tracking-wider text-[8px] font-black">Subject</span>
-                  <span className="text-slate-800 font-extrabold">{currentHomework.subject?.name || 'N/A'}</span>
+                  <span className="text-[#7F94AA] block uppercase tracking-wider text-[8px] font-black">Subject</span>
+                  <span className="text-[#F8FAFC] font-extrabold">{currentHomework.subject?.name || 'N/A'}</span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block uppercase tracking-wider text-[8px] font-black">Class Grade</span>
-                  <span className="text-slate-800 font-extrabold">{currentHomework.class}</span>
+                  <span className="text-[#7F94AA] block uppercase tracking-wider text-[8px] font-black">Class Grade</span>
+                  <span className="text-[#F8FAFC] font-extrabold">{currentHomework.class}</span>
                 </div>
                 <div className="col-span-2">
-                  <span className="text-slate-400 block uppercase tracking-wider text-[8px] font-black">Due Date</span>
-                  <span className="text-slate-800 font-mono font-extrabold">
+                  <span className="text-[#7F94AA] block uppercase tracking-wider text-[8px] font-black">Due Date</span>
+                  <span className="text-[#F8FAFC] font-mono font-extrabold">
                     {currentHomework.dueDate ? new Date(currentHomework.dueDate).toLocaleDateString() : 'N/A'}
                   </span>
                 </div>
                 {currentHomework.teacher && (
                   <div className="col-span-2">
-                    <span className="text-slate-400 block uppercase tracking-wider text-[8px] font-black">Assigned By</span>
-                    <span className="text-slate-800">
+                    <span className="text-[#7F94AA] block uppercase tracking-wider text-[8px] font-black">Assigned By</span>
+                    <span className="text-[#F8FAFC]">
                       Teacher {currentHomework.teacher.firstName} {currentHomework.teacher.lastName}
                     </span>
                   </div>
@@ -1135,10 +1135,10 @@ export default function Homework() {
 
             {/* Instruction Description body */}
             <div className="space-y-2">
-              <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest pb-1 border-b border-slate-100">
+              <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest pb-1 border-b border-[#284A68]">
                 Instructions & Content
               </h4>
-              <p className="text-[11px] leading-relaxed text-slate-650 font-semibold whitespace-pre-wrap bg-slate-50/50 p-4 rounded-xl border border-slate-150/40">
+              <p className="text-[11px] leading-relaxed text-[#B6C5D6] font-semibold whitespace-pre-wrap bg-[#0A2238]/50 p-4 rounded-xl border border-slate-150/40">
                 {currentHomework.description}
               </p>
             </div>
@@ -1146,15 +1146,15 @@ export default function Homework() {
             {/* Attachment download / preview linkages */}
             {currentHomework.attachment?.fileName && (
               <div className="space-y-2">
-                <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest pb-1 border-b border-slate-100">
+                <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest pb-1 border-b border-[#284A68]">
                   Reference File
                 </h4>
-                <div className="flex items-center justify-between p-3.5 bg-slate-50 border border-slate-150/50 rounded-xl">
+                <div className="flex items-center justify-between p-3.5 bg-[#0A2238] border border-slate-150/50 rounded-xl">
                   <div className="flex items-center gap-2.5">
                     <Paperclip className="h-4 w-4 text-brand-blue-500" />
                     <div className="text-[11px] leading-tight">
-                      <p className="font-extrabold text-slate-800">{currentHomework.attachment.fileName}</p>
-                      <p className="text-slate-400 text-[9px] font-mono mt-0.5">
+                      <p className="font-extrabold text-[#F8FAFC]">{currentHomework.attachment.fileName}</p>
+                      <p className="text-[#7F94AA] text-[9px] font-mono mt-0.5">
                         {(currentHomework.attachment.fileSize / 1024).toFixed(1)} KB
                       </p>
                     </div>
@@ -1184,7 +1184,7 @@ export default function Homework() {
               </div>
             )}
 
-            <div className="flex items-center justify-end pt-3 border-t border-slate-100">
+            <div className="flex items-center justify-end pt-3 border-t border-[#284A68]">
               <Button
                 variant="secondary"
                 onClick={() => setIsViewModalOpen(false)}
@@ -1209,7 +1209,7 @@ export default function Homework() {
             <Trash2 className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="text-sm font-black text-slate-800 tracking-tight leading-none mb-1">
+            <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
               Confirm Deletion
             </h3>
             <p className="text-xs text-slate-455 mt-1.5 font-semibold leading-relaxed">

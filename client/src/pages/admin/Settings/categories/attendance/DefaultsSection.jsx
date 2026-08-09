@@ -65,28 +65,28 @@ export const DefaultsSection = ({ initialData, sectionId, searchQuery }) => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Target Attendance % *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Target Attendance % *</label>
               <input
                 type="number"
                 {...register('defaultAttendancePercentage')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm"
               />
               {errors.defaultAttendancePercentage && <p className="mt-1 text-sm text-red-600">{errors.defaultAttendancePercentage.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Class Duration (mins) *</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Class Duration (mins) *</label>
               <input
                 type="number"
                 {...register('defaultClassDuration')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm"
               />
               {errors.defaultClassDuration && <p className="mt-1 text-sm text-red-600">{errors.defaultClassDuration.message}</p>}
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Session *</label>
-              <select {...register('defaultSession')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Session *</label>
+              <select {...register('defaultSession')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                 <option value="Morning">Morning</option>
                 <option value="Afternoon">Afternoon</option>
                 <option value="Evening">Evening</option>
@@ -95,8 +95,8 @@ export const DefaultsSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Mark Status *</label>
-              <select {...register('defaultStatus')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Mark Status *</label>
+              <select {...register('defaultStatus')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                 <option value="Present">Present</option>
                 <option value="Absent">Absent</option>
                 <option value="Not Marked">Not Marked</option>
@@ -104,8 +104,8 @@ export const DefaultsSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default Dashboard View *</label>
-              <select {...register('defaultFilters')} className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm bg-white">
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default Dashboard View *</label>
+              <select {...register('defaultFilters')} className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm bg-[#102B45]">
                 <option value="Class-wise">Class-wise View</option>
                 <option value="Section-wise">Section-wise View</option>
                 <option value="Subject-wise">Subject-wise View</option>
@@ -113,12 +113,12 @@ export const DefaultsSection = ({ initialData, sectionId, searchQuery }) => {
             </div>
 
             <div className="md:col-span-3">
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Default General Remarks</label>
+              <label className="block text-sm font-semibold text-[#F8FAFC] mb-1.5">Default General Remarks</label>
               <input
                 type="text"
                 placeholder="e.g., Attendance recorded successfully"
                 {...register('defaultRemarks')}
-                className="block w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-indigo-500 sm:text-sm"
+                className="block w-full px-3 py-2 border border-[#284A68] rounded-lg focus:ring-indigo-500 sm:text-sm"
               />
             </div>
 

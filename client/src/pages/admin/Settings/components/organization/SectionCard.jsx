@@ -16,17 +16,17 @@ export const SectionCard = ({
   hasUnsavedChanges
 }) => {
   return (
-    <div className="bg-white rounded-xl shadow-premium-1 border border-slate-200 overflow-hidden mb-8 transition-all hover:shadow-premium-2">
-      <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="bg-[#102B45] rounded-xl shadow-premium-1 border border-[#284A68] overflow-hidden mb-8 transition-all hover:shadow-premium-2">
+      <div className="px-6 py-5 border-b border-[#284A68] bg-[#0A2238]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {Icon && (
-            <div className="p-2 bg-white rounded-lg shadow-sm border border-slate-100">
+            <div className="p-2 bg-[#102B45] rounded-lg shadow-sm border border-[#284A68]">
               <Icon className="h-5 w-5 text-indigo-600" />
             </div>
           )}
           <div>
-            <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-            <p className="text-sm text-slate-500 mt-0.5">{description}</p>
+            <h3 className="text-lg font-bold text-[#F8FAFC]">{title}</h3>
+            <p className="text-sm text-[#B6C5D6] mt-0.5">{description}</p>
           </div>
         </div>
 
@@ -36,7 +36,7 @@ export const SectionCard = ({
             <button
               type="button"
               onClick={() => setIsEditing(true)}
-              className="flex items-center px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+              className="flex items-center px-4 py-2 text-sm font-medium text-[#F8FAFC] bg-[#102B45] border border-[#284A68] rounded-lg shadow-sm hover:bg-[#0A2238] focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
             >
               <Edit2 className="h-4 w-4 mr-2" />
               Edit
@@ -55,7 +55,7 @@ export const SectionCard = ({
                     setIsEditing(false);
                     if (onReset) onReset();
                   }}
-                  className="flex items-center px-3 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition-colors"
+                  className="flex items-center px-3 py-2 text-sm font-medium text-[#B6C5D6] hover:text-[#F8FAFC] rounded-lg hover:bg-[#163554] transition-colors"
                 >
                   <X className="h-4 w-4 mr-1" />
                   Cancel

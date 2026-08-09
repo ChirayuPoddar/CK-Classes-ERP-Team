@@ -12,15 +12,15 @@ export const SettingsHeader = ({
   onReset 
 }) => {
   return (
-    <div className="sticky top-0 z-20 bg-white border-b border-slate-200 shadow-sm pt-6 pb-4 px-6 md:px-10">
+    <div className="sticky top-0 z-20 bg-[#102B45] border-b border-[#284A68] shadow-sm pt-6 pb-4 px-6 md:px-10">
       {/* Breadcrumb & Unsaved changes bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-        <div className="flex items-center text-sm text-slate-500 font-medium">
+        <div className="flex items-center text-sm text-[#B6C5D6] font-medium">
           <span>Admin</span>
-          <ChevronRight className="h-4 w-4 mx-2 text-slate-300" />
+          <ChevronRight className="h-4 w-4 mx-2 text-[#7F94AA]" />
           <span>Settings</span>
-          <ChevronRight className="h-4 w-4 mx-2 text-slate-300" />
-          <span className="text-slate-800">{title}</span>
+          <ChevronRight className="h-4 w-4 mx-2 text-[#7F94AA]" />
+          <span className="text-[#F8FAFC]">{title}</span>
         </div>
 
         <AnimatePresence>
@@ -37,7 +37,7 @@ export const SettingsHeader = ({
               </div>
               <button 
                 onClick={onReset}
-                className="flex items-center text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors px-3 py-1.5 rounded-md hover:bg-slate-100"
+                className="flex items-center text-sm font-medium text-[#B6C5D6] hover:text-[#F8FAFC] transition-colors px-3 py-1.5 rounded-md hover:bg-[#163554]"
               >
                 <RotateCcw className="h-4 w-4 mr-1.5" />
                 Discard
@@ -57,17 +57,17 @@ export const SettingsHeader = ({
       {/* Title & Search */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-1">{title}</h1>
-          <p className="text-sm text-slate-500">{description}</p>
+          <h1 className="text-2xl font-bold text-[#F8FAFC] mb-1">{title}</h1>
+          <p className="text-sm text-[#B6C5D6]">{description}</p>
         </div>
 
         <div className="relative w-full md:w-72">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-4 w-4 text-slate-400" />
+            <Search className="h-4 w-4 text-[#7F94AA]" />
           </div>
           <input
             type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all sm:text-sm"
+            className="block w-full pl-10 pr-3 py-2 border border-[#284A68] rounded-lg bg-[#0A2238] focus:bg-[#102B45] focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all sm:text-sm"
             placeholder="Search settings..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
