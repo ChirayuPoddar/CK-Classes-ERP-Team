@@ -16,7 +16,9 @@ import {
   Download,
   Copy,
   Paperclip,
-  X
+  X,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
@@ -25,8 +27,7 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import { useAuth } from '@/contexts/AuthContext'
-import DashboardStatCard from '@/components/common/DashboardStatCard'
-import { TableHeadSort, TableHeaderFilter, TablePagination, TableRowActions } from '@/components/common/DataTable'
+import { TableHeadSort, TableHeaderFilter, TableRowActions } from '@/components/common/DataTable'
 
 const getLocalISOString = () => {
   const now = new Date()
@@ -565,7 +566,7 @@ export default function Announcements() {
   const getStatusBadgeClass = (status) => {
     switch (status) {
       case 'Published':
-        return 'bg-emerald-50 border-emerald-200 text-emerald-600'
+        return 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
       case 'Scheduled':
       default:
         return 'bg-[#F4B400]/10 border-[#F4B400]/30 text-[#F4B400]'
@@ -573,7 +574,7 @@ export default function Announcements() {
   }
 
   return (
-    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -598,9 +599,10 @@ export default function Announcements() {
         )}
       </AnimatePresence>
 
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+      {/* 1. Header & Breadcrumbs Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left space-y-1">
+          {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>ERP</span>
             <span>/</span>
@@ -611,90 +613,117 @@ export default function Announcements() {
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Announcements Board
           </h2>
-          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
-            Broadcast notifications, alerts, schedule changes, and updates to classes, teachers, parents, or parents.
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
+            Broadcast notifications, alerts, schedule changes, and updates to classes, teachers, parents, or students
           </p>
         </div>
 
-        {/* Top-Right Header controls */}
-        <div className="flex items-center gap-3">
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
           {isTeacherOrAdmin && (
             <button
               onClick={(e) => { e.stopPropagation(); handleOpenCreate(); }}
-              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
+              id="add-announcement-btn"
+              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
             >
               <Plus className="h-4 w-4" />
               <span>Add Announcement</span>
             </button>
           )}
 
-          <form onSubmit={handleSearchSubmit} className="relative w-64">
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64 md:flex-none">
             <input
               type="text"
-              placeholder="Search announcements, subjects..."
+              placeholder="Search announcements..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
             />
             <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
         </div>
       </div>
 
-      {/* 2. KPI Cards Panel Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
-        <DashboardStatCard
-          title="Total Announcements"
-          value={stats?.total || 0}
-          subtitle="Alerts logged"
-          icon={Bell}
-          isPrimary={true}
+      {/* 2. Interactive Quick Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+        <div 
           onClick={clearFilters}
-        />
-        <DashboardStatCard
-          title="Published"
-          value={stats?.published || 0}
-          subtitle="Active notifications"
-          icon={Send}
-          iconBgColor="bg-emerald-950 text-emerald-400"
-          iconColor="text-emerald-400"
-          valueColor="text-emerald-400"
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-[#F4B400]/30 group active:scale-[0.98]",
+            !statusFilter && !audienceFilter && !classFilter && !pinnedFilter && !search ? "border-[#F4B400] ring-1 ring-blue-500/20 bg-[#F4B400]/10/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">Total Announcements</span>
+            <span className="text-xl font-black text-[#F8FAFC] leading-tight block mt-0.5">{stats?.total || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Bell className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
           onClick={() => { setStatusFilter(statusFilter === 'Published' ? '' : 'Published'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Scheduled"
-          value={stats?.scheduled || 0}
-          subtitle="Awaiting publishAt times"
-          icon={Clock}
-          iconBgColor="bg-amber-950 text-amber-400"
-          iconColor="text-amber-400"
-          valueColor="text-amber-400"
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            statusFilter === 'Published' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Published</span>
+            <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.published || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Send className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
           onClick={() => { setStatusFilter(statusFilter === 'Scheduled' ? '' : 'Scheduled'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Pinned"
-          value={stats?.pinned || 0}
-          subtitle="Board header posts"
-          icon={Pin}
-          iconBgColor="bg-blue-950 text-blue-400"
-          iconColor="text-blue-400"
-          valueColor="text-blue-400"
-        />
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-amber-200 group active:scale-[0.98]",
+            statusFilter === 'Scheduled' ? "border-amber-500 ring-1 ring-amber-500/20 bg-amber-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-amber-600 transition-colors">Scheduled</span>
+            <span className="text-xl font-black text-amber-600 leading-tight block mt-0.5">{stats?.scheduled || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Clock className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
+          onClick={() => { setPinnedFilter(pinnedFilter === 'true' ? '' : 'true'); setPage(1); }}
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-indigo-200 group active:scale-[0.98]",
+            pinnedFilter === 'true' ? "border-indigo-500 ring-1 ring-indigo-500/20 bg-indigo-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-indigo-600 transition-colors">Pinned</span>
+            <span className="text-xl font-black text-indigo-600 leading-tight block mt-0.5">{stats?.pinned || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Pin className="h-4.5 w-4.5" />
+          </div>
+        </div>
       </div>
 
-      {/* 3. Table Panel Wrapper */}
+      {/* 3. Main Data Card / Listing Section */}
       <div 
         style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0 text-left"
       >
-        <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
-          <table className="w-full text-left min-w-[900px] border-collapse">
-            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
-                <th className="pl-6 text-left">
+        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+          <table className="w-full text-left min-w-[900px]">
+            <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+              <tr className="h-14">
+                <th className="pl-6 bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Title"
                     sortField="title"
@@ -704,7 +733,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-[#0A2238] text-left">
+                <th className="px-4 w-[180px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="audience"
                     title="Audience"
@@ -717,7 +746,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-[#0A2238] text-left">
+                <th className="px-4 w-[160px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="class"
                     title={
@@ -738,7 +767,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-[#0A2238] text-left">
+                <th className="px-4 w-[170px] bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Publish Date"
                     sortField="publishAt"
@@ -748,7 +777,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 relative bg-[#0A2238] text-left">
+                <th className="px-4 w-[130px] relative bg-[#0A2238] text-left">
                   <TableHeaderFilter
                     type="status"
                     title={
@@ -769,7 +798,7 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="px-4 text-center">
+                <th className="px-4 w-[100px] relative bg-[#0A2238] text-center">
                   <TableHeaderFilter
                     type="pinned"
                     title="Pinned"
@@ -782,36 +811,39 @@ export default function Announcements() {
                   />
                 </th>
 
-                <th className="pr-6 w-12 text-right"></th>
+                <th className="pr-6 text-right w-[80px] bg-[#0A2238]">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655">
-              {loading && announcements.length === 0 ? (
-                <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                      <span className="text-xs font-bold text-[#7F94AA]">Loading announcements board...</span>
-                    </div>
-                  </td>
-                </tr>
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC] bg-[#102B45]">
+              {loading ? (
+                // Skeletons State
+                Array.from({ length: 5 }).map((_, i) => (
+                  <tr key={i} className="h-[78px] animate-pulse">
+                    <td className="pl-6 py-4.5"><div className="h-4 w-48 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-24 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-20 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-4 w-24 bg-[#163554] rounded" /></td>
+                    <td className="px-4 py-4.5"><div className="h-5 w-16 bg-[#163554] rounded-full" /></td>
+                    <td className="px-4 py-4.5 text-center"><div className="h-6 w-6 bg-[#163554] rounded-full mx-auto" /></td>
+                    <td className="pr-6 py-4.5 text-right w-[80px]"><div className="h-8 w-8 bg-[#163554] rounded-full ml-auto" /></td>
+                  </tr>
+                ))
               ) : error ? (
+                // Error State
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2 text-red-500">
-                      <AlertCircle className="h-7 w-7" />
-                      <span className="text-xs font-bold">{error}</span>
-                    </div>
+                  <td colSpan="7" className="text-center py-20 text-red-500 font-bold">
+                    <AlertCircle className="h-10 w-10 text-red-400 mx-auto mb-2" />
+                    <span>{error}</span>
                   </td>
                 </tr>
               ) : announcements.length === 0 ? (
+                // Empty State
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2.5 text-[#7F94AA]">
-                      <Bell className="h-8 w-8 text-[#7F94AA]" />
-                      <span className="text-xs font-bold">No announcements found on the board.</span>
-                    </div>
+                  <td colSpan="7" className="text-center py-24 text-[#7F94AA] font-bold">
+                    <Bell className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
+                    <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No announcements found</span>
+                    <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filter values</span>
                   </td>
                 </tr>
               ) : (
@@ -819,56 +851,71 @@ export default function Announcements() {
                   <tr 
                     key={ann._id}
                     onClick={() => handleOpenView(ann)}
-                    className="h-[68px] hover:bg-[#0A2238]/50 transition-colors duration-150 border-b border-[#284A68]/50 last:border-b-0 cursor-pointer"
+                    className="h-[78px] hover:bg-[#0A2238]/50 transition-colors group cursor-pointer"
                   >
-                    <td className="pl-6 font-extrabold text-[#F8FAFC] max-w-[200px] truncate">
-                      {ann.title}
+                    <td className="pl-6 py-4.5">
+                      <div className="flex flex-col gap-0.5 max-w-lg">
+                        <span className="text-xs font-extrabold text-[#F8FAFC] group-hover:text-[#F4B400] transition-colors truncate">
+                          {ann.title}
+                        </span>
+                        {ann.shortDescription && (
+                          <span className="text-[11px] font-semibold text-[#7F94AA] truncate">
+                            {ann.shortDescription}
+                          </span>
+                        )}
+                      </div>
                     </td>
 
-                    <td className="px-4 text-[#B6C5D6] text-left">
+                    <td className="px-4 py-4.5 text-[#B6C5D6] text-left">
                       <div className="flex flex-wrap gap-1">
                         {ann.audience?.map(aud => (
-                          <span key={aud} className="px-2 py-0.5 rounded-md bg-[#163554] text-[#B6C5D6] text-[9px] font-black leading-none">
+                          <span key={aud} className="px-2 py-0.5 rounded-md bg-[#163554] text-[#B6C5D6] text-[10px] font-extrabold leading-none border border-[#284A68]/50">
                             {aud}
                           </span>
                         ))}
                       </div>
                     </td>
 
-                    <td className="px-4 text-[#B6C5D6] text-left">
-                      {ann.class || '—'}
+                    <td className="px-4 py-4.5 text-[#B6C5D6] text-left">
+                      {ann.class ? (
+                        <span className="text-xs font-semibold text-[#F8FAFC]">
+                          {ann.class}
+                        </span>
+                      ) : (
+                        <span className="text-[#7F94AA]">—</span>
+                      )}
                     </td>
 
-                    <td className="px-4 text-[#B6C5D6] text-left">
+                    <td className="px-4 py-4.5 text-[#B6C5D6] text-left whitespace-nowrap text-xs font-semibold">
                       {formatDateDisplay(ann.publishAt)}
                     </td>
 
-                    <td className="px-4 text-left">
+                    <td className="px-4 py-4.5 text-left">
                       <span className={cn(
-                        "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border",
+                        "px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider uppercase inline-block border",
                         getStatusBadgeClass(ann.status)
                       )}>
                         {ann.status}
                       </span>
                     </td>
 
-                    <td className="px-4 text-center">
+                    <td className="px-4 py-4.5 text-center">
                       <div className="flex justify-center" onClick={e => e.stopPropagation()}>
                         <button
                           onClick={() => handleTogglePin(ann)}
                           disabled={!isTeacherOrAdmin}
                           className={cn(
                             "p-1.5 rounded-full cursor-pointer transition-all active:scale-90",
-                            ann.isPinned ? "text-brand-blue-600 bg-[#F4B400]/10 hover:bg-[#F4B400]/15" : "text-slate-350 hover:bg-[#163554]"
+                            ann.isPinned ? "text-[#F4B400] bg-[#F4B400]/10 hover:bg-[#F4B400]/20" : "text-[#7F94AA] hover:bg-[#163554] hover:text-[#F8FAFC]"
                           )}
                           title={ann.isPinned ? "Unpin announcement" : "Pin announcement"}
                         >
-                          <Pin className={cn("h-3.5 w-3.5", ann.isPinned && "fill-brand-blue-600")} />
+                          <Pin className={cn("h-4 w-4", ann.isPinned && "fill-[#F4B400]")} />
                         </button>
                       </div>
                     </td>
 
-                    <td className="pr-6 text-right w-12">
+                    <td className="pr-6 py-4.5 text-right w-[80px]">
                       <TableRowActions 
                         actions={[
                           {
@@ -905,13 +952,36 @@ export default function Announcements() {
           </table>
         </div>
 
-        <TablePagination
-          page={page}
-          totalPages={totalPages}
-          total={total}
-          onPrev={() => setPage(prev => Math.max(prev - 1, 1))}
-          onNext={() => setPage(prev => Math.min(prev + 1, totalPages))}
-        />
+        {/* 4. Modern Pagination Controls */}
+        {!loading && !error && announcements.length > 0 && (() => {
+          const startIndex = total === 0 ? 0 : (page - 1) * 10 + 1;
+          const endIndex = Math.min(page * 10, total);
+          return (
+            <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none">
+              <span className="text-[11px] text-[#7F94AA] font-black">
+                Showing {startIndex}–{endIndex} of {total} announcements
+              </span>
+              <div className="flex gap-2">
+                <button 
+                  disabled={page === 1}
+                  onClick={() => setPage(prev => Math.max(prev - 1, 1))}
+                  className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Previous</span>
+                </button>
+                <button 
+                  disabled={page === totalPages}
+                  onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
+                  className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          )
+        })()}
       </div>
 
       {/* CREATE / EDIT MODAL */}
