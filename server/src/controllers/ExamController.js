@@ -140,6 +140,20 @@ class ExamController {
       next(err)
     }
   }
+
+  async deleteExamsBulk(req, res, next) {
+    try {
+      const ids = req.body.ids || []
+      const result = await ExamService.deleteExamsBulk(ids, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: `${result.count} exam(s) deleted successfully`,
+        data: result
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
 }
 
 module.exports = new ExamController()

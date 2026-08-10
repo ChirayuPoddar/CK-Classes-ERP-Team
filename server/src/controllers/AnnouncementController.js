@@ -213,6 +213,59 @@ class AnnouncementController {
       next(error)
     }
   }
+
+  /**
+   * Bulk delete announcements
+   */
+  async deleteAnnouncementsBulk(req, res, next) {
+    try {
+      const ids = req.body.ids || []
+      const result = await AnnouncementService.deleteAnnouncementsBulk(ids, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: `${result.deletedCount} announcement(s) deleted successfully`,
+        deletedCount: result.deletedCount,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Bulk pin / unpin announcements
+   */
+  async bulkTogglePin(req, res, next) {
+    try {
+      const ids = req.body.ids || []
+      const isPinned = req.body.isPinned ?? true
+      const result = await AnnouncementService.bulkTogglePin(ids, isPinned, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: `${result.count} announcement(s) ${isPinned ? 'pinned' : 'unpinned'} successfully`,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Bulk publish announcements
+   */
+  async bulkPublish(req, res, next) {
+    try {
+      const ids = req.body.ids || []
+      const result = await AnnouncementService.bulkPublish(ids, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: `${result.count} announcement(s) published successfully`,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 module.exports = new AnnouncementController()

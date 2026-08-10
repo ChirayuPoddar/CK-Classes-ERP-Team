@@ -126,6 +126,24 @@ class HomeworkController {
       next(error)
     }
   }
+
+  /**
+   * Bulk delete homework assignments
+   */
+  async deleteHomeworksBulk(req, res, next) {
+    try {
+      const ids = req.body.ids || []
+      const result = await HomeworkService.deleteHomeworksBulk(ids, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: `${result.deletedCount} homework assignment(s) deleted successfully`,
+        deletedCount: result.deletedCount,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
 }
 
 module.exports = new HomeworkController()

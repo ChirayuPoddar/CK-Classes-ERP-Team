@@ -53,6 +53,27 @@ router.put(
 )
 
 router.delete(
+  '/bulk', 
+  verifyToken, 
+  requirePermission(PERMISSIONS.ANNOUNCEMENTS_DELETE), 
+  AnnouncementController.deleteAnnouncementsBulk
+)
+
+router.patch(
+  '/bulk-pin', 
+  verifyToken, 
+  requirePermission(PERMISSIONS.ANNOUNCEMENTS_UPDATE), 
+  AnnouncementController.bulkTogglePin
+)
+
+router.patch(
+  '/bulk-publish', 
+  verifyToken, 
+  requirePermission(PERMISSIONS.ANNOUNCEMENTS_UPDATE), 
+  AnnouncementController.bulkPublish
+)
+
+router.delete(
   '/:id', 
   verifyToken, 
   requirePermission(PERMISSIONS.ANNOUNCEMENTS_DELETE), 

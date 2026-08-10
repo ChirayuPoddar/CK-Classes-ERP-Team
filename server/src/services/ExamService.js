@@ -604,7 +604,10 @@ class ExamService {
     const limit = parseInt(queryParams.limit, 10) || 10
     const skip = (page - 1) * limit
 
-    const match = { isDeleted: { $ne: true }, tenantId: queryParams.tenantId }
+    const match = { isDeleted: { $ne: true } }
+    if (queryParams.tenantId) {
+      match.tenantId = new mongoose.Types.ObjectId(queryParams.tenantId)
+    }
 
     let examFilter = { isDeleted: { $ne: true }, tenantId: queryParams.tenantId }
     let hasExamFilter = false
@@ -760,7 +763,8 @@ class ExamService {
         totalMax: res.totalMax,
         percentage: overallPct,
         grade: this.calculateGrade(overallPct),
-        overallResult: overallPassed ? 'PASS' : 'FAIL'
+        overallResult: overallPassed ? 'PASS' : 'FAIL',
+        remarks: res.marks[0]?.remarks || ''
       }
     })
 
@@ -789,6 +793,33 @@ class ExamService {
         pageLimit: limit,
         pages: Math.ceil(total / limit)
       }
+    }
+  }
+  /**
+   * Bulk soft delete Exam configurations and associated marks
+   */
+  async deleteExamsBulk(ids, tenantId) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error('No exam IDs provided for deletion')
+    }
+
+    const objectIds = ids.map(id => new mongoose.Types.ObjectId(id))
+    
+    // Soft delete matching exams
+    const examResult = await Exam.updateMany(
+      { _id: { $in: objectIds }, isDeleted: { $ne: true }, tenantId },
+      { $set: { isDeleted: true } }
+    )
+
+    // Cascade soft delete associated marks
+    await ExamMark.updateMany(
+      { examId: { $in: objectIds }, tenantId },
+      { $set: { isDeleted: true } }
+    )
+
+    return {
+      success: true,
+      count: examResult.modifiedCount || examResult.nModified || ids.length
     }
   }
 }

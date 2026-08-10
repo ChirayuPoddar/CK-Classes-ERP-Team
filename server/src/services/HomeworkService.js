@@ -341,6 +341,42 @@ class HomeworkService {
     await Homework.findOneAndDelete({ _id: id, tenantId })
     return homework.toObject()
   }
+
+  /**
+   * Bulk delete homework assignments
+   * @param {Array<String>} ids 
+   * @param {String} tenantId 
+   * @returns {Promise<Object>}
+   */
+  async deleteHomeworksBulk(ids, tenantId) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error('No homework IDs provided for deletion')
+    }
+    const objectIds = ids.map(id => new mongoose.Types.ObjectId(id))
+
+    // Find assignments to clean up attachments from ImageKit
+    const homeworks = await Homework.find({ _id: { $in: objectIds }, tenantId })
+    for (const hw of homeworks) {
+      if (hw.attachment && hw.attachment.fileId) {
+        try {
+          await ImageKitStorageService.deleteDocument(hw.attachment.fileId)
+        } catch (err) {
+          console.error('[Error] Failed to delete attachment from ImageKit during bulk delete:', err)
+        }
+      }
+    }
+
+    const result = await Homework.deleteMany({
+      _id: { $in: objectIds },
+      tenantId
+    })
+
+    return {
+      success: true,
+      count: result.deletedCount || 0,
+      deletedCount: result.deletedCount || 0
+    }
+  }
 }
 
 module.exports = new HomeworkService()

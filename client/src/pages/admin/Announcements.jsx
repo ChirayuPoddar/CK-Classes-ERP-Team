@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { 
   Plus, 
   Search, 
@@ -116,6 +116,118 @@ export default function Announcements() {
   const [currentAnnouncement, setCurrentAnnouncement] = useState(null) 
   const [isViewModalOpen, setIsViewModalOpen] = useState(false)
   const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
+
+  // Multi-select state
+  const [selectedAnnouncements, setSelectedAnnouncements] = useState([])
+  const headerCheckboxRef = useRef(null)
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false)
+  const [bulkDeleting, setBulkDeleting] = useState(false)
+  const [bulkPinning, setBulkPinning] = useState(false)
+  const [bulkPublishing, setBulkPublishing] = useState(false)
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = selectedAnnouncements.length > 0 && selectedAnnouncements.length < (announcements.length || 0)
+    }
+  }, [selectedAnnouncements, announcements])
+
+  const handleSelectRow = (announcement) => {
+    setSelectedAnnouncements(prev => {
+      const exists = prev.some(a => a._id === announcement._id)
+      if (exists) {
+        return prev.filter(a => a._id !== announcement._id)
+      } else {
+        return [...prev, announcement]
+      }
+    })
+  }
+
+  const handleSelectAllPage = () => {
+    const allPageSelected = announcements.length > 0 && announcements.every(a => selectedAnnouncements.some(sel => sel._id === a._id))
+    if (allPageSelected) {
+      setSelectedAnnouncements(prev => prev.filter(sel => !announcements.some(a => a._id === sel._id)))
+    } else {
+      setSelectedAnnouncements(prev => {
+        const newSel = [...prev]
+        announcements.forEach(a => {
+          if (!newSel.some(sel => sel._id === a._id)) {
+            newSel.push(a)
+          }
+        })
+        return newSel
+      })
+    }
+  }
+
+  const handleBulkDeleteSubmit = async () => {
+    if (selectedAnnouncements.length === 0) return
+    setBulkDeleting(true)
+    try {
+      const ids = selectedAnnouncements.map(a => a._id)
+      const res = await api.delete('/announcements/bulk', { data: { ids } })
+      if (res && res.success) {
+        const deletedCount = res.deletedCount !== undefined ? res.deletedCount : (res.data?.deletedCount ?? ids.length)
+        if (deletedCount > 0) {
+          showToast('success', res.message || `${deletedCount} announcement(s) deleted successfully.`)
+          setSelectedAnnouncements([])
+          setIsBulkDeleteConfirmOpen(false)
+          fetchAnnouncements()
+          fetchStats()
+        } else {
+          showToast('error', 'None of the selected announcements could be deleted.')
+          setIsBulkDeleteConfirmOpen(false)
+        }
+      } else {
+        showToast('error', res.message || 'Failed to delete selected announcements')
+      }
+    } catch (err) {
+      showToast('error', err.response?.data?.message || err.message || 'Failed to delete selected announcements')
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
+
+  const handleBulkPinToggle = async (isPinned) => {
+    if (selectedAnnouncements.length === 0) return
+    setBulkPinning(true)
+    try {
+      const ids = selectedAnnouncements.map(a => a._id)
+      const res = await api.patch('/announcements/bulk-pin', { ids, isPinned })
+      if (res && res.success) {
+        showToast('success', res.message || `Selected announcement(s) ${isPinned ? 'pinned' : 'unpinned'} successfully.`)
+        setSelectedAnnouncements([])
+        fetchAnnouncements()
+        fetchStats()
+      } else {
+        showToast('error', res.message || 'Failed to update pin status')
+      }
+    } catch (err) {
+      showToast('error', err.response?.data?.message || err.message || 'Failed to update pin status')
+    } finally {
+      setBulkPinning(false)
+    }
+  }
+
+  const handleBulkPublish = async () => {
+    if (selectedAnnouncements.length === 0) return
+    setBulkPublishing(true)
+    try {
+      const ids = selectedAnnouncements.map(a => a._id)
+      const res = await api.patch('/announcements/bulk-publish', { ids })
+      if (res && res.success) {
+        showToast('success', res.message || `Selected announcement(s) published successfully.`)
+        setSelectedAnnouncements([])
+        fetchAnnouncements()
+        fetchStats()
+      } else {
+        showToast('error', res.message || 'Failed to publish announcements')
+      }
+    } catch (err) {
+      showToast('error', err.response?.data?.message || err.message || 'Failed to publish announcements')
+    } finally {
+      setBulkPublishing(false)
+    }
+  }
 
   // Upload state
   const [selectedFiles, setSelectedFiles] = useState([])
@@ -623,6 +735,36 @@ export default function Announcements() {
 
         {/* RIGHT SIDE ACTIONS */}
         <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {selectedAnnouncements.length > 0 && (
+            <>
+              <button
+                onClick={() => handleBulkPublish()}
+                disabled={bulkPublishing}
+                className="h-10 px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Send className="h-4 w-4 text-white" />
+                <span>Publish ({selectedAnnouncements.length})</span>
+              </button>
+
+              <button
+                onClick={() => handleBulkPinToggle(true)}
+                disabled={bulkPinning}
+                className="h-10 px-4 rounded-full bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Pin className="h-4 w-4 text-white" />
+                <span>Pin ({selectedAnnouncements.length})</span>
+              </button>
+
+              <button
+                onClick={() => setIsBulkDeleteConfirmOpen(true)}
+                className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+              >
+                <Trash2 className="h-4 w-4 text-white" />
+                <span>Delete ({selectedAnnouncements.length})</span>
+              </button>
+            </>
+          )}
+
           {isTeacherOrAdmin && (
             <button
               onClick={(e) => { e.stopPropagation(); handleOpenCreate(); }}
@@ -723,7 +865,16 @@ export default function Announcements() {
           <table className="w-full text-left min-w-[900px]">
             <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
               <tr className="h-14">
-                <th className="pl-6 bg-[#0A2238] text-left">
+                <th className="pl-6 w-[50px] bg-[#0A2238]">
+                  <input
+                    ref={headerCheckboxRef}
+                    type="checkbox"
+                    checked={announcements.length > 0 && announcements.every(a => selectedAnnouncements.some(sel => sel._id === a._id))}
+                    onChange={handleSelectAllPage}
+                    className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                  />
+                </th>
+                <th className="px-4 bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Title"
                     sortField="title"
@@ -832,7 +983,7 @@ export default function Announcements() {
               ) : error ? (
                 // Error State
                 <tr>
-                  <td colSpan="7" className="text-center py-20 text-red-500 font-bold">
+                  <td colSpan="8" className="text-center py-20 text-red-500 font-bold">
                     <AlertCircle className="h-10 w-10 text-red-400 mx-auto mb-2" />
                     <span>{error}</span>
                   </td>
@@ -840,7 +991,7 @@ export default function Announcements() {
               ) : announcements.length === 0 ? (
                 // Empty State
                 <tr>
-                  <td colSpan="7" className="text-center py-24 text-[#7F94AA] font-bold">
+                  <td colSpan="8" className="text-center py-24 text-[#7F94AA] font-bold">
                     <Bell className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
                     <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No announcements found</span>
                     <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filter values</span>
@@ -851,9 +1002,20 @@ export default function Announcements() {
                   <tr 
                     key={ann._id}
                     onClick={() => handleOpenView(ann)}
-                    className="h-[78px] hover:bg-[#0A2238]/50 transition-colors group cursor-pointer"
+                    className={cn(
+                      "h-[78px] hover:bg-[#0A2238]/50 transition-colors group cursor-pointer",
+                      selectedAnnouncements.some(sel => sel._id === ann._id) && "bg-[#0A2238]/70"
+                    )}
                   >
-                    <td className="pl-6 py-4.5">
+                    <td className="pl-6 w-[50px]" onClick={(e) => e.stopPropagation()}>
+                      <input
+                        type="checkbox"
+                        checked={selectedAnnouncements.some(sel => sel._id === ann._id)}
+                        onChange={() => handleSelectRow(ann)}
+                        className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                      />
+                    </td>
+                    <td className="px-4 py-4.5">
                       <div className="flex flex-col gap-0.5 max-w-lg">
                         <span className="text-xs font-extrabold text-[#F8FAFC] group-hover:text-[#F4B400] transition-colors truncate">
                           {ann.title}
@@ -1441,6 +1603,33 @@ export default function Announcements() {
               className="h-10 px-6 rounded-full text-xs font-extrabold bg-red-655 hover:bg-red-700 text-white"
             >
               Delete Announcement
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* BULK DELETE CONFIRMATION MODAL */}
+      <Modal
+        isOpen={isBulkDeleteConfirmOpen}
+        onClose={() => setIsBulkDeleteConfirmOpen(false)}
+        title={`Delete ${selectedAnnouncements.length} Announcements?`}
+        size="sm"
+      >
+        <div className="space-y-4 text-left">
+          <p className="text-xs text-[#7F94AA] font-bold">
+            Are you sure you want to delete <span className="text-[#F8FAFC] font-black">{selectedAnnouncements.length}</span> selected {selectedAnnouncements.length === 1 ? 'announcement' : 'announcements'}? This action cannot be undone.
+          </p>
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#284A68]">
+            <Button variant="secondary" onClick={() => setIsBulkDeleteConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={bulkDeleting}
+              onClick={handleBulkDeleteSubmit}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {bulkDeleting ? 'Deleting...' : 'Delete Announcements'}
             </Button>
           </div>
         </div>

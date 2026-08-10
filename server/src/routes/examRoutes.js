@@ -20,6 +20,7 @@ router.get('/:id', verifyToken, requirePermission(PERMISSIONS.EXAMS_VIEW), ExamC
 // CRUD modification routes
 router.post('/', verifyToken, requirePermission(PERMISSIONS.EXAMS_CREATE), validateCreateExam, ExamController.createExam)
 router.put('/:id', verifyToken, requirePermission(PERMISSIONS.EXAMS_UPDATE), validateUpdateExam, ExamController.updateExam)
+router.delete('/bulk', verifyToken, requirePermission(PERMISSIONS.EXAMS_CREATE), ExamController.deleteExamsBulk)
 router.delete('/:id', verifyToken, requirePermission(PERMISSIONS.EXAMS_CREATE), ExamController.deleteExam)
 
 // Marks Entry routes

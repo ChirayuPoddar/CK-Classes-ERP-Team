@@ -363,6 +363,61 @@ class AnnouncementService {
   async incrementAcknowledgment(id, tenantId) {
     return Announcement.findOneAndUpdate({ _id: id, tenantId }, { $inc: { acknowledgedCount: 1 } }, { new: true })
   }
+
+  /**
+   * Bulk delete announcements
+   */
+  async deleteAnnouncementsBulk(ids, tenantId) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error('No announcement IDs provided for deletion')
+    }
+    const objectIds = ids.map(id => new mongoose.Types.ObjectId(id))
+    const result = await Announcement.deleteMany({
+      _id: { $in: objectIds },
+      tenantId
+    })
+    return {
+      success: true,
+      count: result.deletedCount || 0,
+      deletedCount: result.deletedCount || 0
+    }
+  }
+
+  /**
+   * Bulk pin / unpin announcements
+   */
+  async bulkTogglePin(ids, isPinned, tenantId) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error('No announcement IDs provided')
+    }
+    const objectIds = ids.map(id => new mongoose.Types.ObjectId(id))
+    const result = await Announcement.updateMany(
+      { _id: { $in: objectIds }, tenantId },
+      { $set: { isPinned: !!isPinned } }
+    )
+    return {
+      success: true,
+      count: result.modifiedCount || result.nModified || ids.length
+    }
+  }
+
+  /**
+   * Bulk publish announcements
+   */
+  async bulkPublish(ids, tenantId) {
+    if (!Array.isArray(ids) || ids.length === 0) {
+      throw new Error('No announcement IDs provided')
+    }
+    const objectIds = ids.map(id => new mongoose.Types.ObjectId(id))
+    const result = await Announcement.updateMany(
+      { _id: { $in: objectIds }, tenantId },
+      { $set: { status: 'Published', publishAt: new Date() } }
+    )
+    return {
+      success: true,
+      count: result.modifiedCount || result.nModified || ids.length
+    }
+  }
 }
 
 module.exports = new AnnouncementService()

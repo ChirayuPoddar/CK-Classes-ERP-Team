@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react'
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { 
   Plus, 
   Search, 
@@ -45,6 +45,74 @@ export default function Homework() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+
+  // Multi-select state
+  const [selectedHomeworks, setSelectedHomeworks] = useState([])
+  const headerCheckboxRef = useRef(null)
+  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false)
+  const [bulkDeleting, setBulkDeleting] = useState(false)
+
+  useEffect(() => {
+    if (headerCheckboxRef.current) {
+      headerCheckboxRef.current.indeterminate = selectedHomeworks.length > 0 && selectedHomeworks.length < (homeworks.length || 0)
+    }
+  }, [selectedHomeworks, homeworks])
+
+  const handleSelectRow = (hw) => {
+    setSelectedHomeworks(prev => {
+      const exists = prev.some(h => h._id === hw._id)
+      if (exists) {
+        return prev.filter(h => h._id !== hw._id)
+      } else {
+        return [...prev, hw]
+      }
+    })
+  }
+
+  const handleSelectAllPage = () => {
+    const allPageSelected = homeworks.length > 0 && homeworks.every(h => selectedHomeworks.some(sel => sel._id === h._id))
+    if (allPageSelected) {
+      setSelectedHomeworks(prev => prev.filter(sel => !homeworks.some(h => h._id === sel._id)))
+    } else {
+      setSelectedHomeworks(prev => {
+        const newSel = [...prev]
+        homeworks.forEach(h => {
+          if (!newSel.some(sel => sel._id === h._id)) {
+            newSel.push(h)
+          }
+        })
+        return newSel
+      })
+    }
+  }
+
+  const handleBulkDeleteSubmit = async () => {
+    if (selectedHomeworks.length === 0) return
+    setBulkDeleting(true)
+    try {
+      const ids = selectedHomeworks.map(h => h._id)
+      const res = await api.delete('/homework/bulk', { data: { ids } })
+      if (res && res.success) {
+        const deletedCount = res.deletedCount !== undefined ? res.deletedCount : (res.data?.deletedCount ?? ids.length)
+        if (deletedCount > 0) {
+          showToast('success', res.message || `${deletedCount} homework assignment(s) deleted successfully.`)
+          setSelectedHomeworks([])
+          setIsBulkDeleteConfirmOpen(false)
+          fetchHomeworks()
+          fetchStats()
+        } else {
+          showToast('error', 'None of the selected homework assignments could be deleted.')
+          setIsBulkDeleteConfirmOpen(false)
+        }
+      } else {
+        showToast('error', res.message || 'Failed to delete selected homework assignments')
+      }
+    } catch (err) {
+      showToast('error', err.response?.data?.message || err.message || 'Failed to delete selected homework assignments')
+    } finally {
+      setBulkDeleting(false)
+    }
+  }
 
   // Pagination & Filtering state
   const [page, setPage] = useState(1)
@@ -539,7 +607,7 @@ export default function Homework() {
   const todayStr = new Date().toISOString().split('T')[0]
 
   return (
-    <div className="flex-grow w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent">
       
       {/* Toast notifications */}
       <AnimatePresence>
@@ -564,11 +632,12 @@ export default function Homework() {
         )}
       </AnimatePresence>
 
-      {/* 1. Header Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+      {/* 1. Header & Breadcrumbs Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="text-left space-y-1">
+          {/* Breadcrumb */}
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
-            <span>ERP</span>
+            <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Homework</span>
             {activeFiltersCount > 0 && (
@@ -577,19 +646,30 @@ export default function Homework() {
               </span>
             )}
           </div>
-          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Homework Management
           </h2>
-          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
             Assign homework tasks, set classes deadlines, upload reference materials, and view outstanding assignments.
           </p>
         </div>
 
-        {/* Top-Right Header controls */}
-        <div className="flex items-center gap-3">
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {selectedHomeworks.length > 0 && (
+            <button
+              onClick={() => setIsBulkDeleteConfirmOpen(true)}
+              className="h-10 px-4 rounded-full bg-red-600 hover:bg-red-700 active:scale-95 text-xs font-extrabold text-white shadow-premium-2 cursor-pointer flex items-center justify-center gap-1.5 transition-all shrink-0"
+            >
+              <Trash2 className="h-4 w-4 text-white" />
+              <span>Delete Selected ({selectedHomeworks.length})</span>
+            </button>
+          )}
+
           {isTeacherOrAdmin && (
             <button
               onClick={(e) => { e.stopPropagation(); handleOpenCreate(); }}
+              id="add-homework-btn"
               className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
             >
               <Plus className="h-4 w-4" />
@@ -597,72 +677,105 @@ export default function Homework() {
             </button>
           )}
 
-          <form onSubmit={handleSearchSubmit} className="relative w-64">
+          <form onSubmit={handleSearchSubmit} className="relative flex-1 md:w-64 md:flex-none">
             <input
               type="text"
               placeholder="Search homework, subject, class..."
               value={search}
               onChange={(e) => handleSearchChange(e.target.value)}
-              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#102B45] shadow-sm"
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
             />
             <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
           </form>
-
         </div>
       </div>
 
-      {/* 2. KPI Cards Panel Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
-        <DashboardStatCard
-          title="Total Homework"
-          value={stats?.totalHomework || 0}
-          subtitle="Assignments logged"
-          icon={BookOpen}
-          isPrimary={true}
+      {/* 2. Interactive Quick Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+        <div 
           onClick={clearFilters}
-        />
-        <DashboardStatCard
-          title="Pending"
-          value={stats?.pending || 0}
-          subtitle="Awaiting deadlines"
-          icon={Clock}
-          iconBgColor="bg-amber-950 text-amber-400"
-          iconColor="text-amber-400"
-          valueColor="text-amber-400"
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-[#F4B400]/30 group active:scale-[0.98]",
+            !statusFilter && !classFilter && !subjectFilter && !search ? "border-[#F4B400] ring-1 ring-blue-500/20 bg-[#F4B400]/10/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">Total Homework</span>
+            <span className="text-xl font-black text-[#F8FAFC] leading-tight block mt-0.5">{stats?.totalHomework || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-[#F4B400]/10 text-[#F4B400] flex items-center justify-center group-hover:scale-110 transition-transform">
+            <BookOpen className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
           onClick={() => { setStatusFilter(statusFilter === 'Pending' ? '' : 'Pending'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Completed"
-          value={stats?.completed || 0}
-          subtitle="Finished tasks"
-          icon={CheckSquare}
-          iconBgColor="bg-emerald-950 text-emerald-400"
-          iconColor="text-emerald-400"
-          valueColor="text-emerald-400"
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-amber-200 group active:scale-[0.98]",
+            statusFilter === 'Pending' ? "border-amber-500 ring-1 ring-amber-500/20 bg-amber-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-amber-600 transition-colors">Pending</span>
+            <span className="text-xl font-black text-amber-600 leading-tight block mt-0.5">{stats?.pending || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <Clock className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
           onClick={() => { setStatusFilter(statusFilter === 'Completed' ? '' : 'Completed'); setPage(1); }}
-        />
-        <DashboardStatCard
-          title="Overdue"
-          value={stats?.overdue || 0}
-          subtitle="Passed deadlines"
-          icon={AlertCircle}
-          iconBgColor="bg-red-950 text-red-400"
-          iconColor="text-red-400"
-          valueColor="text-red-400"
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-emerald-200 group active:scale-[0.98]",
+            statusFilter === 'Completed' ? "border-emerald-500 ring-1 ring-emerald-500/20 bg-emerald-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-emerald-600 transition-colors">Completed</span>
+            <span className="text-xl font-black text-emerald-600 leading-tight block mt-0.5">{stats?.completed || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <CheckSquare className="h-4.5 w-4.5" />
+          </div>
+        </div>
+
+        <div 
           onClick={() => { setStatusFilter(statusFilter === 'Overdue' ? '' : 'Overdue'); setPage(1); }}
-        />
+          className={cn(
+            "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md hover:border-rose-200 group active:scale-[0.98]",
+            statusFilter === 'Overdue' ? "border-rose-500 ring-1 ring-rose-500/20 bg-rose-50/10" : "border-[#284A68]"
+          )}
+        >
+          <div className="text-left">
+            <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-rose-600 transition-colors">Overdue</span>
+            <span className="text-xl font-black text-rose-600 leading-tight block mt-0.5">{stats?.overdue || 0}</span>
+          </div>
+          <div className="h-9 w-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform">
+            <AlertCircle className="h-4.5 w-4.5" />
+          </div>
+        </div>
       </div>
 
-      {/* 4. Table Listing Panel */}
+      {/* 3. Main Data Card / Listing Section */}
       <div 
         style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[480px] text-left"
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0 text-left"
       >
-        <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0 flex flex-col">
-          <table className="w-full text-left min-w-[900px] border-collapse">
-            <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-              <tr className="h-14 bg-[#0A2238] sticky top-0 z-10">
-                <th className="pl-6 text-left">
+        <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+          <table className="w-full text-left min-w-[900px]">
+            <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+              <tr className="h-14">
+                <th className="pl-6 w-[50px] bg-[#0A2238]">
+                  <input
+                    ref={headerCheckboxRef}
+                    type="checkbox"
+                    checked={homeworks.length > 0 && homeworks.every(h => selectedHomeworks.some(sel => sel._id === h._id))}
+                    onChange={handleSelectAllPage}
+                    className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                  />
+                </th>
+                <th className="px-4 bg-[#0A2238] text-left">
                   <TableHeadSort
                     title="Title"
                     sortField="title"
@@ -715,19 +828,17 @@ export default function Homework() {
                 </th>
 
                 <th className="px-4 relative bg-[#0A2238] text-left">
-                  <div className="inline-flex items-center gap-1.5 justify-start">
-                    <TableHeadSort
-                      title="Date"
-                      sortField="dueDate"
-                      currentSortField={sortField}
-                      sortOrder={sortOrder}
-                      onClick={() => handleSortClick('dueDate')}
-                    />
-                  </div>
+                  <TableHeadSort
+                    title="Date"
+                    sortField="dueDate"
+                    currentSortField={sortField}
+                    sortOrder={sortOrder}
+                    onClick={() => handleSortClick('dueDate')}
+                  />
                 </th>
 
-                <th className="px-4 text-left">
-                  <div className="py-4">Attachment</div>
+                <th className="px-4 bg-[#0A2238] text-left">
+                  Attachment
                 </th>
 
                 <th className="px-4 relative bg-[#0A2238] text-left">
@@ -751,69 +862,78 @@ export default function Homework() {
                   />
                 </th>
 
-                <th className="pr-6 w-12 text-right"></th>
+                <th className="pr-6 text-right w-[80px] bg-[#0A2238]">Actions</th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-slate-655 flex-grow">
+            <tbody className="divide-y divide-[#284A68] text-xs font-semibold text-[#F8FAFC] bg-[#102B45]">
               {loading && homeworks.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3">
-                      <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                      <span className="text-xs font-bold text-[#7F94AA]">Loading homework records...</span>
-                    </div>
+                  <td colSpan="8" className="text-center py-20 text-[#7F94AA] font-bold">
+                    <RefreshCw className="h-8 w-8 text-[#F4B400] animate-spin mx-auto mb-2" />
+                    <span>Loading homework records...</span>
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="7" className="py-20 text-center">
-                    <div className="flex flex-col items-center justify-center gap-2 text-red-500">
-                      <AlertCircle className="h-7 w-7" />
-                      <span className="text-xs font-bold">{error}</span>
-                    </div>
+                  <td colSpan="8" className="text-center py-20 text-red-500 font-bold">
+                    <AlertCircle className="h-10 w-10 text-red-400 mx-auto mb-2" />
+                    <span>{error}</span>
                   </td>
                 </tr>
               ) : homeworks.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="py-24 text-center">
-                    <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                      <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-slate-350">
-                        <BookOpen className="h-7 w-7" />
-                      </div>
-                      <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No homework has been assigned yet.</h4>
-                      <p className="text-[10px] text-slate-455 leading-normal mt-1 text-center font-bold">
-                        Click 'Add Homework' to create the first assignment.
-                      </p>
-                    </div>
+                  <td colSpan="8" className="text-center py-24 text-[#7F94AA] font-bold">
+                    <BookOpen className="h-12 w-12 text-[#7F94AA] mx-auto mb-3" />
+                    <span className="text-[14px] text-[#B6C5D6] font-extrabold block">No homework assignments found</span>
+                    <span className="text-xs text-[#7F94AA] block mt-1 font-semibold">Try modifying your search or filter values</span>
                   </td>
                 </tr>
               ) : (
                 homeworks.map((hw) => {
                   const subjectName = hw.subject?.name || 'N/A'
                   const attachmentName = hw.attachment?.fileName || ''
+                  const isSelected = selectedHomeworks.some(sel => sel._id === hw._id)
 
                   return (
-                    <tr key={hw._id} className="h-[68px] hover:bg-[#0A2238]/50 transition-colors">
-                      <td className="pl-6 text-xs font-black text-[#F8FAFC]">
-                        {hw.title}
+                    <tr 
+                      key={hw._id} 
+                      onClick={() => handleOpenView(hw)}
+                      className={cn(
+                        "h-[78px] hover:bg-[#0A2238]/50 transition-colors group cursor-pointer",
+                        isSelected && "bg-[#0A2238]/70"
+                      )}
+                    >
+                      <td className="pl-6 w-[50px]" onClick={(e) => e.stopPropagation()}>
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleSelectRow(hw)}
+                          className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                        />
                       </td>
 
-                      <td className="px-4 text-slate-550">
+                      <td className="px-4 py-4.5">
+                        <span className="text-xs font-extrabold text-[#F8FAFC] group-hover:text-[#F4B400] transition-colors block">
+                          {hw.title}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-4.5 text-[#B6C5D6] text-xs font-semibold">
                         {subjectName}
                       </td>
 
-                      <td className="px-4 text-[#F8FAFC]">
+                      <td className="px-4 py-4.5 text-[#F8FAFC] text-xs font-semibold">
                         {hw.class}
                       </td>
 
-                      <td className="px-4 text-slate-550 font-mono">
+                      <td className="px-4 py-4.5 text-[#B6C5D6] text-xs font-semibold whitespace-nowrap">
                         {formatDate(hw.dueDate)}
                       </td>
 
-                      <td className="px-4">
+                      <td className="px-4 py-4.5">
                         {attachmentName ? (
-                          <div className="flex items-center gap-2 text-[#B6C5D6] font-medium truncate max-w-[160px]">
+                          <div className="flex items-center gap-2 text-[#B6C5D6] text-xs font-semibold truncate max-w-[160px]">
                             <Paperclip className="h-3.5 w-3.5 text-[#7F94AA] shrink-0" />
                             <a
                               href={hw.attachment?.url || ''}
@@ -821,6 +941,7 @@ export default function Homework() {
                               rel="noreferrer"
                               className="hover:underline text-brand-blue-500 font-bold truncate max-w-[110px]"
                               title={attachmentName}
+                              onClick={(e) => e.stopPropagation()}
                             >
                               {attachmentName}
                             </a>
@@ -833,22 +954,22 @@ export default function Homework() {
                             </button>
                           </div>
                         ) : (
-                          <span className="text-slate-350">—</span>
+                          <span className="text-[#7F94AA] text-xs font-semibold">—</span>
                         )}
                       </td>
 
-                      <td className="px-4">
+                      <td className="px-4 py-4.5">
                         <span className={cn(
-                          "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border",
-                          hw.status === 'Completed' && 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                          hw.status === 'Pending' && 'bg-amber-50 text-amber-700 border-amber-100',
-                          hw.status === 'Overdue' && 'bg-red-50 text-red-700 border-red-100 animate-pulse'
+                          "px-2.5 py-1 rounded-full text-[10px] font-black tracking-wider uppercase inline-block border",
+                          hw.status === 'Completed' && 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400',
+                          hw.status === 'Pending' && 'bg-[#F4B400]/10 border-[#F4B400]/30 text-[#F4B400]',
+                          hw.status === 'Overdue' && 'bg-red-500/10 border-red-500/30 text-red-400 animate-pulse'
                         )}>
                           {hw.status}
                         </span>
                       </td>
 
-                      <td className="pr-6 text-right w-12">
+                      <td className="pr-6 py-4.5 text-right w-[80px]">
                         <TableRowActions 
                           actions={[
                             {
@@ -1241,6 +1362,33 @@ export default function Homework() {
               onClick={handleDeleteHomework}
             >
               Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* BULK DELETE CONFIRMATION MODAL */}
+      <Modal
+        isOpen={isBulkDeleteConfirmOpen}
+        onClose={() => setIsBulkDeleteConfirmOpen(false)}
+        title={`Delete ${selectedHomeworks.length} Homework Assignments?`}
+        size="sm"
+      >
+        <div className="space-y-4 text-left">
+          <p className="text-xs text-[#7F94AA] font-bold">
+            Are you sure you want to delete <span className="text-[#F8FAFC] font-black">{selectedHomeworks.length}</span> selected homework {selectedHomeworks.length === 1 ? 'assignment' : 'assignments'}? This action cannot be undone.
+          </p>
+          <div className="flex justify-end gap-3 pt-3 border-t border-[#284A68]">
+            <Button variant="secondary" onClick={() => setIsBulkDeleteConfirmOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={bulkDeleting}
+              onClick={handleBulkDeleteSubmit}
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              {bulkDeleting ? 'Deleting...' : 'Delete Homework'}
             </Button>
           </div>
         </div>
