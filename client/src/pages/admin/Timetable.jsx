@@ -55,7 +55,7 @@ const classes = [
   'Class 12 Science', 'Class 12 Commerce'
 ];
 
-const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 
 const getSubjectColor = (subjectName) => {
   const name = (subjectName || '').toLowerCase()
@@ -167,7 +167,7 @@ export default function Timetable() {
   
   // Views & Multi-Filters
   const [viewMode, setViewMode] = useState('class') // 'class' | 'teacher' | 'room' | 'subject' | 'student' | 'department'
-  const [classFilter, setClassFilter] = useState('Class 1')
+  const [classFilter, setClassFilter] = useState('Class 4')
   const [academicYearFilter, setAcademicYearFilter] = useState('2026-2027')
   const [dayFilter, setDayFilter] = useState('')
 
@@ -854,7 +854,7 @@ export default function Timetable() {
     : 'No Teacher Selected'
 
   return (
-    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-2 select-none min-h-0 bg-transparent print:bg-[#102B45] print:p-0 print:m-0">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-5 select-none min-h-0 bg-transparent print:bg-[#102B45] print:p-0 print:m-0">
       
       {/* Inject print-only stylesheet to force Landscape formatting on a single page */}
       <style dangerouslySetInnerHTML={{__html: `
@@ -932,12 +932,12 @@ export default function Timetable() {
             border: '1px solid #E2E8F0' !important;
             padding: 6px !important;
           }
-          /* Width columns equal distribution: 130px for hours, ~230px for 7 days */
+          /* Width columns equal distribution */
           th:first-child, td:first-child {
-            width: 130px !important;
+            width: 140px !important;
           }
           th:not(:first-child):not(:last-child), td:not(:first-child):not(:last-child) {
-            width: 230px !important;
+            width: 200px !important;
           }
           /* Hide last Action column on print */
           th:last-child, td:last-child {
@@ -993,42 +993,66 @@ export default function Timetable() {
         )}
       </AnimatePresence>
 
-      {/* ═══════════ 1. HEADER ROW ═══════════ */}
-      <div className="flex items-center justify-between gap-4 shrink-0 print:hidden bg-[#102B45] p-3 rounded-2xl border border-[#284A68] shadow-2xs">
-        {/* LEFT: Title & Subtitle */}
-        <div className="text-left shrink-0">
-          <div className="flex items-center gap-1.5 text-[9px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
+      {/* 1. Header & Breadcrumbs Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0 print:hidden">
+        <div className="text-left space-y-1">
+          {/* Breadcrumb */}
+          <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Timetable</span>
           </div>
-          <h2 className="text-base sm:text-lg font-black text-[#F8FAFC] tracking-tight leading-none mt-0.5">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Enterprise Timetable System
           </h2>
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
+            Create, manage and publish weekly class schedules.
+          </p>
         </div>
 
-        {/* CENTER: Segmented View Mode Tabs */}
-        <div className="hidden md:flex items-center justify-center">
-          <TimetableViewTabs activeView={viewMode} onChange={(v) => setViewMode(v)} />
-        </div>
+        {/* RIGHT SIDE ACTIONS */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {/* Segmented View Mode Toggle: Student Timetable / Teacher Timetable */}
+          <div className="flex items-center p-1 rounded-full bg-[#0A2238] border border-[#284A68]">
+            <button
+              onClick={() => setViewMode('class')}
+              className={cn(
+                "h-8 px-4 rounded-full text-xs font-black transition-all cursor-pointer",
+                viewMode === 'class'
+                  ? "bg-[#F4B400] text-[#061826] shadow-sm"
+                  : "text-[#B6C5D6] hover:text-[#F8FAFC]"
+              )}
+            >
+              Student Timetable
+            </button>
+            <button
+              onClick={() => setViewMode('teacher')}
+              className={cn(
+                "h-8 px-4 rounded-full text-xs font-black transition-all cursor-pointer",
+                viewMode === 'teacher'
+                  ? "bg-[#F4B400] text-[#061826] shadow-sm"
+                  : "text-[#B6C5D6] hover:text-[#F8FAFC]"
+              )}
+            >
+              Teacher Timetable
+            </button>
+          </div>
 
-        {/* RIGHT: Search, Generate & 3-Dot Overflow Menu */}
-        <div className="flex items-center gap-2 shrink-0 relative">
           <button
             onClick={() => setIsSearchPaletteOpen(true)}
-            className="h-8 px-3 bg-[#0A2238] hover:bg-[#163554] border border-[#284A68] rounded-full text-xs font-bold text-[#B6C5D6] flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+            className="h-10 px-4 bg-[#0A2238] hover:bg-[#163554] border border-[#284A68] rounded-full text-xs font-bold text-[#B6C5D6] flex items-center gap-2 shadow-sm cursor-pointer transition-all"
             title="Search palette (Cmd+K)"
           >
-            <Search className="h-3.5 w-3.5 text-brand-blue-600" />
+            <Search className="h-4 w-4 text-[#7F94AA]" />
             <span className="hidden sm:inline">Search</span>
           </button>
 
           <button
             onClick={() => setIsAutoGeneratorOpen(true)}
-            className="h-8 px-3.5 bg-brand-blue-600 hover:bg-brand-blue-700 text-[#061826] rounded-full text-xs font-black flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+            className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
           >
-            <Cpu className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Generate</span>
+            <Cpu className="h-4 w-4" />
+            <span>Generate</span>
           </button>
 
           {/* Three-Dot Overflow Menu Button */}
@@ -1036,9 +1060,9 @@ export default function Timetable() {
             <button
               onClick={() => setIsOverflowMenuOpen(!isOverflowMenuOpen)}
               className={cn(
-                "h-8 w-8 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-2xs",
+                "h-10 w-10 rounded-full border flex items-center justify-center transition-all cursor-pointer shadow-sm",
                 isOverflowMenuOpen
-                  ? "bg-slate-800 border-slate-800 text-white"
+                  ? "bg-[#0A2238] border-[#F4B400] text-[#F4B400]"
                   : "bg-[#0A2238] border-[#284A68] text-[#B6C5D6] hover:bg-[#163554] hover:text-[#F8FAFC]"
               )}
               title="More actions"
@@ -1061,7 +1085,7 @@ export default function Timetable() {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.95, y: 8 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute right-0 top-10 z-50 w-52 bg-[#102B45] rounded-2xl border border-[#284A68] shadow-xl p-1.5 select-none text-left"
+                    className="absolute right-0 top-12 z-50 w-52 bg-[#102B45] rounded-2xl border border-[#284A68] shadow-xl p-1.5 select-none text-left"
                   >
                     <div className="px-3 py-1.5 text-[10px] font-black text-[#7F94AA] uppercase tracking-wider border-b border-[#284A68]">
                       Timetable Utilities
@@ -1069,7 +1093,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsPeriodManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-[#F4B400] rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Clock className="h-3.5 w-3.5 text-[#F4B400]" />
                       <span>Periods & Breaks</span>
@@ -1077,7 +1101,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsRoomManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-[#F4B400] rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <MapPin className="h-3.5 w-3.5 text-purple-500" />
                       <span>Classroom Rooms</span>
@@ -1085,7 +1109,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsHolidayManagerOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-[#F4B400] rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Calendar className="h-3.5 w-3.5 text-amber-500" />
                       <span>Holidays & Breaks</span>
@@ -1093,7 +1117,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsAnalyticsOpen(!isAnalyticsOpen); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-[#F4B400] rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <BarChart2 className="h-3.5 w-3.5 text-emerald-500" />
                       <span>Analytics Dashboard</span>
@@ -1103,7 +1127,7 @@ export default function Timetable() {
 
                     <button
                       onClick={() => { setIsOverflowMenuOpen(false); setIsExportImportOpen(true); }}
-                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-brand-blue-600 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
+                      className="w-full px-3 py-2 text-xs font-bold text-[#F8FAFC] hover:bg-[#0A2238] hover:text-[#F4B400] rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer"
                     >
                       <Download className="h-3.5 w-3.5 text-red-500" />
                       <span>Export / Import Data</span>
@@ -1116,11 +1140,6 @@ export default function Timetable() {
         </div>
       </div>
 
-      {/* Mobile View Tabs */}
-      <div className="md:hidden shrink-0 print:hidden">
-        <TimetableViewTabs activeView={viewMode} onChange={(v) => setViewMode(v)} />
-      </div>
-
       {/* Analytics Drawer */}
       {isAnalyticsOpen && (
         <div className="shrink-0 print:hidden">
@@ -1128,7 +1147,7 @@ export default function Timetable() {
         </div>
       )}
 
-      {/* ═══════════ 2. HEADER BAR (CLASS POOL OR TEACHER PROFILE) ═══════════ */}
+      {/* 2. HEADER BAR (CLASS POOL OR TEACHER PROFILE) */}
       {viewMode === 'teacher' ? (
         <div className="shrink-0 print:hidden">
           <TeacherInfoHeader
@@ -1194,10 +1213,10 @@ export default function Timetable() {
         </div>
       </div>
 
-      {/* ═══════════ 3. FULL-WIDTH INTERACTIVE TIMETABLE GRID ═══════════ */}
+      {/* 3. MAIN DATA CARD / TIMETABLE GRID SECTION */}
       <div 
-        style={{ borderRadius: '20px', border: '1px solid #E2E8F0', padding: '16px' }}
-        className="w-full flex-1 min-w-0 bg-[#102B45] shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-col justify-between overflow-hidden print:border-none print:shadow-none print:p-0 print-main-card print:print-class-view"
+        style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+        className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0 text-left print:border-none print:shadow-none print:p-0 print-main-card print:print-class-view"
       >
         <TimetableGrid
           periods={periods}

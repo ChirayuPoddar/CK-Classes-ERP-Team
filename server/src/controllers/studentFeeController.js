@@ -78,6 +78,21 @@ class StudentFeeController {
   }
 
   /**
+   * Fetch student-wise grouped receipts summary
+   */
+  async getStudentGroupedReceipts(req, res, next) {
+    try {
+      const result = await StudentFeeService.getStudentGroupedReceipts({ ...req.query, tenantId: req.tenantId })
+      res.status(200).json({
+        success: true,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
    * Update student fee details
    */
   async updateStudentFee(req, res, next) {

@@ -4,7 +4,7 @@ const paymentSchema = new mongoose.Schema({
   receiptNo: {
     type: String,
     required: true,
-    default: () => 'REC-' + Math.floor(100000 + Math.random() * 900000)
+    default: () => 'REC-' + new Date().getFullYear() + '-' + Math.floor(100000 + Math.random() * 900000)
   },
   amount: {
     type: Number,
@@ -13,8 +13,13 @@ const paymentSchema = new mongoose.Schema({
   },
   paymentMethod: {
     type: String,
-    enum: ['Cash', 'UPI', 'Cheque', 'Bank Transfer'],
+    enum: ['Cash', 'UPI', 'Bank Transfer', 'Card', 'Cheque', 'Other'],
     default: 'Cash'
+  },
+  transactionRef: {
+    type: String,
+    trim: true,
+    default: ''
   },
   paidAt: {
     type: Date,
@@ -46,6 +51,10 @@ const studentFeeSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'FeeStructure',
     required: [true, 'Fee structure reference is required']
+  },
+  academicYear: {
+    type: String,
+    trim: true
   },
   tuitionFee: {
     type: Number,
@@ -99,5 +108,7 @@ studentFeeSchema.pre('save', function(next) {
   }
   next()
 })
+
+studentFeeSchema.index({ tenantId: 1, student: 1, feeStructure: 1 }, { unique: true })
 
 module.exports = mongoose.model('StudentFee', studentFeeSchema)

@@ -36,4 +36,6 @@ const feeStructureSchema = new mongoose.Schema({
   timestamps: true
 })
 
+feeStructureSchema.index({ tenantId: 1, course: 1, academicYear: 1 }, { unique: true })
+
 module.exports = mongoose.model('FeeStructure', feeStructureSchema)

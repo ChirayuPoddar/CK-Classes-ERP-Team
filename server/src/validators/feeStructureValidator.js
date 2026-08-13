@@ -1,32 +1,36 @@
 const { body } = require('express-validator')
 const { handleValidationErrors } = require('../middlewares/validationMiddleware')
+const { isValidAcademicYear } = require('../utils/academicYear')
 
 const validateCreateFeeStructure = [
   body('course')
     .trim()
     .notEmpty()
-    .withMessage('Course is required')
+    .withMessage('Class/Course is required')
     .isString()
-    .withMessage('Course must be a valid string'),
+    .withMessage('Class must be a valid string'),
 
   body('academicYear')
     .trim()
     .notEmpty()
     .withMessage('Academic year is required')
-    .isString()
-    .withMessage('Academic year must be a valid string'),
+    .custom((val) => {
+      if (!isValidAcademicYear(val)) {
+        throw new Error('Academic year must be in format YYYY-YYYY (e.g. 2026-2027)')
+      }
+      return true
+    }),
 
   body('tuitionFee')
     .notEmpty()
     .withMessage('Tuition fee is required')
-    .isFloat({ min: 0 })
-    .withMessage('Tuition fee must be a number greater than or equal to 0'),
+    .isFloat({ min: 0, max: 10000000 })
+    .withMessage('Tuition fee must be a non-negative number under 1,00,00,000'),
 
   body('transportFee')
-    .notEmpty()
-    .withMessage('Transport fee is required')
-    .isFloat({ min: 0 })
-    .withMessage('Transport fee must be a number greater than or equal to 0'),
+    .optional({ checkFalsy: true })
+    .isFloat({ min: 0, max: 1000000 })
+    .withMessage('Transport fee must be a non-negative number'),
 
   body('status')
     .optional({ checkFalsy: true })
@@ -42,27 +46,29 @@ const validateUpdateFeeStructure = [
     .optional()
     .trim()
     .notEmpty()
-    .withMessage('Course cannot be empty')
+    .withMessage('Class cannot be empty')
     .isString()
-    .withMessage('Course must be a valid string'),
+    .withMessage('Class must be a valid string'),
 
   body('academicYear')
     .optional()
     .trim()
-    .notEmpty()
-    .withMessage('Academic year cannot be empty')
-    .isString()
-    .withMessage('Academic year must be a valid string'),
+    .custom((val) => {
+      if (val && !isValidAcademicYear(val)) {
+        throw new Error('Academic year must be in format YYYY-YYYY (e.g. 2026-2027)')
+      }
+      return true
+    }),
 
   body('tuitionFee')
     .optional()
-    .isFloat({ min: 0 })
-    .withMessage('Tuition fee must be a number greater than or equal to 0'),
+    .isFloat({ min: 0, max: 10000000 })
+    .withMessage('Tuition fee must be a non-negative number under 1,00,00,000'),
 
   body('transportFee')
     .optional()
-    .isFloat({ min: 0 })
-    .withMessage('Transport fee must be a number greater than or equal to 0'),
+    .isFloat({ min: 0, max: 1000000 })
+    .withMessage('Transport fee must be a non-negative number'),
 
   body('status')
     .optional()

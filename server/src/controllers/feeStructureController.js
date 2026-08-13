@@ -13,6 +13,12 @@ class FeeStructureController {
         data: feeStructure
       })
     } catch (error) {
+      if (error.statusCode) {
+        return res.status(error.statusCode).json({
+          success: false,
+          message: error.message
+        })
+      }
       next(error)
     }
   }
@@ -59,6 +65,12 @@ class FeeStructureController {
         data: feeStructure
       })
     } catch (error) {
+      if (error.statusCode) {
+        return res.status(error.statusCode).json({
+          success: false,
+          message: error.message
+        })
+      }
       next(error)
     }
   }
@@ -79,7 +91,7 @@ class FeeStructureController {
   }
 
   /**
-   * Bulk delete fee structure records
+   * Bulk delete fee structure records safely
    */
   async bulkDeleteFeeStructures(req, res, next) {
     try {
@@ -88,20 +100,62 @@ class FeeStructureController {
         return res.status(400).json({ success: false, message: 'Invalid or empty IDs list' })
       }
       
+      const FeeStructure = require('../models/FeeStructure')
       const deletedList = []
+      const blockedList = []
+
       for (const id of ids) {
         try {
           const item = await FeeStructureService.deleteFeeStructure(id, req.tenantId)
           deletedList.push(item)
         } catch (e) {
-          console.warn(`Failed to delete fee structure with ID ${id} in bulk:`, e)
+          const fsObj = await FeeStructure.findById(id).lean()
+          blockedList.push({
+            id,
+            name: fsObj ? `${fsObj.course} (${fsObj.academicYear})` : id,
+            reason: e.message
+          })
         }
       }
 
       res.status(200).json({
         success: true,
-        message: `Successfully deleted ${deletedList.length} fee structures`,
-        data: deletedList
+        message: `Bulk deletion processed`,
+        data: {
+          deleted: deletedList,
+          blocked: blockedList
+        }
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * Import fee structure records
+   */
+  async importFeeStructures(req, res, next) {
+    try {
+      const { records } = req.body
+      const result = await FeeStructureService.importFeeStructures(records, req.tenantId)
+      res.status(200).json({
+        success: true,
+        message: `Import completed: ${result.importedCount} record(s) imported`,
+        data: result
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+  /**
+   * Fetch students assigned to a specific fee structure by database ID
+   */
+  async getAssignedStudents(req, res, next) {
+    try {
+      const result = await FeeStructureService.getAssignedStudents(req.params.id, req.tenantId)
+      res.status(200).json({
+        success: true,
+        data: result
       })
     } catch (error) {
       next(error)
@@ -110,3 +164,5 @@ class FeeStructureController {
 }
 
 module.exports = new FeeStructureController()
+
+

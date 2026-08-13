@@ -14,6 +14,7 @@ const {
 router.get('/', verifyToken, requirePermission(PERMISSIONS.FEES_VIEW), StudentFeeController.getAllStudentFees)
 router.get('/dashboard-stats', verifyToken, requirePermission(PERMISSIONS.FEES_VIEW), StudentFeeController.getDashboardStats)
 router.get('/receipts', verifyToken, requirePermission(PERMISSIONS.FEES_VIEW), StudentFeeController.getReceipts)
+router.get('/grouped-receipts', verifyToken, requirePermission(PERMISSIONS.FEES_VIEW), StudentFeeController.getStudentGroupedReceipts)
 router.get('/:id', verifyToken, requirePermission(PERMISSIONS.FEES_VIEW), enforceStudentScope, StudentFeeController.getStudentFeeById)
 
 // Modification and collection routes

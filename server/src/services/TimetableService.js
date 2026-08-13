@@ -363,7 +363,12 @@ class TimetableService {
       await Timetable.deleteMany({ class: targetClass, academicYear, ...(tenantId ? { tenantId } : {}) })
     }
 
-    const periods = await Period.find({ type: 'period', ...(tenantId ? { tenantId } : {}) }).sort({ order: 1 }).lean()
+    let periods = await Period.find({ type: 'period', ...(tenantId ? { tenantId } : {}) }).sort({ order: 1 }).lean()
+    if (periods.length === 0 && tenantId) {
+      const PeriodService = require('./PeriodService')
+      await PeriodService.ensureDefaultPeriods(tenantId)
+      periods = await Period.find({ type: 'period', tenantId }).sort({ order: 1 }).lean()
+    }
     const subjects = await Subject.find({ class: targetClass, status: 'Active', ...(tenantId ? { tenantId } : {}) }).populate('assignedTeacher').lean()
 
     if (periods.length === 0) throw new Error('No teaching periods configured')

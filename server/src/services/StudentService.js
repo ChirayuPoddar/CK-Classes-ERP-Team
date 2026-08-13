@@ -1,5 +1,8 @@
 const Student = require('../models/Student')
 const PromotionHistory = require('../models/PromotionHistory')
+const FeeStructure = require('../models/FeeStructure')
+const StudentFee = require('../models/StudentFee')
+const { getCurrentAcademicYear } = require('../utils/academicYear')
 const cloudinary = require('../config/cloudinary')
 
 const uploadToCloudinary = (fileBuffer) => {
@@ -58,7 +61,56 @@ class StudentService {
       details: 'Student profile created.'
     }]
     await student.save()
-    return student.toObject()
+    const studentObj = student.toObject()
+
+    // 4. AUTOMATIC FEE ASSIGNMENT WORKFLOW
+    try {
+      const currentYear = getCurrentAcademicYear()
+      const fs = await FeeStructure.findOne({
+        course: { $regex: new RegExp(`^${student.class.trim()}$`, 'i') },
+        academicYear: currentYear,
+        status: 'Active',
+        tenantId: student.tenantId
+      })
+
+      if (fs) {
+        const totalFee = (fs.tuitionFee || 0) + (fs.transportFee || 0)
+        const defaultDueDate = new Date()
+        defaultDueDate.setDate(defaultDueDate.getDate() + 30)
+
+        const studentFee = new StudentFee({
+          tenantId: student.tenantId,
+          student: student._id,
+          feeStructure: fs._id,
+          academicYear: currentYear,
+          tuitionFee: fs.tuitionFee || 0,
+          transportFee: fs.transportFee || 0,
+          totalFee,
+          paidAmount: 0,
+          dueDate: defaultDueDate,
+          status: 'Unpaid'
+        })
+        await studentFee.save()
+
+        studentObj.feeAssignment = {
+          assigned: true,
+          feeStructureId: fs._id,
+          totalFee,
+          academicYear: currentYear,
+          message: `${student.class} fee structure automatically assigned.`
+        }
+      } else {
+        studentObj.feeAssignment = {
+          assigned: false,
+          warning: `No active fee structure is configured for ${student.class} for ${currentYear}.`,
+          status: 'STRUCTURE NOT CONFIGURED'
+        }
+      }
+    } catch (feeErr) {
+      console.warn('Failed to auto-assign fee structure on student creation:', feeErr)
+    }
+
+    return studentObj
   }
 
   /**
@@ -262,7 +314,7 @@ class StudentService {
       details: 'Student profile details updated.'
     })
 
-    // Apply updates
+    const oldClass = student.class
     Object.assign(student, updateData)
     await student.save()
 
@@ -275,6 +327,49 @@ class StudentService {
       if (updateData.lastName) linkedUser.lastName = updateData.lastName
       if (updateData.phone) linkedUser.phone = updateData.phone
       await linkedUser.save()
+    }
+
+    // SAFE AUTOMATIC FEE ASSIGNMENT ON CLASS CHANGE
+    if (updateData.class && updateData.class !== oldClass) {
+      try {
+        const currentYear = getCurrentAcademicYear()
+        const fs = await FeeStructure.findOne({
+          course: { $regex: new RegExp(`^${student.class.trim()}$`, 'i') },
+          academicYear: currentYear,
+          status: 'Active',
+          tenantId
+        })
+
+        if (fs) {
+          const existingFee = await StudentFee.findOne({
+            student: student._id,
+            academicYear: currentYear,
+            tenantId
+          })
+
+          if (!existingFee) {
+            const totalFee = (fs.tuitionFee || 0) + (fs.transportFee || 0)
+            const defaultDueDate = new Date()
+            defaultDueDate.setDate(defaultDueDate.getDate() + 30)
+
+            const newStudentFee = new StudentFee({
+              tenantId,
+              student: student._id,
+              feeStructure: fs._id,
+              academicYear: currentYear,
+              tuitionFee: fs.tuitionFee || 0,
+              transportFee: fs.transportFee || 0,
+              totalFee,
+              paidAmount: 0,
+              dueDate: defaultDueDate,
+              status: 'Unpaid'
+            })
+            await newStudentFee.save()
+          }
+        }
+      } catch (err) {
+        console.warn('Auto fee assignment on class change failed:', err)
+      }
     }
 
     return student.toObject()

@@ -203,11 +203,11 @@ export default function TimetableGrid({
 
   return (
     <div className="overflow-y-auto overflow-x-auto custom-scrollbar flex-grow min-h-0 h-full flex flex-col">
-      <table className="w-full text-left min-w-[1810px] border-collapse flex flex-col h-full">
-        <thead className="bg-[#163554]/80 border-b-2 border-[#284A68] text-[10px] font-black text-[#B6C5D6] uppercase tracking-widest select-none block shrink-0">
-          <tr className="flex w-full items-center h-11">
-            <th className="pl-5 text-left flex items-center shrink-0 border-r border-[#284A68] h-full sticky left-0 z-30 bg-[#163554]/80" style={{ width: '120px' }}>
-              Period
+      <table className="w-full text-left min-w-[900px] border-collapse flex flex-col h-full">
+        <thead className="bg-[#0A2238] border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none block shrink-0 shadow-sm">
+          <tr className="flex w-full items-center h-14">
+            <th className="pl-6 text-left flex items-center shrink-0 border-r border-[#284A68] h-full sticky left-0 z-30 bg-[#0A2238]" style={{ width: '140px' }}>
+              Time / Period
             </th>
             {safeDays.map(day => {
               const isFilteredOut = dayFilter && dayFilter !== day
@@ -215,7 +215,7 @@ export default function TimetableGrid({
                 <th
                   key={day}
                   className={cn(
-                    "text-center flex-1 min-w-[230px] flex items-center justify-center border-r border-[#284A68] tracking-widest font-black h-full",
+                    "text-center flex-1 min-w-[140px] flex items-center justify-center border-r border-[#284A68] tracking-widest font-black h-full",
                     isFilteredOut && "opacity-30"
                   )}
                 >
@@ -223,18 +223,18 @@ export default function TimetableGrid({
                 </th>
               )
             })}
-            <th className="text-center flex items-center justify-center shrink-0 print:hidden h-full" style={{ width: '60px' }}>
+            <th className="text-center flex items-center justify-center shrink-0 print:hidden h-full" style={{ width: '50px' }}>
             </th>
           </tr>
         </thead>
 
-        <tbody className="divide-y-0 flex flex-col flex-1 min-h-0">
+        <tbody className="divide-y divide-[#284A68] flex flex-col flex-1 min-h-0 bg-[#102B45]">
           {loading ? (
-            <tr className="h-full flex items-center justify-center">
+            <tr className="h-full flex items-center justify-center py-20">
               <td className="text-center text-xs font-bold text-[#7F94AA]">Loading grid...</td>
             </tr>
           ) : safePeriods.length === 0 ? (
-            <tr className="h-full flex items-center justify-center">
+            <tr className="h-full flex items-center justify-center py-20">
               <td className="text-center text-xs font-black text-[#7F94AA]">No periods available.</td>
             </tr>
           ) : (
@@ -245,16 +245,16 @@ export default function TimetableGrid({
                 <tr
                   key={periodObj._id}
                   className={cn(
-                    "flex w-full items-stretch flex-1 min-h-[68px] transition-all duration-200 group border-b border-[#284A68]/80",
-                    isBreak ? "bg-amber-50/40" : "even:bg-[#0A2238]/30 hover:bg-[#F4B400]/10"
+                    "flex w-full items-stretch flex-1 min-h-[78px] transition-colors group",
+                    isBreak ? "bg-amber-500/10" : "hover:bg-[#0A2238]/50"
                   )}
                 >
                   {/* Period Sticky Label */}
-                  <td className="pl-5 font-extrabold text-[#F8FAFC] bg-[#102B45] group-hover:bg-[#0A2238]/80 border-r border-[#284A68] text-left select-none pr-3 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors duration-200" style={{ width: '120px' }}>
-                    <div className="text-[12px] font-bold tracking-tight text-[#F8FAFC] leading-none">
+                  <td className="pl-6 font-extrabold text-[#F8FAFC] bg-[#102B45] group-hover:bg-[#0A2238] border-r border-[#284A68] text-left select-none pr-3 shrink-0 flex flex-col justify-center overflow-hidden h-full sticky left-0 z-10 transition-colors" style={{ width: '140px' }}>
+                    <div className="text-xs font-extrabold tracking-tight text-[#F8FAFC] group-hover:text-[#F4B400] transition-colors leading-none">
                       {periodObj.name}
                     </div>
-                    <div className="text-[10px] font-medium text-[#7F94AA] mt-1.5 leading-none">
+                    <div className="text-[11px] font-semibold text-[#7F94AA] mt-1.5 leading-none">
                       <span className="whitespace-nowrap">{periodObj.startTime} – {periodObj.endTime}</span>
                     </div>
                   </td>
@@ -283,8 +283,8 @@ export default function TimetableGrid({
                           if (!isFilteredOut && onDrop) onDrop(e, day, periodObj, slot)
                         }}
                         className={cn(
-                          "flex-1 min-w-[230px] px-2 border-r border-[#284A68] text-center relative transition-all overflow-hidden flex flex-col justify-center h-full",
-                          isFilteredOut ? "opacity-20 cursor-not-allowed pointer-events-none" : "hover:bg-[#0A2238]/50"
+                          "flex-1 min-w-[140px] px-2 py-2 border-r border-[#284A68] text-center relative transition-all overflow-hidden flex flex-col justify-center h-full",
+                          isFilteredOut ? "opacity-20 cursor-not-allowed pointer-events-none" : "hover:bg-[#0A2238]/30"
                         )}
                       >
                         <TimetableCell
@@ -314,11 +314,11 @@ export default function TimetableGrid({
                   })}
 
                   {/* Delete Period Action */}
-                  <td className="w-[60px] shrink-0 text-center flex items-center justify-center overflow-hidden print:hidden h-full">
+                  <td className="w-[50px] shrink-0 text-center flex items-center justify-center overflow-hidden print:hidden h-full">
                     {onDeletePeriod && (
                       <button
                         onClick={() => onDeletePeriod(periodObj)}
-                        className="h-7 w-7 rounded-full hover:bg-red-50 text-red-400 hover:text-red-500 flex items-center justify-center transition-all cursor-pointer mx-auto opacity-0 group-hover:opacity-100"
+                        className="h-7 w-7 rounded-full hover:bg-red-500/20 text-[#7F94AA] hover:text-red-400 flex items-center justify-center transition-all cursor-pointer mx-auto opacity-0 group-hover:opacity-100"
                         title={`Delete ${periodObj.name}`}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

@@ -12,8 +12,26 @@ class PeriodService {
    * @param {String} tenantId
    * @returns {Promise<Array>}
    */
+  async ensureDefaultPeriods(tenantId) {
+    if (!tenantId) return
+    const existing = await Period.find({ tenantId })
+    if (existing.length === 0) {
+      const defaultPeriods = [
+        { name: 'Period 1', type: 'period', startTime: '04:00 PM', endTime: '05:00 PM', order: 1, templateName: 'Default', applicableClasses: [], applicableDays: [], tenantId },
+        { name: 'Period 2', type: 'period', startTime: '05:00 PM', endTime: '06:00 PM', order: 2, templateName: 'Default', applicableClasses: [], applicableDays: [], tenantId },
+        { name: 'Period 3', type: 'period', startTime: '06:00 PM', endTime: '07:00 PM', order: 3, templateName: 'Default', applicableClasses: [], applicableDays: [], tenantId },
+        { name: 'Period 4', type: 'period', startTime: '07:00 PM', endTime: '08:00 PM', order: 4, templateName: 'Default', applicableClasses: [], applicableDays: [], tenantId }
+      ]
+      await Period.insertMany(defaultPeriods)
+    }
+  }
+
   async getAllPeriods(options = {}, tenantId = null) {
     const effectiveTenantId = tenantId || options.tenantId
+    if (effectiveTenantId) {
+      await this.ensureDefaultPeriods(effectiveTenantId)
+    }
+
     const query = {}
     if (effectiveTenantId) {
       query.tenantId = effectiveTenantId
@@ -21,22 +39,16 @@ class PeriodService {
     if (options.templateName) {
       query.templateName = options.templateName
     }
+
+    let periods = await Period.find(query).sort({ order: 1 })
+
     if (options.class) {
-      query.$or = [
-        { applicableClasses: { $size: 0 } },
-        { applicableClasses: options.class }
-      ]
+      periods = periods.filter(p => !p.applicableClasses || p.applicableClasses.length === 0 || p.applicableClasses.includes(options.class))
     }
     if (options.day) {
-      query.$and = query.$and || []
-      query.$and.push({
-        $or: [
-          { applicableDays: { $size: 0 } },
-          { applicableDays: options.day }
-        ]
-      })
+      periods = periods.filter(p => !p.applicableDays || p.applicableDays.length === 0 || p.applicableDays.includes(options.day))
     }
-    return await Period.find(query).sort({ order: 1 })
+    return periods
   }
 
   async createPeriod(data) {

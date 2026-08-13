@@ -26,7 +26,7 @@ export default function UnscheduledPool({
     const scheduledCount = timetableSlots.filter(
       s => s.class === currentClass && getId(s.subject) === getId(sub)
     ).length
-    const requiredCount = sub.periodsPerWeek || 4
+    const requiredCount = Math.max(sub.periodsPerWeek || 4, scheduledCount)
     const remainingCount = Math.max(0, requiredCount - scheduledCount)
     const isCompleted = remainingCount === 0
 
@@ -39,8 +39,10 @@ export default function UnscheduledPool({
     }
   })
 
-  const totalRequired = subjectStats.reduce((acc, s) => acc + s.requiredCount, 0)
-  const totalScheduled = subjectStats.reduce((acc, s) => acc + s.scheduledCount, 0)
+  const totalScheduled = timetableSlots.filter(s => s.class === currentClass).length
+  const defaultTarget = 4
+  const calculatedRequired = subjectStats.reduce((acc, s) => acc + s.requiredCount, 0)
+  const totalRequired = Math.max(calculatedRequired > 0 ? calculatedRequired : defaultTarget, totalScheduled)
   const totalRemaining = Math.max(0, totalRequired - totalScheduled)
 
   return (

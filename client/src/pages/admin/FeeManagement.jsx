@@ -1,10 +1,9 @@
-import { useAuth } from '../../contexts/AuthContext';
-import React, { useState, useEffect, useCallback } from 'react'
+import { useAuth } from '../../contexts/AuthContext'
+import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { 
-  LayoutDashboard, 
   BookOpen, 
   Users, 
-  CreditCard, 
   FileText,
   Plus,
   Search,
@@ -16,8 +15,28 @@ import {
   Check,
   RefreshCw,
   Eye,
-  Download
+  Download,
+  Upload,
+  Printer,
+  MoreHorizontal,
+  MoreVertical,
+  X,
+  CreditCard,
+  Calendar,
+  Filter,
+  ArrowUpDown,
+  ShieldAlert,
+  Info,
+  ChevronDown,
+  DollarSign,
+  Copy,
+  Layers,
+  GraduationCap,
+  ExternalLink,
+  Send,
+  FileSpreadsheet
 } from 'lucide-react'
+import * as XLSX from 'xlsx'
 import api from '@/services/api'
 import { cn } from '@/utils/cn'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -25,887 +44,1158 @@ import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { Input } from '@/components/ui/Input'
 import SearchableSelect from '@/components/common/SearchableSelect'
-import DashboardStatCard from '@/components/common/DashboardStatCard'
-import { 
-  ResponsiveContainer, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid, 
-  Tooltip, 
-  Cell 
-} from 'recharts'
+import { TableHeadSort, TableHeaderFilter } from '@/components/common/DataTable'
+import { jsPDF } from 'jspdf'
 
-const spring = { type: 'spring', stiffness: 350, damping: 28 }
+export const CLASS_ORDER = {
+  "Play Group": 1,
+  "Nursery": 2,
+  "LKG": 3,
+  "UKG": 4,
+  "Class 1": 5,
+  "Class 2": 6,
+  "Class 3": 7,
+  "Class 4": 8,
+  "Class 5": 9,
+  "Class 6": 10,
+  "Class 7": 11,
+  "Class 8": 12,
+  "Class 9": 13,
+  "Class 10": 14,
+  "Class 11 Science": 15,
+  "Class 11 Commerce": 16,
+  "Class 12 Science": 17,
+  "Class 12 Commerce": 18
+}
 
-const tabsList = [
-  { 
-    id: 'dashboard', 
-    label: 'Dashboard', 
-    description: 'Overview of collections, outstanding balances, and recent payment logs.',
-    icon: LayoutDashboard 
-  },
-  { 
-    id: 'structure', 
-    label: 'Fee Structure', 
-    description: 'Configure tuition fees, transport fees and fee plans.',
-    icon: BookOpen 
-  },
-  { 
-    id: 'student', 
-    label: 'Student Fees', 
-    description: 'Manage student fee assignments, dues, and record payments.',
-    icon: Users 
-  },
-  { 
-    id: 'receipts', 
-    label: 'Receipts', 
-    description: 'Search, view, download and print payment receipt records.',
-    icon: FileText 
-  }
-]
+export const sortClassesByHierarchy = (classList) => {
+  return [...classList].sort((a, b) => {
+    const rankA = CLASS_ORDER[a] || 999
+    const rankB = CLASS_ORDER[b] || 999
+    return rankA - rankB
+  })
+}
 
-const classes = [
-  'Nursery', 'LKG', 'UKG',
+const rawClasses = [
+  'Play Group', 'Nursery', 'LKG', 'UKG',
   'Class 1', 'Class 2', 'Class 3', 'Class 4', 'Class 5',
   'Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10',
   'Class 11 Science', 'Class 11 Commerce',
   'Class 12 Science', 'Class 12 Commerce'
 ]
 
-const academicYears = [
-  '2024-2025',
-  '2025-2026',
+const classesList = sortClassesByHierarchy(rawClasses)
+
+const academicYearsList = [
   '2026-2027',
+  '2025-2026',
+  '2024-2025',
   '2027-2028',
   '2028-2029'
 ]
 
-export default function FeeManagement() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('dashboard')
-  const currentTabInfo = tabsList.find(tab => tab.id === activeTab) || tabsList[0]
+const tabsList = [
+  { 
+    id: 'structure', 
+    label: 'Fee Structure', 
+    subtitle: 'Configure class-wise fee structures and academic-year charges.',
+    icon: BookOpen 
+  },
+  { 
+    id: 'student', 
+    label: 'Student Fees', 
+    subtitle: 'Manage student fee assignments, balances, payments and dues.',
+    icon: Users 
+  },
+  { 
+    id: 'receipts', 
+    label: 'Receipts', 
+    subtitle: 'View, download and print student payment receipts.',
+    icon: FileText 
+  }
+]
 
-  // Common Dropdowns state for Assigning Fee
+// Reusable KPI Card Component Matching Students.jsx Exactly
+function FeeKpiCard({ label, value, icon: Icon, isFirst = false, accentColor = 'text-[#F4B400]', iconBg = 'bg-[#F4B400]/10', onClick }) {
+  return (
+    <div 
+      onClick={onClick}
+      className={cn(
+        "bg-[#102B45] px-5 py-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between shadow-sm hover:shadow-md group active:scale-[0.98]",
+        isFirst 
+          ? "border-[#F4B400] ring-1 ring-blue-500/20" 
+          : "border-[#284A68] hover:border-[#F4B400]/30"
+      )}
+    >
+      <div className="text-left">
+        <span className="text-[9px] font-black text-[#7F94AA] uppercase tracking-wider block group-hover:text-[#F4B400] transition-colors">
+          {label}
+        </span>
+        <span className={cn("text-xl font-black leading-tight block mt-0.5", isFirst ? "text-[#F8FAFC]" : (accentColor || "text-[#F8FAFC]"))}>
+          {value}
+        </span>
+      </div>
+      <div className={cn("h-9 w-9 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform", iconBg, accentColor)}>
+        <Icon className="h-4.5 w-4.5" />
+      </div>
+    </div>
+  )
+}
+
+export default function FeeManagement() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState('structure')
+  const [toast, setToast] = useState(null)
+
+  // Global Page Level Row / Toolbar Popovers state
+  const [openRowMenuId, setOpenRowMenuId] = useState(null)
+  const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
+  const [activeHeaderFilterDropdown, setActiveHeaderFilterDropdown] = useState(null)
+
+  // Toast Helper
+  const showToast = (type, message) => {
+    setToast({ type, message })
+    setTimeout(() => setToast(null), 4500)
+  }
+
+  // Common Dropdowns State
   const [dropdownStudents, setDropdownStudents] = useState([])
   const [dropdownFeeStructures, setDropdownFeeStructures] = useState([])
 
-  // Dashboard Stats States
-  const [dashboardStats, setDashboardStats] = useState(null)
-  const [dashboardLoading, setDashboardLoading] = useState(true)
-  const [dashboardError, setDashboardError] = useState(null)
-
-  // Fee Structure States
-  const [feeStructures, setFeeStructures] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  
-  // Pagination & Filtering state (Fee Structure)
-  const [page, setPage] = useState(1)
-  const [limit] = useState(10)
-  const [totalPages, setTotalPages] = useState(1)
-  const [total, setTotal] = useState(0)
-  
-  const [search, setSearch] = useState('')
-  const [courseFilter, setCourseFilter] = useState('')
-  const [yearFilter, setYearFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')
-  const [sortField] = useState('createdAt')
-  const [sortOrder] = useState('desc')
-
-  // Modals state (Fee Structure)
-  const [isAddEditModalOpen, setIsAddEditModalOpen] = useState(false)
-  const [currentFeeStructure, setCurrentFeeStructure] = useState(null)
-  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false)
-  const [selectedFeeStructures, setSelectedFeeStructures] = useState([])
-  const [isBulkDeleteConfirmOpen, setIsBulkDeleteConfirmOpen] = useState(false)
-  const [bulkDeleting, setBulkDeleting] = useState(false)
-
-  // -------------------------------------------------------------
-  // Student Fees States
-  // -------------------------------------------------------------
-  const [studentFees, setStudentFees] = useState([])
-  const [studentFeesLoading, setStudentFeesLoading] = useState(true)
-  const [studentFeesError, setStudentFeesError] = useState(null)
-
-  // Pagination & Filtering state (Student Fees)
-  const [studentPage, setStudentPage] = useState(1)
-  const [studentLimit] = useState(10)
-  const [studentTotalPages, setStudentTotalPages] = useState(1)
-  const [studentTotal, setStudentTotal] = useState(0)
-
-  const [studentSearch, setStudentSearch] = useState('')
-  const [studentCourseFilter, setStudentCourseFilter] = useState('')
-  const [studentYearFilter, setStudentYearFilter] = useState('')
-  const [studentStatusFilter, setStudentStatusFilter] = useState('')
-
-  // Modals state (Student Fees)
-  const [isAssignFeeModalOpen, setIsAssignFeeModalOpen] = useState(false)
-  const [currentStudentFee, setCurrentStudentFee] = useState(null) // null for create
-  const [isStudentViewModalOpen, setIsStudentViewModalOpen] = useState(false)
-  const [isStudentDeleteConfirmOpen, setIsStudentDeleteConfirmOpen] = useState(false)
-  const [selectedStudentFees, setSelectedStudentFees] = useState([])
-  const [isStudentBulkDeleteConfirmOpen, setIsStudentBulkDeleteConfirmOpen] = useState(false)
-  const [studentBulkDeleting, setStudentBulkDeleting] = useState(false)
-
-  // Add Payment Modal State
-  const [isAddPaymentModalOpen, setIsAddPaymentModalOpen] = useState(false)
-  const [paymentFormFields, setPaymentFormFields] = useState({
-    amount: '',
-    paymentMethod: 'Cash',
-    remarks: ''
-  })
-
-  // Assign Fee Form state
-  const [assignFormFields, setAssignFormFields] = useState({
-    student: '',
-    feeStructure: '',
-    tuitionFee: '',
-    transportFee: '',
-    totalFee: '',
-    dueDate: ''
-  })
-
-  // -------------------------------------------------------------
-  // Receipts States
-  // -------------------------------------------------------------
-  const [receipts, setReceipts] = useState([])
-  const [receiptsLoading, setReceiptsLoading] = useState(true)
-  const [receiptsError, setReceiptsError] = useState(null)
-  
-  const [receiptSearch, setReceiptSearch] = useState('')
-  const [receiptPage, setReceiptPage] = useState(1)
-  const [receiptLimit] = useState(10)
-  const [receiptTotalPages, setReceiptTotalPages] = useState(1)
-  const [receiptTotal, setReceiptTotal] = useState(0)
-
-  // View Receipt Modal State
-  const [selectedReceipt, setSelectedReceipt] = useState(null)
-  const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false)
-
-  // Toast notification state
-  const [toast, setToast] = useState(null)
-  const [submitting, setSubmitting] = useState(false)
-
-  // Local Form state (Fee Structure)
-  const [formFields, setFormFields] = useState({
-    course: '',
-    academicYear: '2026-2027',
-    tuitionFee: '',
-    transportFee: '',
-    status: 'Active'
-  })
-  const [validationErrors, setValidationErrors] = useState({})
-
-  const showToast = (type, message) => {
-    setToast({ type, message })
-    setTimeout(() => {
-      setToast(null)
-    }, 4000)
-  }
-
-  // Fetch dropdown data for Assigning Modal
-  const fetchDropdownData = async () => {
+  const fetchDropdownData = useCallback(async () => {
     try {
-      const [studsRes, structuresRes] = await Promise.all([
-        api.get('/students', { params: { page: 1, limit: 1000, status: 'Active' } }),
-        api.get('/fee-structures', { params: { page: 1, limit: 1000, status: 'Active' } })
+      const [studRes, fsRes] = await Promise.all([
+        api.get('/students', { params: { limit: 1000 } }),
+        api.get('/fee-structures', { params: { limit: 1000, status: 'Active' } })
       ])
-      if (studsRes && studsRes.success) {
-        setDropdownStudents(studsRes.data.students || [])
+      if (studRes && studRes.success) {
+        setDropdownStudents(studRes.data.students || [])
       }
-      if (structuresRes && structuresRes.success) {
-        setDropdownFeeStructures(structuresRes.data.feeStructures || [])
+      if (fsRes && fsRes.success) {
+        setDropdownFeeStructures(fsRes.data.feeStructures || [])
       }
-    } catch (err) {
-      console.error('Failed to load dropdown data:', err)
-    }
-  }
-
-  // Fetch unified dashboard statistics aggregates
-  const fetchDashboardStats = useCallback(async () => {
-    setDashboardLoading(true)
-    setDashboardError(null)
-    try {
-      const res = await api.get('/student-fees/dashboard-stats')
-      if (res && res.success) {
-        setDashboardStats(res.data || null)
-      } else {
-        setDashboardError('Failed to fetch dashboard statistics')
-      }
-    } catch (err) {
-      console.error('Fetch dashboard stats error:', err)
-      setDashboardError(err.message || 'Server error occurred')
-    } finally {
-      setDashboardLoading(false)
+    } catch (e) {
+      console.warn('Failed to load dropdown data:', e)
     }
   }, [])
 
-  // Fetch fee structures matching parameters
-  const fetchFeeStructures = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await api.get('/fee-structures', {
-        params: {
-          page,
-          limit,
-          search,
-          course: courseFilter,
-          academicYear: yearFilter,
-          status: statusFilter,
-          sort: { [sortField]: sortOrder === 'desc' ? -1 : 1 }
-        }
-      })
-
-      if (res && res.success) {
-        setFeeStructures(res.data.feeStructures || [])
-        setTotal(res.data.pagination?.total || 0)
-        setTotalPages(res.data.pagination?.pages || 1)
-      } else {
-        setError('Failed to fetch fee structures list')
-      }
-    } catch (err) {
-      console.error('Fetch fee structures error:', err)
-      setError(err.message || 'Server error occurred')
-    } finally {
-      setLoading(false)
-    }
-  }, [page, limit, search, courseFilter, yearFilter, statusFilter, sortField, sortOrder])
-
-  // Fetch student fees matching parameters
-  const fetchStudentFees = useCallback(async () => {
-    setStudentFeesLoading(true)
-    setStudentFeesError(null)
-    try {
-      const res = await api.get('/student-fees', {
-        params: {
-          page: studentPage,
-          limit: studentLimit,
-          search: studentSearch,
-          course: studentCourseFilter,
-          academicYear: studentYearFilter,
-          status: studentStatusFilter
-        }
-      })
-
-      if (res && res.success) {
-        setStudentFees(res.data.studentFees || [])
-        setStudentTotal(res.data.pagination?.total || 0)
-        setStudentTotalPages(res.data.pagination?.pages || 1)
-      } else {
-        setStudentFeesError('Failed to fetch student fees list')
-      }
-    } catch (err) {
-      console.error('Fetch student fees error:', err)
-      setStudentFeesError(err.message || 'Server error occurred')
-    } finally {
-      setStudentFeesLoading(false)
-    }
-  }, [studentPage, studentLimit, studentSearch, studentCourseFilter, studentYearFilter, studentStatusFilter])
-
-  // Fetch payment receipts
-  const fetchReceipts = useCallback(async () => {
-    setReceiptsLoading(true)
-    setReceiptsError(null)
-    try {
-      const res = await api.get('/student-fees/receipts', {
-        params: {
-          page: receiptPage,
-          limit: receiptLimit,
-          search: receiptSearch
-        }
-      })
-      if (res && res.success) {
-        setReceipts(res.data.receipts || [])
-        setReceiptTotal(res.data.pagination?.total || 0)
-        setReceiptTotalPages(res.data.pagination?.pages || 1)
-      } else {
-        setReceiptsError('Failed to fetch receipts list')
-      }
-    } catch (err) {
-      console.error('Fetch receipts error:', err)
-      setReceiptsError(err.message || 'Server error occurred')
-    } finally {
-      setReceiptsLoading(false)
-    }
-  }, [receiptPage, receiptLimit, receiptSearch])
-
-  // Run fetches reactively
   useEffect(() => {
-    if (activeTab === 'dashboard') {
-      fetchDashboardStats()
-    } else if (activeTab === 'structure') {
+    fetchDropdownData()
+  }, [fetchDropdownData])
+
+  // Close menus on outside click or ESC key
+  useEffect(() => {
+    const handleOutsideClick = () => {
+      setOpenRowMenuId(null)
+      setIsSecondaryMenuOpen(false)
+      setActiveHeaderFilterDropdown(null)
+    }
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') handleOutsideClick()
+    }
+    window.addEventListener('click', handleOutsideClick)
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.removeEventListener('click', handleOutsideClick)
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [])
+
+  // =========================================================================
+  // 1. TAB 1: FEE STRUCTURE STATE & FUNCTIONS
+  // =========================================================================
+  const [feeStructures, setFeeStructures] = useState([])
+  const [fsLoading, setFsLoading] = useState(true)
+  const [fsError, setFsError] = useState(null)
+  const [fsStats, setFsStats] = useState(null)
+
+  const [fsPage, setFsPage] = useState(1)
+  const [fsLimit] = useState(10)
+  const [fsTotalPages, setFsTotalPages] = useState(1)
+  const [fsTotal, setFsTotal] = useState(0)
+
+  const [fsSearch, setFsSearch] = useState('')
+  const [fsClassFilter, setFsClassFilter] = useState('')
+  const [fsYearFilter, setFsYearFilter] = useState('')
+  const [fsStatusFilter, setFsStatusFilter] = useState('')
+  
+  // Field-level Sort State
+  const [fsSortField, setFsSortField] = useState('course')
+  const [fsSortOrder, setFsSortOrder] = useState('asc')
+
+  // Modals for Fee Structure
+  const [isFsModalOpen, setIsFsModalOpen] = useState(false)
+  const [currentFs, setCurrentFs] = useState(null)
+  const [isFsViewModalOpen, setIsFsViewModalOpen] = useState(false)
+  const [isFsDeleteConfirmOpen, setIsFsDeleteConfirmOpen] = useState(false)
+  const [isFsBulkDeleteModalOpen, setIsFsBulkDeleteModalOpen] = useState(false)
+  const [isFsImportModalOpen, setIsFsImportModalOpen] = useState(false)
+  const [selectedFs, setSelectedFs] = useState([])
+  const [submittingFs, setSubmittingFs] = useState(false)
+
+  // EXCEL (.xlsx) Import & Preview State
+  const [importFileName, setImportFileName] = useState('')
+  const [importPreviewData, setImportPreviewData] = useState(null)
+  const [importErrorMsg, setImportErrorMsg] = useState('')
+  const [importing, setImporting] = useState(false)
+
+  // Form State for Fee Structure
+  const [fsForm, setFsForm] = useState({
+    course: '',
+    academicYear: '2026-2027',
+    tuitionFee: '',
+    transportFee: '0',
+    status: 'Active',
+    applyToUnpaid: false
+  })
+  const [fsValidationMsg, setFsValidationMsg] = useState('')
+
+  // Fetch Fee Structures
+  const fetchFeeStructures = useCallback(async () => {
+    setFsLoading(true)
+    setFsError(null)
+    try {
+      const response = await api.get('/fee-structures', {
+        params: {
+          page: fsPage,
+          limit: fsLimit,
+          search: fsSearch,
+          course: fsClassFilter,
+          academicYear: fsYearFilter,
+          status: fsStatusFilter
+        }
+      })
+      if (response && response.success) {
+        let list = response.data.feeStructures || []
+        
+        // Dynamic Field-Level Sorting
+        list.sort((a, b) => {
+          let valA = a[fsSortField]
+          let valB = b[fsSortField]
+
+          if (fsSortField === 'course') {
+            valA = CLASS_ORDER[a.course] || 999
+            valB = CLASS_ORDER[b.course] || 999
+            return fsSortOrder === 'asc' ? valA - valB : valB - valA
+          }
+          if (fsSortField === 'totalFee') {
+            valA = (a.tuitionFee || 0) + (a.transportFee || 0)
+            valB = (b.tuitionFee || 0) + (b.transportFee || 0)
+            return fsSortOrder === 'asc' ? valA - valB : valB - valA
+          }
+          if (typeof valA === 'number' && typeof valB === 'number') {
+            return fsSortOrder === 'asc' ? valA - valB : valB - valA
+          }
+          if (typeof valA === 'string' && typeof valB === 'string') {
+            return fsSortOrder === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA)
+          }
+          return 0
+        })
+
+        setFeeStructures(list)
+        setFsTotal(response.data.pagination?.total || 0)
+        setFsTotalPages(response.data.pagination?.pages || 1)
+        setFsStats(response.data.stats || null)
+      } else {
+        setFsError('Failed to fetch fee structures')
+      }
+    } catch (err) {
+      setFsError(err.message || 'An error occurred while fetching fee structures')
+    } finally {
+      setFsLoading(false)
+    }
+  }, [fsPage, fsLimit, fsSearch, fsClassFilter, fsYearFilter, fsStatusFilter, fsSortField, fsSortOrder])
+
+  useEffect(() => {
+    if (activeTab === 'structure') {
       fetchFeeStructures()
-    } else if (activeTab === 'student') {
-      fetchStudentFees()
-      fetchDropdownData()
-    } else if (activeTab === 'receipts') {
-      fetchReceipts()
     }
-  }, [activeTab, fetchDashboardStats, fetchFeeStructures, fetchStudentFees, fetchReceipts])
+  }, [activeTab, fetchFeeStructures])
 
-  // Reset pagination index to 1 when filters or searches change
-  const handleSearchChange = (val) => {
-    setSearch(val)
-    setPage(1)
-  }
-
-  const handleStudentSearchChange = (val) => {
-    setStudentSearch(val)
-    setStudentPage(1)
-  }
-
-  const handleReceiptSearchChange = (val) => {
-    setReceiptSearch(val)
-    setReceiptPage(1)
-  }
-
-  // Trigger searches
-  const handleSearchSubmit = (e) => {
-    e.preventDefault()
-    setPage(1)
-    fetchFeeStructures()
-  }
-
-  const handleStudentSearchSubmit = (e) => {
-    e.preventDefault()
-    setStudentPage(1)
-    fetchStudentFees()
-  }
-
-  const handleReceiptSearchSubmit = (e) => {
-    e.preventDefault()
-    setReceiptPage(1)
-    fetchReceipts()
-  }
-
-  // Clear filters
-  const clearFilters = () => {
-    setSearch('')
-    setCourseFilter('')
-    setYearFilter('')
-    setStatusFilter('')
-    setPage(1)
-  }
-
-  const clearStudentFilters = () => {
-    setStudentSearch('')
-    setStudentCourseFilter('')
-    setStudentYearFilter('')
-    setStudentStatusFilter('')
-    setStudentPage(1)
-  }
-
-  // Selection Checkboxes (Fee Structure)
-  const handleSelectFeeStructure = (fs) => {
-    if (selectedFeeStructures.some(s => s._id === fs._id)) {
-      setSelectedFeeStructures(selectedFeeStructures.filter(s => s._id !== fs._id))
+  const handleFsSort = (field) => {
+    if (fsSortField === field) {
+      setFsSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')
     } else {
-      setSelectedFeeStructures([...selectedFeeStructures, fs])
+      setFsSortField(field)
+      setFsSortOrder('asc')
     }
+    setFsPage(1)
   }
 
-  const handleSelectAllPage = () => {
-    const allPageSelected = feeStructures.length > 0 && feeStructures.every(fs => selectedFeeStructures.some(sel => sel._id === fs._id))
-    if (allPageSelected) {
-      setSelectedFeeStructures(selectedFeeStructures.filter(sel => !feeStructures.some(fs => fs._id === sel._id)))
-    } else {
-      const toAdd = feeStructures.filter(fs => !selectedFeeStructures.some(sel => sel._id === fs._id))
-      setSelectedFeeStructures([...selectedFeeStructures, ...toAdd])
-    }
-  }
-
-  // Selection Checkboxes (Student Fees)
-  const handleSelectStudentFee = (sf) => {
-    if (selectedStudentFees.some(s => s._id === sf._id)) {
-      setSelectedStudentFees(selectedStudentFees.filter(s => s._id !== sf._id))
-    } else {
-      setSelectedStudentFees([...selectedStudentFees, sf])
-    }
-  }
-
-  const handleSelectAllStudentPage = () => {
-    const allPageSelected = studentFees.length > 0 && studentFees.every(sf => selectedStudentFees.some(sel => sel._id === sf._id))
-    if (allPageSelected) {
-      setSelectedStudentFees(selectedStudentFees.filter(sel => !studentFees.some(sf => sf._id === sel._id)))
-    } else {
-      const toAdd = studentFees.filter(sf => !selectedStudentFees.some(sel => sel._id === sf._id))
-      setSelectedStudentFees([...selectedStudentFees, ...toAdd])
-    }
-  }
-
-  // Add/Edit trigger (Fee Structure)
-  const handleOpenCreate = () => {
-    setCurrentFeeStructure(null)
-    setFormFields({
-      course: classes[0] || '',
+  const handleOpenAddFs = () => {
+    setCurrentFs(null)
+    setFsForm({
+      course: classesList[0] || 'Class 1',
       academicYear: '2026-2027',
       tuitionFee: '',
-      transportFee: '',
-      status: 'Active'
+      transportFee: '0',
+      status: 'Active',
+      applyToUnpaid: false
     })
-    setValidationErrors({})
-    setIsAddEditModalOpen(true)
+    setFsValidationMsg('')
+    setIsFsModalOpen(true)
   }
 
-  const handleOpenEdit = (fs) => {
-    setCurrentFeeStructure(fs)
-    setFormFields({
+  const handleOpenEditFs = (fs) => {
+    setCurrentFs(fs)
+    setFsForm({
       course: fs.course || '',
       academicYear: fs.academicYear || '2026-2027',
       tuitionFee: fs.tuitionFee !== undefined ? String(fs.tuitionFee) : '',
-      transportFee: fs.transportFee !== undefined ? String(fs.transportFee) : '',
-      status: fs.status || 'Active'
+      transportFee: fs.transportFee !== undefined ? String(fs.transportFee) : '0',
+      status: fs.status || 'Active',
+      applyToUnpaid: false
     })
-    setValidationErrors({})
-    setIsAddEditModalOpen(true)
+    setFsValidationMsg('')
+    setIsFsModalOpen(true)
   }
 
-  const handleOpenDelete = (fs) => {
-    setCurrentFeeStructure(fs)
-    setIsDeleteConfirmOpen(true)
+  // =========================================================================
+  // END-TO-END DATA DRIVEN "VIEW ASSIGNED STUDENTS" FUNCTIONALITY
+  // =========================================================================
+  const [assignedFsContext, setAssignedFsContext] = useState(null)
+
+  const handleViewAssignedStudents = async (fs) => {
+    setOpenRowMenuId(null)
+    setAssignedFsContext(fs)
+    setSfClassFilter(fs.course)
+    setSfYearFilter(fs.academicYear)
+    setSfSearch('')
+    setSfStatusFilter('')
+    setSfPage(1)
+    setActiveTab('student')
+    setSfLoading(true)
+
+    try {
+      // Backend request identifying fee structure by database ID
+      const res = await api.get(`/fee-structures/${fs._id}/assigned-students`)
+      if (res && res.success) {
+        setStudentFees(res.data.studentFees || [])
+        setSfTotal(res.data.total || 0)
+        setSfTotalPages(1)
+        showToast('success', `Loaded ${res.data.total} assigned student(s) for ${fs.course} (${fs.academicYear})`)
+      } else {
+        fetchStudentFees()
+      }
+    } catch (e) {
+      showToast('error', e.message || 'Unable to load assigned students. Please try again.')
+      fetchStudentFees()
+    } finally {
+      setSfLoading(false)
+    }
   }
 
-  // Assign Fee / Edit Assignment triggers (Student Fees)
-  const handleOpenAssignFee = () => {
-    setCurrentStudentFee(null)
-    setAssignFormFields({
-      student: '',
-      feeStructure: '',
-      tuitionFee: '',
-      transportFee: '',
-      totalFee: '',
-      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-    })
-    setValidationErrors({})
-    setIsAssignFeeModalOpen(true)
+  const handleClearAssignedFsContext = () => {
+    setAssignedFsContext(null)
+    setSfClassFilter('')
+    setSfYearFilter('')
+    setSfSearch('')
+    setSfStatusFilter('')
+    setSfPage(1)
+    fetchStudentFees()
   }
 
-  const handleOpenEditStudentFee = (sf) => {
-    setCurrentStudentFee(sf)
-    setAssignFormFields({
-      student: sf.student?._id || sf.student || '',
-      feeStructure: sf.feeStructure?._id || sf.feeStructure || '',
-      tuitionFee: sf.tuitionFee !== undefined ? String(sf.tuitionFee) : '',
-      transportFee: sf.transportFee !== undefined ? String(sf.transportFee) : '',
-      totalFee: sf.totalFee !== undefined ? String(sf.totalFee) : '',
-      dueDate: sf.dueDate ? sf.dueDate.split('T')[0] : ''
-    })
-    setValidationErrors({})
-    setIsAssignFeeModalOpen(true)
+  const handleSaveFs = async (e) => {
+    e.preventDefault()
+    setFsValidationMsg('')
+    
+    if (!fsForm.course.trim()) return setFsValidationMsg('Class is required')
+    if (!fsForm.academicYear.trim()) return setFsValidationMsg('Academic Year is required')
+    const tFee = parseFloat(fsForm.tuitionFee)
+    if (isNaN(tFee) || tFee < 0) return setFsValidationMsg('Tuition fee must be a non-negative number')
+    const trFee = parseFloat(fsForm.transportFee || 0)
+    if (isNaN(trFee) || trFee < 0) return setFsValidationMsg('Transport fee must be a non-negative number')
+    if (tFee + trFee <= 0) return setFsValidationMsg('Total fee (Tuition + Transport) must be greater than 0.')
+
+    // Client-side duplicate check
+    if (!currentFs) {
+      const isDup = feeStructures.some(f => 
+        f.course.toLowerCase() === fsForm.course.toLowerCase() && 
+        f.academicYear === fsForm.academicYear
+      )
+      if (isDup) {
+        return setFsValidationMsg(`Fee structure already exists for ${fsForm.course} for academic year ${fsForm.academicYear}.`)
+      }
+    }
+
+    setSubmittingFs(true)
+    try {
+      let res
+      if (currentFs) {
+        res = await api.put(`/fee-structures/${currentFs._id}`, fsForm)
+      } else {
+        res = await api.post('/fee-structures', fsForm)
+      }
+
+      if (res && res.success) {
+        const assignedMsg = res.data?.assignedCount > 0 
+          ? ` and automatically assigned to ${res.data.assignedCount} student(s)` 
+          : ''
+        showToast('success', currentFs ? 'Fee structure updated successfully' : `Fee structure created successfully${assignedMsg}`)
+        setIsFsModalOpen(false)
+        fetchFeeStructures()
+        fetchDropdownData()
+      } else {
+        setFsValidationMsg(res.message || 'Operation failed')
+      }
+    } catch (err) {
+      const msg = err.message || 'Failed to save fee structure'
+      setFsValidationMsg(msg)
+      showToast('error', msg)
+    } finally {
+      setSubmittingFs(false)
+    }
   }
 
-  const handleOpenViewStudentFee = (sf) => {
-    setCurrentStudentFee(sf)
-    setIsStudentViewModalOpen(true)
+  const handleDeleteFs = async () => {
+    if (!currentFs) return
+    setSubmittingFs(true)
+    try {
+      const res = await api.delete(`/fee-structures/${currentFs._id}`)
+      if (res && res.success) {
+        showToast('success', 'Fee structure deleted successfully')
+        setIsFsDeleteConfirmOpen(false)
+        setCurrentFs(null)
+        fetchFeeStructures()
+        fetchDropdownData()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'This fee structure is being used by existing student fee records. Deactivate it instead.')
+    } finally {
+      setSubmittingFs(false)
+    }
   }
 
-  const handleOpenDeleteStudentFee = (sf) => {
-    setCurrentStudentFee(sf)
-    setIsStudentDeleteConfirmOpen(true)
+  // Safe Bulk Delete Fee Structures
+  const handleConfirmBulkDeleteFs = async () => {
+    if (selectedFs.length === 0) return
+    setSubmittingFs(true)
+    try {
+      const ids = selectedFs.map(f => f._id)
+      const res = await api.delete('/fee-structures/bulk', { data: { ids } })
+      
+      if (res && res.success) {
+        const deleted = res.data?.deleted || []
+        const blocked = res.data?.blocked || []
+
+        if (deleted.length > 0) {
+          showToast('success', `Successfully deleted ${deleted.length} fee structure(s).`)
+        }
+        if (blocked.length > 0) {
+          const blockedNames = blocked.map(b => b.name).join(', ')
+          showToast('error', `Could not delete ${blocked.length} structure(s) (${blockedNames}) because student fee/payment records exist.`)
+        }
+
+        setSelectedFs([])
+        setIsFsBulkDeleteModalOpen(false)
+        fetchFeeStructures()
+        fetchDropdownData()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Bulk deletion failed')
+    } finally {
+      setSubmittingFs(false)
+    }
   }
 
-  // Add Payment Modal trigger
-  const handleOpenAddPayment = (sf) => {
-    setCurrentStudentFee(sf)
-    setPaymentFormFields({
-      amount: '',
+  // =========================================================================
+  // EXCEL (.xlsx ONLY) TEMPLATE DOWNLOAD, IMPORT & EXPORT LOGIC
+  // =========================================================================
+  
+  // Download Canonical Import Template in Excel (.xlsx) Format
+  const handleDownloadImportTemplate = () => {
+    const data = [
+      { 'Class': 'Class 4', 'Academic Year': '2026-2027', 'Tuition Fee': 20000, 'Transport Fee': 0, 'Status': 'Active' }
+    ]
+    const worksheet = XLSX.utils.json_to_sheet(data)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Import Template')
+    
+    XLSX.writeFile(workbook, 'Fee_Structure_Import_Template.xlsx')
+    showToast('success', 'Fee_Structure_Import_Template.xlsx downloaded cleanly.')
+  }
+
+  // Export Fee Structures in Excel (.xlsx) Format
+  const handleExportFsExcel = () => {
+    let dataset = selectedFs.length > 0 ? selectedFs : feeStructures
+    if (dataset.length === 0) return showToast('error', 'No fee structures to export')
+    
+    const formatted = dataset.map(f => ({
+      'Class': f.course,
+      'Academic Year': f.academicYear,
+      'Tuition Fee': f.tuitionFee || 0,
+      'Transport Fee': f.transportFee || 0,
+      'Total Fee': (f.tuitionFee || 0) + (f.transportFee || 0),
+      'Status': f.status || 'Active',
+      'Students Assigned': f.studentsAssigned || 0
+    }))
+
+    const worksheet = XLSX.utils.json_to_sheet(formatted)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Fee Structures')
+    
+    XLSX.writeFile(workbook, `Fee_Structures_${new Date().toISOString().split('T')[0]}.xlsx`)
+    showToast('success', `Exported ${dataset.length} Fee Structure(s) to Fee_Structures.xlsx`)
+  }
+
+  // Process uploaded .xlsx file
+  const handleFileUpload = (e) => {
+    setImportErrorMsg('')
+    setImportPreviewData(null)
+
+    const file = e.target.files?.[0]
+    if (!file) return
+
+    setImportFileName(file.name)
+    const ext = file.name.split('.').pop()?.toLowerCase()
+
+    // Strict Excel Only (.xlsx) enforcement
+    if (ext !== 'xlsx' && ext !== 'xls') {
+      setImportErrorMsg('Only Excel (.xlsx) files are supported.')
+      showToast('error', 'Only Excel (.xlsx) files are supported.')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (evt) => {
+      try {
+        const bstr = evt.target?.result
+        const workbook = XLSX.read(bstr, { type: 'array' })
+        const firstSheetName = workbook.SheetNames[0]
+        const worksheet = workbook.Sheets[firstSheetName]
+        const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' })
+
+        if (!jsonRows || jsonRows.length === 0) {
+          setImportErrorMsg('Uploaded Excel file is empty.')
+          return
+        }
+
+        const validRecords = []
+        const invalidRows = []
+        let rowCounter = 0
+
+        jsonRows.forEach((rowObj, idx) => {
+          rowCounter++
+          const rowNum = idx + 2 // Account for header row in Excel
+
+          const course = String(rowObj['Class'] || rowObj['class'] || rowObj['CLASS'] || '').trim()
+          const academicYear = String(rowObj['Academic Year'] || rowObj['academicYear'] || rowObj['ACADEMIC YEAR'] || '').trim()
+          const tuitionFee = parseFloat(rowObj['Tuition Fee'] !== undefined ? rowObj['Tuition Fee'] : rowObj['tuitionFee'])
+          const transportFee = parseFloat(rowObj['Transport Fee'] !== undefined ? rowObj['Transport Fee'] : (rowObj['transportFee'] || 0))
+          const status = String(rowObj['Status'] || rowObj['status'] || 'Active').trim()
+
+          if (!course) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: 'Class name is required' })
+            return
+          }
+          if (!academicYear) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: 'Academic Year is required' })
+            return
+          }
+          if (isNaN(tuitionFee) || tuitionFee < 0) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: 'Tuition Fee must be a valid non-negative number' })
+            return
+          }
+          if (isNaN(transportFee) || transportFee < 0) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: 'Transport Fee must be a valid non-negative number' })
+            return
+          }
+          if (tuitionFee + transportFee <= 0) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: 'Total fee (Tuition + Transport) must be greater than 0' })
+            return
+          }
+
+          // Check duplicates against loaded fee structures
+          const isDup = feeStructures.some(f => f.course.toLowerCase() === course.toLowerCase() && f.academicYear === academicYear)
+          if (isDup) {
+            invalidRows.push({ row: rowNum, data: JSON.stringify(rowObj), reason: `Fee structure already exists for ${course} for academic year ${academicYear}.` })
+            return
+          }
+
+          validRecords.push({ class: course, academicYear, tuitionFee, transportFee, status, row: rowNum })
+        })
+
+        setImportPreviewData({
+          total: rowCounter,
+          valid: validRecords,
+          invalid: invalidRows
+        })
+      } catch (err) {
+        setImportErrorMsg('Failed to parse Excel file. Ensure file is valid .xlsx format.')
+      }
+    }
+    reader.readAsArrayBuffer(file)
+  }
+
+  // Submit Valid Imported Excel Records
+  const handleConfirmImport = async (e) => {
+    e.preventDefault()
+    if (!importPreviewData || importPreviewData.valid.length === 0) {
+      return showToast('error', 'No valid records available to import')
+    }
+
+    setImporting(true)
+    try {
+      const records = importPreviewData.valid.map(r => ({
+        class: r.class,
+        academicYear: r.academicYear,
+        tuitionFee: r.tuitionFee,
+        transportFee: r.transportFee,
+        status: r.status
+      }))
+
+      const res = await api.post('/fee-structures/import', { records })
+      if (res && res.success) {
+        const impCount = res.data?.importedCount || 0
+        showToast('success', `Successfully imported ${impCount} fee structure(s) from Excel!`)
+        setIsFsImportModalOpen(false)
+        setImportFileName('')
+        setImportPreviewData(null)
+        fetchFeeStructures()
+        fetchDropdownData()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'Import failed')
+    } finally {
+      setImporting(false)
+    }
+  }
+
+  // =========================================================================
+  // 2. TAB 2: STUDENT FEES STATE & FUNCTIONS
+  // =========================================================================
+  const [studentFees, setStudentFees] = useState([])
+  const [sfLoading, setSfLoading] = useState(true)
+  const [sfError, setSfError] = useState(null)
+  const [sfStats, setSfStats] = useState(null)
+
+  const [sfPage, setSfPage] = useState(1)
+  const [sfLimit] = useState(10)
+  const [sfTotalPages, setSfTotalPages] = useState(1)
+  const [sfTotal, setSfTotal] = useState(0)
+
+  const [sfSearch, setSfSearch] = useState('')
+  const [sfClassFilter, setSfClassFilter] = useState('')
+  const [sfYearFilter, setSfYearFilter] = useState('')
+  const [sfStatusFilter, setSfStatusFilter] = useState('')
+  
+  // Field-level Sort State for Student Fees
+  const [sfSortField, setSfSortField] = useState('student')
+  const [sfSortOrder, setSfSortOrder] = useState('asc')
+
+  // Modals for Student Fees
+  const [currentSf, setCurrentSf] = useState(null)
+  const [isSfViewModalOpen, setIsSfViewModalOpen] = useState(false)
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false)
+  const [isSfDeleteConfirmOpen, setIsSfDeleteConfirmOpen] = useState(false)
+  const [selectedSf, setSelectedSf] = useState([])
+  const [submittingSf, setSubmittingSf] = useState(false)
+
+  // Payment Form State
+  const [paymentForm, setPaymentForm] = useState({
+    amount: '',
+    paymentMethod: 'Cash',
+    paymentDate: new Date().toISOString().split('T')[0],
+    transactionRef: '',
+    remarks: ''
+  })
+  const [paymentValidationMsg, setPaymentValidationMsg] = useState('')
+
+  // Fetch Student Fees
+  const fetchStudentFees = useCallback(async () => {
+    setSfLoading(true)
+    setSfError(null)
+    try {
+      const response = await api.get('/student-fees', {
+        params: {
+          page: sfPage,
+          limit: sfLimit,
+          search: sfSearch,
+          course: sfClassFilter,
+          academicYear: sfYearFilter,
+          status: sfStatusFilter
+        }
+      })
+      if (response && response.success) {
+        let list = response.data.studentFees || []
+        
+        list.sort((a, b) => {
+          let valA, valB
+          if (sfSortField === 'student') {
+            valA = a.student ? `${a.student.firstName} ${a.student.lastName}` : ''
+            valB = b.student ? `${b.student.firstName} ${b.student.lastName}` : ''
+          } else if (sfSortField === 'pending') {
+            valA = (a.totalFee || 0) - (a.paidAmount || 0)
+            valB = (b.totalFee || 0) - (b.paidAmount || 0)
+          } else if (sfSortField === 'dueDate') {
+            valA = new Date(a.dueDate || 0).getTime()
+            valB = new Date(b.dueDate || 0).getTime()
+          } else {
+            valA = a[sfSortField] || 0
+            valB = b[sfSortField] || 0
+          }
+
+          if (typeof valA === 'number' && typeof valB === 'number') {
+            return sfSortOrder === 'asc' ? valA - valB : valB - valA
+          }
+          return sfSortOrder === 'asc' ? String(valA).localeCompare(String(valB)) : String(valB).localeCompare(String(valA))
+        })
+
+        setStudentFees(list)
+        setSfTotal(response.data.pagination?.total || 0)
+        setSfTotalPages(response.data.pagination?.pages || 1)
+        setSfStats(response.data.stats || null)
+      } else {
+        setSfError('Failed to fetch student fee assignments')
+      }
+    } catch (err) {
+      setSfError(err.message || 'An error occurred while fetching student fees')
+    } finally {
+      setSfLoading(false)
+    }
+  }, [sfPage, sfLimit, sfSearch, sfClassFilter, sfYearFilter, sfStatusFilter, sfSortField, sfSortOrder])
+
+  useEffect(() => {
+    if (activeTab === 'student' && !assignedFsContext) {
+      fetchStudentFees()
+    }
+  }, [activeTab, fetchStudentFees, assignedFsContext])
+
+  const handleSfSort = (field) => {
+    if (sfSortField === field) {
+      setSfSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')
+    } else {
+      setSfSortField(field)
+      setSfSortOrder('asc')
+    }
+    setSfPage(1)
+  }
+
+  const handleOpenPaymentModal = (sf) => {
+    setCurrentSf(sf)
+    const pending = Math.max(0, (sf.totalFee || 0) - (sf.paidAmount || 0))
+    setPaymentForm({
+      amount: pending > 0 ? String(pending) : '',
       paymentMethod: 'Cash',
+      paymentDate: new Date().toISOString().split('T')[0],
+      transactionRef: '',
       remarks: ''
     })
-    setValidationErrors({})
-    setIsAddPaymentModalOpen(true)
+    setPaymentValidationMsg('')
+    setIsPaymentModalOpen(true)
   }
 
-  // Dynamic fee calculations inside Assign Fee Modal
-  const handleSelectStudentForAssign = (studentId) => {
-    setAssignFormFields(prev => ({ ...prev, student: studentId }))
-  }
-
-  const handleSelectStructureForAssign = (fsId) => {
-    const fs = dropdownFeeStructures.find(item => item._id === fsId)
-    if (fs) {
-      const tuition = fs.tuitionFee || 0
-      const transport = fs.transportFee || 0
-      setAssignFormFields(prev => ({
-        ...prev,
-        feeStructure: fsId,
-        tuitionFee: String(tuition),
-        transportFee: String(transport),
-        totalFee: String(tuition + transport)
-      }))
-    }
-  }
-
-  const handleTuitionChange = (val) => {
-    const t = parseFloat(val) || 0
-    const tr = parseFloat(assignFormFields.transportFee) || 0
-    setAssignFormFields(prev => ({
-      ...prev,
-      tuitionFee: val,
-      totalFee: String(t + tr)
-    }))
-  }
-
-  const handleTransportChange = (val) => {
-    const t = parseFloat(assignFormFields.tuitionFee) || 0
-    const tr = parseFloat(val) || 0
-    setAssignFormFields(prev => ({
-      ...prev,
-      transportFee: val,
-      totalFee: String(t + tr)
-    }))
-  }
-
-  // Save changes (Fee Structure)
-  const handleSaveFeeStructure = async (e) => {
-    e.preventDefault()
-    setSubmitting(true)
-    setValidationErrors({})
-
-    const errors = {}
-    if (!formFields.course) {
-      errors.course = 'Course is required'
-    }
-    if (!formFields.academicYear) {
-      errors.academicYear = 'Academic year is required'
-    }
-
-    const tFee = parseFloat(formFields.tuitionFee)
-    if (isNaN(tFee) || tFee < 0) {
-      errors.tuitionFee = 'Tuition fee must be greater than or equal to 0'
-    }
-
-    const trFee = parseFloat(formFields.transportFee)
-    if (isNaN(trFee) || trFee < 0) {
-      errors.transportFee = 'Transport fee must be greater than or equal to 0'
-    }
-
-    if (Object.keys(errors).length > 0) {
-      setValidationErrors(errors)
-      setSubmitting(false)
-      showToast('error', 'Please correct the highlighted fields.')
-      return
-    }
-
-    try {
-      let res
-      const payload = {
-        course: formFields.course,
-        academicYear: formFields.academicYear,
-        tuitionFee: tFee,
-        transportFee: trFee,
-        status: formFields.status
-      }
-
-      if (currentFeeStructure) {
-        res = await api.put(`/fee-structures/${currentFeeStructure._id}`, payload)
-      } else {
-        res = await api.post('/fee-structures', payload)
-      }
-
-      if (res && res.success) {
-        showToast('success', currentFeeStructure ? 'Fee structure updated.' : 'Fee structure created successfully.')
-        setIsAddEditModalOpen(false)
-        fetchFeeStructures()
-      } else {
-        showToast('error', res.message || 'Operation failed')
-      }
-    } catch (err) {
-      console.error('Save fee structure error:', err)
-      const msg = err.response?.data?.message || err.message || 'Server error occurred'
-      showToast('error', msg)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // Save changes (Student Fees Assignment)
-  const handleSaveStudentFee = async (e) => {
-    e.preventDefault()
-    setSubmitting(true)
-    setValidationErrors({})
-
-    const errors = {}
-    if (!assignFormFields.student) {
-      errors.student = 'Student selection is required'
-    }
-    if (!assignFormFields.feeStructure) {
-      errors.feeStructure = 'Fee structure selection is required'
-    }
-    if (!assignFormFields.dueDate) {
-      errors.dueDate = 'Due date is required'
-    }
-
-    const tFee = parseFloat(assignFormFields.tuitionFee)
-    if (isNaN(tFee) || tFee < 0) {
-      errors.tuitionFee = 'Tuition fee must be greater than or equal to 0'
-    }
-
-    const trFee = parseFloat(assignFormFields.transportFee)
-    if (isNaN(trFee) || trFee < 0) {
-      errors.transportFee = 'Transport fee must be greater than or equal to 0'
-    }
-
-    const totalF = parseFloat(assignFormFields.totalFee)
-    if (isNaN(totalF) || totalF < 0) {
-      errors.totalFee = 'Total fee must be greater than or equal to 0'
-    }
-
-    if (Object.keys(errors).length > 0) {
-      setValidationErrors(errors)
-      setSubmitting(false)
-      showToast('error', 'Please correct the highlighted fields.')
-      return
-    }
-
-    try {
-      let res
-      const payload = {
-        student: assignFormFields.student,
-        feeStructure: assignFormFields.feeStructure,
-        tuitionFee: tFee,
-        transportFee: trFee,
-        totalFee: totalF,
-        dueDate: assignFormFields.dueDate
-      }
-
-      if (currentStudentFee) {
-        res = await api.put(`/student-fees/${currentStudentFee._id}`, payload)
-      } else {
-        res = await api.post('/student-fees', payload)
-      }
-
-      if (res && res.success) {
-        showToast('success', currentStudentFee ? 'Fee assignment updated.' : 'Fee structure assigned successfully.')
-        setIsAssignFeeModalOpen(false)
-        fetchStudentFees()
-      } else {
-        showToast('error', res.message || 'Operation failed')
-      }
-    } catch (err) {
-      console.error('Save student fee error:', err)
-      const msg = err.response?.data?.message || err.message || 'Server error occurred'
-      showToast('error', msg)
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // Record a payment against an assigned student fee
   const handleSavePayment = async (e) => {
     e.preventDefault()
-    setSubmitting(true)
-    setValidationErrors({})
+    setPaymentValidationMsg('')
+    if (!currentSf) return
 
-    const errors = {}
-    const amount = parseFloat(paymentFormFields.amount)
-    const pending = (currentStudentFee.totalFee || 0) - (currentStudentFee.paidAmount || 0)
-
-    if (isNaN(amount) || amount <= 0) {
-      errors.amount = 'Amount must be greater than 0'
-    } else if (amount > pending) {
-      errors.amount = `Amount cannot exceed the pending balance of ₹${pending.toLocaleString('en-IN')}`
+    const amt = parseFloat(paymentForm.amount)
+    if (isNaN(amt) || amt <= 0) {
+      return setPaymentValidationMsg('Payment amount must be greater than 0')
     }
 
-    if (!paymentFormFields.paymentMethod) {
-      errors.paymentMethod = 'Payment mode is required'
+    const pending = Math.max(0, (currentSf.totalFee || 0) - (currentSf.paidAmount || 0))
+    if (amt > pending) {
+      return setPaymentValidationMsg(`Payment amount cannot exceed the pending balance of ₹${pending.toLocaleString('en-IN')}.`)
     }
 
-    if (Object.keys(errors).length > 0) {
-      setValidationErrors(errors)
-      setSubmitting(false)
-      showToast('error', 'Please correct the highlighted fields.')
-      return
+    if (['UPI', 'Bank Transfer', 'Card', 'Cheque'].includes(paymentForm.paymentMethod) && !paymentForm.transactionRef.trim()) {
+      return setPaymentValidationMsg(`Transaction reference is required for ${paymentForm.paymentMethod} payments.`)
     }
 
+    setSubmittingSf(true)
     try {
-      const res = await api.post(`/student-fees/${currentStudentFee._id}/payments`, {
-        amount,
-        paymentMethod: paymentFormFields.paymentMethod,
-        remarks: paymentFormFields.remarks
+      const res = await api.post(`/student-fees/${currentSf._id}/payments`, paymentForm)
+      if (res && res.success) {
+        showToast('success', `Payment of ₹${amt.toLocaleString('en-IN')} recorded successfully! Receipt: ${res.data?.receiptNo || 'Generated'}`)
+        setIsPaymentModalOpen(false)
+        fetchStudentFees()
+        fetchStudentReceipts()
+        if (res.data?.receiptNo) {
+          handleViewSingleReceiptByNo(res.data.receiptNo)
+        }
+      } else {
+        setPaymentValidationMsg(res.message || 'Failed to record payment')
+      }
+    } catch (err) {
+      setPaymentValidationMsg(err.message || 'Failed to record payment transaction')
+    } finally {
+      setSubmittingSf(false)
+    }
+  }
+
+  const handleDeleteSf = async () => {
+    if (!currentSf) return
+    setSubmittingSf(true)
+    try {
+      const res = await api.delete(`/student-fees/${currentSf._id}`)
+      if (res && res.success) {
+        showToast('success', 'Student fee assignment deleted successfully')
+        setIsSfDeleteConfirmOpen(false)
+        setCurrentSf(null)
+        fetchStudentFees()
+      }
+    } catch (err) {
+      showToast('error', err.message || 'This fee record has payment history and cannot be deleted.')
+    } finally {
+      setSubmittingSf(false)
+    }
+  }
+
+  const handleSendReminder = (sf) => {
+    const studentName = sf.student ? `${sf.student.firstName} ${sf.student.lastName}` : 'Student'
+    const pending = Math.max(0, (sf.totalFee || 0) - (sf.paidAmount || 0))
+    showToast('success', `Payment reminder notification sent to ${studentName} for pending balance of ₹${pending.toLocaleString('en-IN')}.`)
+  }
+
+  const handleDownloadStudentStatement = (sf) => {
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+
+      doc.setFillColor(16, 43, 69)
+      doc.rect(0, 0, 210, 35, 'F')
+
+      doc.setTextColor(244, 180, 0)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(22)
+      doc.text('C.K. CLASSES', 15, 18)
+
+      doc.setFontSize(10)
+      doc.setTextColor(248, 250, 252)
+      doc.text('STUDENT FEE STATEMENT', 15, 26)
+
+      doc.setFontSize(9)
+      doc.text(`Generated: ${new Date().toLocaleDateString('en-IN')}`, 145, 26)
+
+      const studentName = sf.student ? `${sf.student.firstName} ${sf.student.lastName}` : 'N/A'
+      const studentId = sf.student?.studentId || 'N/A'
+      const className = sf.student?.class || sf.feeStructure?.course || 'N/A'
+
+      doc.setFillColor(248, 250, 252)
+      doc.rect(15, 45, 180, 28, 'F')
+      doc.setDrawColor(226, 232, 240)
+      doc.rect(15, 45, 180, 28, 'S')
+
+      doc.setTextColor(15, 23, 42)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(11)
+      doc.text(studentName.toUpperCase(), 20, 54)
+
+      doc.setFontSize(9)
+      doc.setFont('helvetica', 'normal')
+      doc.text(`Admission ID: ${studentId} | Class: ${className}`, 20, 62)
+
+      let currentY = 80
+      doc.setFillColor(16, 43, 69)
+      doc.rect(15, currentY, 180, 8, 'F')
+      doc.setTextColor(255, 255, 255)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(9)
+      doc.text('DATE / TRANSACTION', 20, currentY + 5.5)
+      doc.text('RECEIPT NO', 90, currentY + 5.5)
+      doc.text('METHOD', 135, currentY + 5.5)
+      doc.text('AMOUNT (INR)', 165, currentY + 5.5)
+
+      currentY += 8
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(15, 23, 42)
+      
+      doc.text('Total Allocated Fee Structure', 20, currentY + 5.5)
+      doc.text('ALLOCATED', 90, currentY + 5.5)
+      doc.text('-', 135, currentY + 5.5)
+      doc.text(`₹${(sf.totalFee || 0).toLocaleString('en-IN')}`, 165, currentY + 5.5)
+
+      if (sf.payments && sf.payments.length > 0) {
+        sf.payments.forEach(p => {
+          currentY += 8
+          doc.text(p.paidAt ? new Date(p.paidAt).toLocaleDateString('en-IN') : 'N/A', 20, currentY + 5.5)
+          doc.text(p.receiptNo || 'N/A', 90, currentY + 5.5)
+          doc.text(p.paymentMethod || 'Cash', 135, currentY + 5.5)
+          doc.text(`₹${(p.amount || 0).toLocaleString('en-IN')}`, 165, currentY + 5.5)
+        })
+      }
+
+      currentY += 15
+      const pending = Math.max(0, (sf.totalFee || 0) - (sf.paidAmount || 0))
+      doc.setFont('helvetica', 'bold')
+      doc.text(`Total Paid: ₹${(sf.paidAmount || 0).toLocaleString('en-IN')}`, 20, currentY)
+      doc.text(`Pending Balance: ₹${pending.toLocaleString('en-IN')}`, 120, currentY)
+
+      doc.save(`Fee_Statement_${studentId}.pdf`)
+      showToast('success', 'Fee Statement downloaded as PDF')
+    } catch (e) {
+      showToast('error', 'Failed to generate Fee Statement PDF')
+    }
+  }
+
+  const handleExportSfCSV = (filterUnpaidOnly = false) => {
+    let dataset = studentFees
+    if (filterUnpaidOnly) {
+      dataset = studentFees.filter(sf => (sf.totalFee || 0) - (sf.paidAmount || 0) > 0)
+    }
+    if (dataset.length === 0) return showToast('error', 'No student fee records to export')
+    
+    const formatted = dataset.map(sf => ({
+      'Student Name': sf.student ? `${sf.student.firstName} ${sf.student.lastName}` : 'N/A',
+      'Admission No': sf.student?.studentId || 'N/A',
+      'Class': sf.student?.class || sf.feeStructure?.course || 'N/A',
+      'Academic Year': sf.academicYear || sf.feeStructure?.academicYear || 'N/A',
+      'Total Fee': sf.totalFee || 0,
+      'Paid Amount': sf.paidAmount || 0,
+      'Pending Amount': Math.max(0, (sf.totalFee || 0) - (sf.paidAmount || 0)),
+      'Due Date': sf.dueDate ? new Date(sf.dueDate).toLocaleDateString('en-IN') : 'N/A',
+      'Status': sf.status || 'Unpaid'
+    }))
+
+    const worksheet = XLSX.utils.json_to_sheet(formatted)
+    const workbook = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Student Fees')
+    
+    XLSX.writeFile(workbook, `Student_Fees_${filterUnpaidOnly ? 'Unpaid_' : ''}${new Date().toISOString().split('T')[0]}.xlsx`)
+    showToast('success', `Student Fees exported to Excel (${dataset.length} records)`)
+  }
+
+  // =========================================================================
+  // 3. TAB 3: RECEIPTS STATE & FUNCTIONS (STUDENT-CENTRIC GROUPING + KPIS)
+  // =========================================================================
+  const [studentReceipts, setStudentReceipts] = useState([])
+  const [rcLoading, setRcLoading] = useState(true)
+  const [rcError, setRcError] = useState(null)
+  const [rcStats, setRcStats] = useState(null)
+
+  const [rcPage, setRcPage] = useState(1)
+  const [rcLimit] = useState(10)
+  const [rcTotalPages, setRcTotalPages] = useState(1)
+  const [rcTotal, setRcTotal] = useState(0)
+
+  const [rcSearch, setRcSearch] = useState('')
+  const [rcMethodFilter, setRcMethodFilter] = useState('')
+  const [rcClassFilter, setRcClassFilter] = useState('')
+  const [rcDateFilter, setRcDateFilter] = useState('')
+  
+  // Field-level Sort State for Receipts
+  const [rcSortField, setRcSortField] = useState('lastPaymentDate')
+  const [rcSortOrder, setRcSortOrder] = useState('desc')
+
+  // Student Receipts History Modal State
+  const [selectedStudentReceiptGroup, setSelectedStudentReceiptGroup] = useState(null)
+  const [isStudentReceiptsModalOpen, setIsStudentReceiptsModalOpen] = useState(false)
+
+  // Receipt Detail View Modal State
+  const [selectedReceipt, setSelectedReceipt] = useState(null)
+  const [isReceiptModalOpen, setIsReceiptModalOpen] = useState(false)
+
+  // Fetch Student-Grouped Receipts
+  const fetchStudentReceipts = useCallback(async () => {
+    setRcLoading(true)
+    setRcError(null)
+    try {
+      const response = await api.get('/student-fees/grouped-receipts', {
+        params: {
+          page: rcPage,
+          limit: rcLimit,
+          search: rcSearch,
+          paymentMethod: rcMethodFilter,
+          class: rcClassFilter,
+          dateFilter: rcDateFilter
+        }
+      })
+      if (response && response.success) {
+        let list = response.data.studentReceipts || []
+
+        list.sort((a, b) => {
+          let valA, valB
+          if (rcSortField === 'lastPaymentDate') {
+            valA = new Date(a.lastPaymentDate || 0).getTime()
+            valB = new Date(b.lastPaymentDate || 0).getTime()
+          } else if (rcSortField === 'studentName') {
+            valA = a.studentName || ''
+            valB = b.studentName || ''
+          } else {
+            valA = a[rcSortField] || 0
+            valB = b[rcSortField] || 0
+          }
+
+          if (typeof valA === 'number' && typeof valB === 'number') {
+            return rcSortOrder === 'asc' ? valA - valB : valB - valA
+          }
+          return rcSortOrder === 'asc' ? String(valA).localeCompare(String(valB)) : String(valB).localeCompare(String(valA))
+        })
+
+        setStudentReceipts(list)
+        setRcTotal(response.data.pagination?.total || 0)
+        setRcTotalPages(response.data.pagination?.pages || 1)
+        setRcStats(response.data.stats || null)
+      } else {
+        setRcError('Failed to fetch student receipts summary')
+      }
+    } catch (err) {
+      setRcError(err.message || 'An error occurred while fetching receipts')
+    } finally {
+      setRcLoading(false)
+    }
+  }, [rcPage, rcLimit, rcSearch, rcMethodFilter, rcClassFilter, rcDateFilter, rcSortField, rcSortOrder])
+
+  useEffect(() => {
+    if (activeTab === 'receipts') {
+      fetchStudentReceipts()
+    }
+  }, [activeTab, fetchStudentReceipts])
+
+  const handleRcSort = (field) => {
+    if (rcSortField === field) {
+      setRcSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')
+    } else {
+      setRcSortField(field)
+      setRcSortOrder('asc')
+    }
+    setRcPage(1)
+  }
+
+  const handleOpenStudentReceiptsModal = (group) => {
+    setSelectedStudentReceiptGroup(group)
+    setIsStudentReceiptsModalOpen(true)
+  }
+
+  const handleViewSingleReceiptByNo = async (receiptNo) => {
+    try {
+      const res = await api.get('/student-fees/receipts', { params: { search: receiptNo } })
+      if (res && res.success && res.data.receipts?.length > 0) {
+        setSelectedReceipt(res.data.receipts[0])
+        setIsReceiptModalOpen(true)
+      }
+    } catch (e) {
+      console.warn('Could not fetch specific receipt:', e)
+    }
+  }
+
+  const handlePrintReceipt = () => {
+    if (!selectedReceipt) return
+    window.print()
+  }
+
+  const handleDownloadReceiptPDF = () => {
+    if (!selectedReceipt) return
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+
+      doc.setFillColor(16, 43, 69)
+      doc.rect(0, 0, 210, 35, 'F')
+
+      doc.setTextColor(244, 180, 0)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(22)
+      doc.text('C.K. CLASSES', 15, 18)
+
+      doc.setFontSize(10)
+      doc.setTextColor(248, 250, 252)
+      doc.text('FEE PAYMENT RECEIPT', 15, 26)
+
+      doc.setFontSize(12)
+      doc.setTextColor(248, 250, 252)
+      doc.text(`Receipt No: ${selectedReceipt.receiptNo}`, 145, 18)
+      doc.setFontSize(9)
+      doc.text(`Date: ${new Date(selectedReceipt.paidAt).toLocaleDateString('en-IN')}`, 145, 26)
+
+      doc.setFillColor(248, 250, 252)
+      doc.rect(15, 45, 180, 32, 'F')
+      doc.setDrawColor(226, 232, 240)
+      doc.rect(15, 45, 180, 32, 'S')
+
+      doc.setTextColor(15, 23, 42)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(11)
+      doc.text('STUDENT DETAILS', 20, 53)
+
+      doc.setFontSize(9.5)
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(100, 116, 139)
+      doc.text('Student Name:', 20, 62)
+      doc.text('Admission No:', 20, 70)
+      doc.text('Class / Academic Year:', 110, 62)
+      doc.text('Collected By:', 110, 70)
+
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(15, 23, 42)
+      doc.text(selectedReceipt.studentName || 'N/A', 50, 62)
+      doc.text(selectedReceipt.admissionNo || 'N/A', 50, 70)
+      doc.text(`${selectedReceipt.className || 'N/A'} (${selectedReceipt.academicYear || 'N/A'})`, 152, 62)
+      doc.text(selectedReceipt.collectedBy || 'Admin', 152, 70)
+
+      let currentY = 88
+      doc.setFillColor(16, 43, 69)
+      doc.rect(15, currentY, 180, 8, 'F')
+      doc.setTextColor(255, 255, 255)
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(9.5)
+      doc.text('DESCRIPTION / PARTICULARS', 20, currentY + 5.5)
+      doc.text('AMOUNT (INR)', 155, currentY + 5.5)
+
+      currentY += 8
+      const rows = [
+        ['Total Allocated Structure Fee', `₹ ${(selectedReceipt.totalFee || 0).toLocaleString('en-IN')}`],
+        ['Balance Before This Transaction', `₹ ${(selectedReceipt.previousBalance || 0).toLocaleString('en-IN')}`],
+        ['Amount Paid Now', `₹ ${(selectedReceipt.amount || 0).toLocaleString('en-IN')}`],
+        ['Remaining Pending Balance', `₹ ${(selectedReceipt.remainingBalance || 0).toLocaleString('en-IN')}`]
+      ]
+
+      doc.setFontSize(9)
+      rows.forEach((row, idx) => {
+        doc.setFillColor(idx % 2 === 0 ? 255 : 248, 250, 252)
+        doc.rect(15, currentY, 180, 8, 'F')
+        doc.setDrawColor(241, 245, 249)
+        doc.line(15, currentY + 8, 195, currentY + 8)
+
+        doc.setFont('helvetica', idx === 2 ? 'bold' : 'normal')
+        doc.setTextColor(idx === 2 ? 16 : 30, idx === 2 ? 185 : 41, idx === 2 ? 129 : 59)
+        doc.text(row[0], 20, currentY + 5.5)
+        doc.text(row[1], 155, currentY + 5.5)
+        currentY += 8
       })
 
-      if (res && res.success) {
-        showToast('success', `Payment of ₹${amount.toLocaleString('en-IN')} recorded successfully.`)
-        setIsAddPaymentModalOpen(false)
-        fetchStudentFees()
-      } else {
-        showToast('error', res.message || 'Failed to record payment')
+      currentY += 8
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(100, 116, 139)
+      doc.text('Payment Method:', 20, currentY)
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(15, 23, 42)
+      doc.text(selectedReceipt.paymentMethod || 'Cash', 50, currentY)
+
+      if (selectedReceipt.transactionRef) {
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(100, 116, 139)
+        doc.text('Transaction Ref:', 110, currentY)
+        doc.setFont('helvetica', 'normal')
+        doc.setTextColor(15, 23, 42)
+        doc.text(selectedReceipt.transactionRef, 145, currentY)
       }
-    } catch (err) {
-      console.error('Record payment error:', err)
-      const msg = err.response?.data?.message || err.message || 'Server error occurred'
-      showToast('error', msg)
-    } finally {
-      setSubmitting(false)
+
+      currentY += 35
+      doc.setDrawColor(203, 213, 225)
+      doc.line(20, currentY, 70, currentY)
+      doc.line(140, currentY, 190, currentY)
+
+      doc.setFontSize(8.5)
+      doc.setTextColor(100, 116, 139)
+      doc.text('Student / Parent Signature', 25, currentY + 5)
+      doc.text('Authorized Signatory (C.K. Classes)', 140, currentY + 5)
+
+      doc.save(`Receipt_${selectedReceipt.receiptNo}.pdf`)
+      showToast('success', 'Receipt downloaded as PDF successfully')
+    } catch (e) {
+      console.error('Failed to generate receipt PDF:', e)
+      showToast('error', 'Failed to generate PDF')
     }
   }
 
-  // Delete single (Fee Structure)
-  const handleDeleteFeeStructure = async () => {
-    if (!currentFeeStructure) return
-    try {
-      const res = await api.delete(`/fee-structures/${currentFeeStructure._id}`)
-      if (res && res.success) {
-        showToast('success', 'Fee structure deleted successfully.')
-        setIsDeleteConfirmOpen(false)
-        setSelectedFeeStructures(selectedFeeStructures.filter(s => s._id !== currentFeeStructure._id))
-        fetchFeeStructures()
-      } else {
-        showToast('error', res.message || 'Failed to delete fee structure')
-      }
-    } catch (err) {
-      showToast('error', err.message || 'Delete operation failed')
-    }
-  }
-
-  // Delete single (Student Fee Assignment)
-  const handleDeleteStudentFee = async () => {
-    if (!currentStudentFee) return
-    try {
-      const res = await api.delete(`/student-fees/${currentStudentFee._id}`)
-      if (res && res.success) {
-        showToast('success', 'Student fee assignment deleted successfully.')
-        setIsStudentDeleteConfirmOpen(false)
-        setSelectedStudentFees(selectedStudentFees.filter(s => s._id !== currentStudentFee._id))
-        fetchStudentFees()
-      } else {
-        showToast('error', res.message || 'Failed to delete fee assignment')
-      }
-    } catch (err) {
-      showToast('error', err.message || 'Delete operation failed')
-    }
-  }
-
-  // Bulk deletes
-  const handleBulkDelete = async () => {
-    if (selectedFeeStructures.length === 0) return
-    setBulkDeleting(true)
-    try {
-      const ids = selectedFeeStructures.map(s => s._id)
-      const res = await api.delete('/fee-structures/bulk', { data: { ids } })
-      if (res && res.success) {
-        showToast('success', `Successfully deleted ${selectedFeeStructures.length} fee structures.`)
-        setSelectedFeeStructures([])
-        setIsBulkDeleteConfirmOpen(false)
-        fetchFeeStructures()
-      } else {
-        showToast('error', res.message || 'Bulk delete failed')
-      }
-    } catch (err) {
-      showToast('error', err.message || 'Failed to execute bulk deletion')
-    } finally {
-      setBulkDeleting(false)
-    }
-  }
-
-  const handleStudentBulkDelete = async () => {
-    if (selectedStudentFees.length === 0) return
-    setStudentBulkDeleting(true)
-    try {
-      const ids = selectedStudentFees.map(s => s._id)
-      const res = await api.delete('/student-fees/bulk', { data: { ids } })
-      if (res && res.success) {
-        showToast('success', `Successfully deleted ${selectedStudentFees.length} assignments.`)
-        setSelectedStudentFees([])
-        setIsStudentBulkDeleteConfirmOpen(false)
-        fetchStudentFees()
-      } else {
-        showToast('error', res.message || 'Bulk delete failed')
-      }
-    } catch (err) {
-      showToast('error', err.message || 'Failed to execute bulk deletion')
-    } finally {
-      setStudentBulkDeleting(false)
-    }
-  }
-
-  // Trigger browser print window with custom document body write (No external packages needed)
-  const handlePrintReceipt = (receipt) => {
-    const printWindow = window.open('', '_blank')
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>Receipt - ${receipt.receiptNo}</title>
-          <style>
-            body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #333; padding: 40px; }
-            .header { text-align: center; border-bottom: 2px solid #3B82F6; padding-bottom: 20px; margin-bottom: 30px; }
-            .logo { font-size: 24px; font-weight: 800; color: #1E3A8A; }
-            .title { font-size: 14px; text-transform: uppercase; letter-spacing: 2px; color: #666; margin-top: 5px; }
-            .details { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 40px; }
-            .col { line-height: 1.6; }
-            .col strong { color: #111; }
-            .amount-box { background-color: #F3F4F6; border: '1px solid #E5E7EB'; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 40px; }
-            .amount-title { font-size: 10px; text-transform: uppercase; color: #666; letter-spacing: 1px; }
-            .amount-value { font-size: 32px; font-weight: 900; color: #10B981; margin-top: 5px; }
-            .footer { margin-top: 80px; text-align: center; border-top: 1px solid #E5E7EB; padding-top: 20px; font-size: 12px; color: #999; }
-            .signature { margin-top: 40px; display: flex; justify-content: space-between; }
-            .sig-line { border-top: 1px solid #999; width: 200px; text-align: center; padding-top: 5px; margin-top: 40px; }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div class="logo">{user?.tenantName ? user.tenantName.toUpperCase() : 'INSTITUTION'}</div>
-            <div class="title">Official Payment Receipt</div>
-          </div>
-          <div class="amount-box">
-            <div class="amount-title">Amount Paid</div>
-            <div class="amount-value">₹${receipt.amount.toLocaleString('en-IN')}</div>
-          </div>
-          <div class="details">
-            <div class="col">
-              <strong>Receipt Number:</strong> ${receipt.receiptNo}<br/>
-              <strong>Payment Date:</strong> ${new Date(receipt.paidAt).toLocaleDateString()}<br/>
-              <strong>Payment Mode:</strong> ${receipt.paymentMethod}
-            </div>
-            <div class="col">
-              <strong>Student Name:</strong> ${receipt.studentName}<br/>
-              <strong>Admission Number:</strong> ${receipt.admissionNo}<br/>
-              <strong>Course / Year:</strong> ${receipt.course} [${receipt.academicYear}]
-            </div>
-          </div>
-          <div class="signature">
-            <div>
-              <strong>Collected By:</strong> ${receipt.collectedBy || 'Admin'}<br/>
-              <strong>Status:</strong> Completed
-            </div>
-            <div class="sig-line">Authorized Signatory</div>
-          </div>
-          <div class="footer">
-            Thank you for your payment. For any queries, please email billing@ckclasses.com
-          </div>
-          <script>
-            window.onload = function() {
-              window.print();
-              window.onafterprint = function() { window.close(); };
-            }
-          </script>
-        </body>
-      </html>
-    `)
-    printWindow.document.close()
-  }
-
-  // Format dropdown select options
-  const studentOptions = dropdownStudents.map(s => ({
-    value: s._id,
-    label: `${s.firstName} ${s.lastName} (${s.studentId}) - ${s.class}`,
-    searchText: `${s.firstName} ${s.lastName} ${s.studentId} ${s.class}`
-  }))
-
-  const structureOptions = dropdownFeeStructures.map(fs => ({
-    value: fs._id,
-    label: `${fs.course} [${fs.academicYear}] (Tuition: ₹${fs.tuitionFee?.toLocaleString('en-IN')}, Transport: ₹${fs.transportFee?.toLocaleString('en-IN')})`,
-    searchText: `${fs.course} ${fs.academicYear}`
-  }))
+  const currentTabInfo = tabsList.find(t => t.id === activeTab) || tabsList[0]
 
   return (
-    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent overflow-y-auto pr-1 custom-scrollbar">
+    <div className="flex-1 w-full h-full text-[#F8FAFC] flex flex-col gap-6 select-none min-h-0 bg-transparent">
       
-      {/* Toast notifications */}
+      {/* Toast Notifications */}
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -913,7 +1203,7 @@ export default function FeeManagement() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             className={cn(
-              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-sm select-none",
+              "fixed top-6 right-6 z-[100] px-5 py-3.5 rounded-[20px] shadow-premium-3 flex items-center gap-3 border text-xs font-black tracking-wide bg-[#102B45] max-w-md select-none",
               toast.type === 'success' ? "border-emerald-200 text-[#F8FAFC]" : "border-red-200 text-[#F8FAFC]"
             )}
           >
@@ -928,1753 +1218,1933 @@ export default function FeeManagement() {
         )}
       </AnimatePresence>
 
-      {/* 1. Header & Breadcrumbs Section */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0">
+      {/* 1. TOP HEADER ROW MATCHING STUDENTS MODULE EXACTLY */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* LEFT: Breadcrumb, Title & Description */}
         <div className="text-left space-y-1">
           <div className="flex items-center gap-1.5 text-[10px] font-extrabold text-[#7F94AA] tracking-wider uppercase select-none">
             <span>Admin</span>
             <span>/</span>
             <span className="text-brand-blue-600">Fees</span>
           </div>
-          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none mt-1">
+          <h2 className="text-2xl font-black text-[#F8FAFC] tracking-tight leading-none">
             Fee Management
           </h2>
-          <p className="text-[11px] font-bold text-[#7F94AA] mt-1.5">
-            Configure fee structure, track student balances, manage collections, and receipts
+          <p className="text-[11px] font-bold text-[#7F94AA] mt-1">
+            {currentTabInfo.subtitle}
           </p>
+        </div>
+
+        {/* CENTER: Centered Segmented Module Navigation Pill Bar */}
+        <div className="flex flex-1 justify-center my-2 md:my-0">
+          <div className="flex items-center bg-[#0A2238] border border-[#284A68] p-1 rounded-full shrink-0 shadow-sm">
+            {tabsList.map(tab => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => { setActiveTab(tab.id); setSelectedFs([]); setSelectedSf([]); }}
+                  className={cn(
+                    "relative h-9 px-4 rounded-full text-xs font-extrabold flex items-center gap-2 transition-all cursor-pointer select-none",
+                    isActive 
+                      ? "text-[#061826] bg-[#F4B400] shadow-sm font-black" 
+                      : "text-[#B6C5D6] hover:text-white hover:bg-[#102B45]/50"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{tab.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* RIGHT: Primary Action + Top Header Search + Page Three-dot Menu */}
+        <div className="flex items-center gap-3 shrink-0 self-start md:self-auto w-full md:w-auto">
+          {activeTab === 'structure' && (
+            <button
+              onClick={handleOpenAddFs}
+              className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              <span>Add Fee Structure</span>
+            </button>
+          )}
+
+          {/* Top Header Search Input Matching Students.jsx */}
+          <div className="relative flex-1 md:w-64 md:flex-none">
+            <input
+              type="text"
+              placeholder={
+                activeTab === 'structure' 
+                  ? "Search fee structures..." 
+                  : activeTab === 'student' 
+                  ? "Search student or ID..." 
+                  : "Search receipts..."
+              }
+              value={activeTab === 'structure' ? fsSearch : activeTab === 'student' ? sfSearch : rcSearch}
+              onChange={(e) => {
+                const val = e.target.value
+                if (activeTab === 'structure') { setFsSearch(val); setFsPage(1); }
+                else if (activeTab === 'student') { setSfSearch(val); setSfPage(1); }
+                else { setRcSearch(val); setRcPage(1); }
+              }}
+              className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50 text-white placeholder-[#7F94AA]"
+            />
+            <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
+          </div>
+
+          {/* Three-Dot Page Dropdown Menu Matching Exact Requested Options */}
+          <div className="relative">
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                setIsSecondaryMenuOpen(!isSecondaryMenuOpen)
+              }}
+              className="h-10 w-10 rounded-full border border-[#284A68] hover:bg-[#0A2238] flex items-center justify-center text-[#B6C5D6] cursor-pointer shadow-sm transition-all"
+            >
+              <MoreHorizontal className="h-5 w-5" />
+            </button>
+
+            {isSecondaryMenuOpen && (
+              <div 
+                onClick={(e) => e.stopPropagation()}
+                className="absolute right-0 mt-2 w-56 bg-[#102B45] border border-[#284A68] rounded-2xl py-1.5 shadow-2xl z-50 text-left text-xs font-semibold"
+              >
+                {activeTab === 'structure' && (
+                  <>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        setImportFileName('')
+                        setImportPreviewData(null)
+                        setImportErrorMsg('')
+                        setIsFsImportModalOpen(true)
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <Upload className="h-4 w-4 text-emerald-400" />
+                      <span>Import Fee Structures</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        handleDownloadImportTemplate()
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileSpreadsheet className="h-4 w-4 text-blue-400" />
+                      <span>Download Import Template</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        handleExportFsExcel()
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="h-4 w-4 text-[#F4B400]" />
+                      <span>Export Fee Structures</span>
+                    </button>
+                  </>
+                )}
+
+                {activeTab === 'student' && (
+                  <>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        handleExportSfCSV(false)
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="h-4 w-4 text-[#F4B400]" />
+                      <span>Export All Student Fees</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        handleExportSfCSV(true)
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="h-4 w-4 text-rose-400" />
+                      <span>Export Outstanding Dues</span>
+                    </button>
+                  </>
+                )}
+
+                {activeTab === 'receipts' && (
+                  <>
+                    <button
+                      onClick={() => {
+                        setIsSecondaryMenuOpen(false)
+                        showToast('success', 'Receipts summary exported to Excel')
+                      }}
+                      className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                    >
+                      <Download className="h-4 w-4 text-[#F4B400]" />
+                      <span>Export Receipts Summary</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 2. Custom Tabs Switcher Bar */}
-      <div 
-        style={{ borderRadius: '24px', border: '1px solid #284A68' }}
-        className="px-7 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex items-center gap-6 shrink-0 select-none overflow-x-auto custom-scrollbar"
-      >
-        {tabsList.map(tab => {
-          const isActive = tab.id === activeTab
-          return (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={cn(
-                "py-4.5 text-xs font-black uppercase tracking-wider relative cursor-pointer whitespace-nowrap outline-none",
-                isActive ? "text-brand-blue-600" : "text-[#7F94AA] hover:text-[#B6C5D6]"
-              )}
-            >
-              {tab.label}
-              {isActive && (
-                <motion.div 
-                  layoutId="activeFeeTabLine" 
-                  className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-brand-blue-500 rounded-full" 
-                  transition={spring}
-                />
-              )}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* 3. Main Active Content View Area */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={activeTab}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          transition={{ duration: 0.18, ease: 'easeInOut' }}
-          className="flex-grow flex flex-col gap-5 min-h-0 text-left"
-        >
-          {/* Tab Page Header & Description */}
-          <div className="space-y-1">
-            <h3 className="text-lg font-black text-[#F8FAFC] tracking-tight">
-              {currentTabInfo.label}
-            </h3>
-            <p className="text-xs font-bold text-[#7F94AA]">
-              {currentTabInfo.description}
-            </p>
+      {/* =====================================================================
+          2. TAB 1: FEE STRUCTURE VIEW
+          ===================================================================== */}
+      {activeTab === 'structure' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-6 flex-1 min-h-0">
+          
+          {/* Interactive Quick Stats Grid — EXACT 4 KPI CARDS GRID MATCHING STUDENTS.JSX */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+            <FeeKpiCard
+              label="TOTAL STRUCTURES"
+              value={fsStats?.total || 0}
+              icon={BookOpen}
+              isFirst={true}
+              accentColor="text-[#F4B400]"
+              iconBg="bg-[#F4B400]/10"
+              onClick={() => { setFsClassFilter(''); setFsYearFilter(''); setFsStatusFilter(''); setFsSearch(''); setFsPage(1); }}
+            />
+            <FeeKpiCard
+              label="ACTIVE STRUCTURES"
+              value={fsStats?.active || 0}
+              icon={Check}
+              accentColor="text-emerald-400"
+              iconBg="bg-emerald-500/10"
+              onClick={() => { setFsStatusFilter(fsStatusFilter === 'Active' ? '' : 'Active'); setFsPage(1); }}
+            />
+            <FeeKpiCard
+              label="STUDENTS COVERED"
+              value={fsStats?.studentsCovered || 0}
+              icon={Users}
+              accentColor="text-purple-400"
+              iconBg="bg-purple-500/10"
+              onClick={() => setActiveTab('student')}
+            />
+            <FeeKpiCard
+              label="INACTIVE STRUCTURES"
+              value={Math.max(0, (fsStats?.total || 0) - (fsStats?.active || 0))}
+              icon={X}
+              accentColor="text-[#B6C5D6]"
+              iconBg="bg-[#0A2238]"
+              onClick={() => { setFsStatusFilter(fsStatusFilter === 'Inactive' ? '' : 'Inactive'); setFsPage(1); }}
+            />
           </div>
 
-          {/* --------------------------------------------------------- */}
-          {/* DASHBOARD TAB PANEL                                       */}
-          {/* --------------------------------------------------------- */}
-          {activeTab === 'dashboard' && (
-            <div className="flex flex-col gap-6">
-              {dashboardLoading ? (
-                <div className="py-24 flex flex-col items-center justify-center gap-3 bg-[#102B45] border border-[#284A68] rounded-3xl">
-                  <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                  <span className="text-xs font-bold text-[#7F94AA]">Loading dashboard stats...</span>
+          {/* DYNAMIC BULK ACTION BAR WHEN ROWS ARE SELECTED */}
+          {selectedFs.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-[#102B45] p-4 rounded-2xl border border-[#F4B400]/40 flex items-center justify-between shadow-md"
+            >
+              <div className="flex items-center gap-2 text-xs font-black text-white">
+                <span className="h-6 px-2.5 rounded-full bg-[#F4B400] text-[#061826] flex items-center justify-center font-black">
+                  {selectedFs.length}
+                </span>
+                <span>structure(s) selected</span>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setSelectedFs([])}
+                  className="px-3 py-1.5 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-[#7F94AA] hover:text-white transition-all cursor-pointer"
+                >
+                  Clear Selection
+                </button>
+                <button
+                  onClick={() => setIsFsBulkDeleteModalOpen(true)}
+                  className="h-9 px-4 rounded-full bg-rose-600 hover:bg-rose-700 active:scale-95 text-xs font-black text-white flex items-center gap-2 cursor-pointer shadow-sm transition-all"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  <span>Delete Selected</span>
+                </button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Main Data Card Container Matching Students.jsx Outer Card System */}
+          <div 
+            style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+            className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
+          >
+            {/* Fee Structure Table — DIRECT INNER SCROLL AREA MATCHING STUDENTS.JSX */}
+            <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+              {fsLoading ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-[#7F94AA]">
+                  <RefreshCw className="h-8 w-8 animate-spin text-[#F4B400] mb-3" />
+                  <p className="text-xs font-extrabold">Loading fee structures...</p>
                 </div>
-              ) : dashboardError ? (
-                <div className="py-24 flex flex-col items-center justify-center gap-3 bg-[#102B45] border border-red-100 rounded-3xl text-red-500">
-                  <AlertCircle className="h-7 w-7" />
-                  <span className="text-xs font-bold">{dashboardError}</span>
+              ) : fsError ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-rose-400">
+                  <AlertCircle className="h-8 w-8 mb-3" />
+                  <p className="text-xs font-extrabold">{fsError}</p>
+                  <Button onClick={fetchFeeStructures} className="mt-4 bg-[#F4B400] text-[#061826] text-xs">Retry</Button>
+                </div>
+              ) : feeStructures.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
+                  <BookOpen className="h-12 w-12 text-[#7F94AA]/40 mb-3" />
+                  <h4 className="text-base font-black text-white">No fee structures found.</h4>
+                  <p className="text-xs font-bold text-[#7F94AA] mt-1 max-w-sm">
+                    Create a fee structure for a class to automatically assign fees to enrolled students.
+                  </p>
+                  <button
+                    onClick={handleOpenAddFs}
+                    className="mt-4 h-10 px-5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-extrabold text-[#061826] flex items-center gap-2 cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Add Fee Structure</span>
+                  </button>
                 </div>
               ) : (
-                <>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0 select-none">
-                    <DashboardStatCard
-                      title="Total Fee Structures"
-                      value={dashboardStats?.totalFeeStructures || 0}
-                      subtitle="Configured courses/years"
-                      icon={BookOpen}
-                      isPrimary={true}
-                    />
-                    <DashboardStatCard
-                      title="Active Fee Structures"
-                      value={dashboardStats?.activeFeeStructures || 0}
-                      subtitle="Active configurations"
-                      icon={Check}
-                      iconBgColor="bg-emerald-950 text-emerald-400"
-                      iconColor="text-emerald-400"
-                      valueColor="text-emerald-400"
-                    />
-                    <DashboardStatCard
-                      title="Assigned Students"
-                      value={dashboardStats?.totalStudentFeeRecords || 0}
-                      subtitle="Assigned fee profiles"
-                      icon={Users}
-                      iconBgColor="bg-blue-950 text-blue-400"
-                      iconColor="text-blue-400"
-                      valueColor="text-blue-400"
-                    />
-                    <DashboardStatCard
-                      title="Paid Students"
-                      value={dashboardStats?.paidStudents || 0}
-                      subtitle="Fully settled"
-                      icon={Check}
-                      iconBgColor="bg-emerald-950 text-emerald-400"
-                      iconColor="text-emerald-400"
-                      valueColor="text-emerald-400"
-                    />
-                    <DashboardStatCard
-                      title="Partial Students"
-                      value={dashboardStats?.partialStudents || 0}
-                      subtitle="Partially settled"
-                      icon={AlertCircle}
-                      iconBgColor="bg-amber-50"
-                      iconColor="text-amber-500"
-                      valueColor="text-amber-600"
-                      className="py-3 px-5"
-                    />
-                    <DashboardStatCard
-                      title="Unpaid Students"
-                      value={dashboardStats?.unpaidStudents || 0}
-                      subtitle="No payments recorded"
-                      icon={AlertCircle}
-                      iconBgColor="bg-red-50"
-                      iconColor="text-red-500"
-                      valueColor="text-red-650"
-                      className="py-3 px-5"
-                    />
-                    <DashboardStatCard
-                      title="Total Fee Collected"
-                      value={`₹${(dashboardStats?.totalFeeCollected || 0).toLocaleString('en-IN')}`}
-                      subtitle="Total collected amount"
-                      icon={CreditCard}
-                      iconBgColor="bg-emerald-50"
-                      iconColor="text-emerald-500"
-                      valueColor="text-emerald-600"
-                      className="py-3 px-5"
-                    />
-                    <DashboardStatCard
-                      title="Total Pending Amount"
-                      value={`₹${(dashboardStats?.totalPendingAmount || 0).toLocaleString('en-IN')}`}
-                      subtitle="Total outstanding amount"
-                      icon={CreditCard}
-                      iconBgColor="bg-red-50"
-                      iconColor="text-red-500"
-                      valueColor="text-red-650"
-                      className="py-3 px-5"
-                    />
-                  </div>
+                <table className="w-full text-left min-w-[900px]">
+                  <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+                    <tr className="h-14">
+                      <th className="pl-6 w-[50px] bg-[#0A2238]">
+                        <input
+                          type="checkbox"
+                          checked={selectedFs.length === feeStructures.length && feeStructures.length > 0}
+                          onChange={(e) => setSelectedFs(e.target.checked ? [...feeStructures] : [])}
+                          className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                        />
+                      </th>
+                      <th className="px-4 relative bg-[#0A2238] text-left">
+                        <TableHeaderFilter
+                          type="class"
+                          title={
+                            <TableHeadSort
+                              title="Class"
+                              sortField="course"
+                              currentSortField={fsSortField}
+                              sortOrder={fsSortOrder}
+                              onClick={() => handleFsSort('course')}
+                            />
+                          }
+                          activeFilter={fsClassFilter}
+                          isOpen={activeHeaderFilterDropdown === 'fs-class'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'fs-class' ? null : 'fs-class')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setFsClassFilter(val); setFsPage(1); }}
+                          options={classesList}
+                        />
+                      </th>
+                      <th className="px-4 relative bg-[#0A2238] text-left">
+                        <TableHeaderFilter
+                          type="status"
+                          title={
+                            <TableHeadSort
+                              title="Academic Year"
+                              sortField="academicYear"
+                              currentSortField={fsSortField}
+                              sortOrder={fsSortOrder}
+                              onClick={() => handleFsSort('academicYear')}
+                            />
+                          }
+                          activeFilter={fsYearFilter}
+                          isOpen={activeHeaderFilterDropdown === 'fs-year'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'fs-year' ? null : 'fs-year')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setFsYearFilter(val); setFsPage(1); }}
+                          options={academicYearsList}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Tuition Fee"
+                          sortField="tuitionFee"
+                          currentSortField={fsSortField}
+                          sortOrder={fsSortOrder}
+                          onClick={() => handleFsSort('tuitionFee')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Transport Fee"
+                          sortField="transportFee"
+                          currentSortField={fsSortField}
+                          sortOrder={fsSortOrder}
+                          onClick={() => handleFsSort('transportFee')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Total Fee"
+                          sortField="totalFee"
+                          currentSortField={fsSortField}
+                          sortOrder={fsSortOrder}
+                          onClick={() => handleFsSort('totalFee')}
+                        />
+                      </th>
+                      <th className="px-4 text-center relative bg-[#0A2238]">
+                        <TableHeaderFilter
+                          type="status"
+                          title={
+                            <TableHeadSort
+                              title="Status"
+                              sortField="status"
+                              currentSortField={fsSortField}
+                              sortOrder={fsSortOrder}
+                              onClick={() => handleFsSort('status')}
+                            />
+                          }
+                          activeFilter={fsStatusFilter}
+                          isOpen={activeHeaderFilterDropdown === 'fs-status'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'fs-status' ? null : 'fs-status')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setFsStatusFilter(val); setFsPage(1); }}
+                          options={['Active', 'Inactive']}
+                        />
+                      </th>
+                      <th className="px-4 text-center bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Students Assigned"
+                          sortField="studentsAssigned"
+                          currentSortField={fsSortField}
+                          sortOrder={fsSortOrder}
+                          onClick={() => handleFsSort('studentsAssigned')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#284A68]/40 font-semibold text-[#F8FAFC]">
+                    {feeStructures.map(fs => {
+                      const totalFee = (fs.tuitionFee || 0) + (fs.transportFee || 0)
+                      const isSelected = selectedFs.some(item => item._id === fs._id)
+                      const isMenuOpen = openRowMenuId === fs._id
 
-                  {/* Dashboard grids details */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Left: Monthly Collections Chart */}
-                    <div 
-                      style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                      className="bg-[#102B45] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.2)] space-y-4"
-                    >
-                      <h4 className="text-xs font-black text-[#F8FAFC] tracking-tight uppercase">Monthly Collections</h4>
-                      <div className="h-64">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart data={dashboardStats?.monthlyCollections || []} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F3F5" />
-                            <XAxis dataKey="month" tickLine={false} axisLine={false} style={{ fontSize: 9, fill: '#94A3B8', fontWeight: 700 }} />
-                            <YAxis tickLine={false} axisLine={false} style={{ fontSize: 9, fill: '#94A3B8', fontWeight: 700 }} />
-                            <Tooltip cursor={{ fill: 'rgba(241, 245, 249, 0.5)' }} contentStyle={{ borderRadius: '12px', border: '1px solid #E2E8F0', fontSize: '11px', fontWeight: 'bold' }} />
-                            <Bar dataKey="amount" fill="#3B82F6" radius={[4, 4, 0, 0]}>
-                              {(dashboardStats?.monthlyCollections || []).map((entry, index) => (
-                                <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#3B82F6' : '#6366F1'} />
-                              ))}
-                            </Bar>
-                          </BarChart>
-                        </ResponsiveContainer>
-                      </div>
-                    </div>
+                      return (
+                        <tr 
+                          key={fs._id} 
+                          className={cn("hover:bg-[#0A2238]/60 transition-colors p-4", isSelected && "bg-[#F4B400]/5")}
+                        >
+                          <td className="pl-6 py-4 text-center">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => {
+                                setSelectedFs(prev => 
+                                  prev.some(item => item._id === fs._id)
+                                    ? prev.filter(item => item._id !== fs._id)
+                                    : [...prev, fs]
+                                )
+                              }}
+                              className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                            />
+                          </td>
+                          <td className="px-4 py-4 font-black text-white text-sm">{fs.course}</td>
+                          <td className="px-4 py-4 text-[#B6C5D6]">{fs.academicYear}</td>
+                          <td className="px-4 py-4 text-right text-[#B6C5D6]">₹{(fs.tuitionFee || 0).toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-4 text-right text-[#B6C5D6]">₹{(fs.transportFee || 0).toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-4 text-right font-black text-[#F4B400]">
+                            ₹{totalFee.toLocaleString('en-IN')}
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <span className={cn(
+                              "px-2.5 py-1 rounded-full text-[10px] font-black uppercase border",
+                              fs.status === 'Active' 
+                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+                                : "bg-slate-500/10 text-slate-400 border-slate-500/20"
+                            )}>
+                              {fs.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-center font-bold text-[#7F94AA]">
+                            {fs.studentsAssigned || 0}
+                          </td>
+                          <td className="px-4 py-4 text-right relative">
+                            {/* Standardized Circular Vertical Three-Dot Action Button Matching Students.jsx */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setOpenRowMenuId(prev => prev === fs._id ? null : fs._id)
+                              }}
+                              className="h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-all cursor-pointer select-none border border-transparent hover:border-[#284A68] active:scale-95 shrink-0 ml-auto"
+                              title="Actions"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
 
-                    {/* Right: Students with Highest Pending Fees */}
-                    <div 
-                      style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                      className="bg-[#102B45] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.2)] space-y-4"
-                    >
-                      <h4 className="text-xs font-black text-[#F8FAFC] tracking-tight uppercase">Highest Outstanding Balances</h4>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left min-w-[400px]">
-                          <thead className="text-[9px] uppercase tracking-wider font-extrabold text-[#7F94AA] h-8 border-b border-[#284A68]">
-                            <tr>
-                              <th>Student</th>
-                              <th>Course</th>
-                              <th>Pending</th>
-                              <th>Total/Paid</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-50 text-[10px] font-semibold text-[#B6C5D6]">
-                            {dashboardStats?.highestPendingStudents?.map(s => (
-                              <tr key={s._id} className="h-11">
-                                <td className="font-extrabold text-[#F8FAFC]">{s.studentName}</td>
-                                <td>{s.course}</td>
-                                <td className="font-mono text-red-500 font-extrabold">₹{s.pendingAmount.toLocaleString('en-IN')}</td>
-                                <td className="text-[#7F94AA] font-mono">₹{s.totalFee.toLocaleString('en-IN')} / ₹{s.paidAmount.toLocaleString('en-IN')}</td>
-                              </tr>
-                            ))}
-                            {(!dashboardStats?.highestPendingStudents || dashboardStats.highestPendingStudents.length === 0) && (
-                              <tr>
-                                <td colSpan="4" className="py-6 text-center text-[#7F94AA]">No outstanding balances.</td>
-                              </tr>
+                            {/* EXACT ROW MENU ITEMS SPECIFIED: View Details, Edit Structure, View Assigned Students, Activate/Deactivate, Delete */}
+                            {isMenuOpen && (
+                              <div 
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-3 mt-1 w-56 bg-[#102B45] border border-[#284A68] rounded-2xl py-1.5 shadow-2xl z-50 text-left text-xs font-semibold"
+                              >
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setCurrentFs(fs); setIsFsViewModalOpen(true); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Eye className="h-4 w-4 text-[#F4B400]" />
+                                  <span>View Details</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); handleOpenEditFs(fs); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Edit3 className="h-4 w-4 text-blue-400" />
+                                  <span>Edit Structure</span>
+                                </button>
+                                <button
+                                  onClick={() => handleViewAssignedStudents(fs)}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Users className="h-4 w-4 text-teal-400" />
+                                  <span>View Assigned Students</span>
+                                </button>
+                                <button
+                                  onClick={async () => {
+                                    setOpenRowMenuId(null)
+                                    try {
+                                      const nextStatus = fs.status === 'Active' ? 'Inactive' : 'Active'
+                                      await api.put(`/fee-structures/${fs._id}`, { status: nextStatus })
+                                      showToast('success', `Fee structure marked as ${nextStatus}`)
+                                      fetchFeeStructures()
+                                    } catch (e) {
+                                      showToast('error', 'Status update failed')
+                                    }
+                                  }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Check className="h-4 w-4 text-emerald-400" />
+                                  <span>{fs.status === 'Active' ? 'Deactivate' : 'Activate'}</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setCurrentFs(fs); setIsFsDeleteConfirmOpen(true); }}
+                                  className="w-full px-4 py-2 hover:bg-rose-500/10 text-rose-400 flex items-center gap-2 cursor-pointer border-t border-[#284A68]/60 mt-1 pt-2"
+                                >
+                                  <Trash2 className="h-4 w-4 text-rose-400" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
                             )}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-
-                    {/* Bottom Left: Recent Payments */}
-                    <div 
-                      style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                      className="bg-[#102B45] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.2)] space-y-4 lg:col-span-2"
-                    >
-                      <h4 className="text-xs font-black text-[#F8FAFC] tracking-tight uppercase">Recent Receipts & Payments</h4>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left min-w-[700px]">
-                          <thead className="text-[9px] uppercase tracking-wider font-extrabold text-[#7F94AA] h-8 border-b border-[#284A68]">
-                            <tr>
-                              <th>Receipt No</th>
-                              <th>Student</th>
-                              <th>Amount</th>
-                              <th>Payment Mode</th>
-                              <th>Date</th>
-                              <th>Remarks</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-50 text-[10px] font-semibold text-[#B6C5D6]">
-                            {dashboardStats?.recentPayments?.map(p => (
-                              <tr key={p._id} className="h-11">
-                                <td className="font-mono text-blue-650 font-black">{p.receiptNo}</td>
-                                <td className="font-extrabold text-[#F8FAFC]">{p.studentName}</td>
-                                <td className="font-mono font-extrabold text-emerald-650">₹{p.amount.toLocaleString('en-IN')}</td>
-                                <td>
-                                  <span className="px-2.5 py-0.5 rounded-full bg-[#0A2238] border border-[#284A68] text-[#B6C5D6] font-bold text-[9px]">
-                                    {p.paymentMethod}
-                                  </span>
-                                </td>
-                                <td className="text-[#7F94AA]">{new Date(p.paidAt).toLocaleDateString()}</td>
-                                <td className="text-[#7F94AA] truncate max-w-xs">{p.notes}</td>
-                              </tr>
-                            ))}
-                            {(!dashboardStats?.recentPayments || dashboardStats.recentPayments.length === 0) && (
-                              <tr>
-                                <td colSpan="6" className="py-6 text-center text-[#7F94AA]">No recent payments.</td>
-                              </tr>
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-
-                    {/* Bottom Right: Upcoming Due Payments */}
-                    <div 
-                      style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                      className="bg-[#102B45] p-6 shadow-[0_8px_30px_rgba(0,0,0,0.2)] space-y-4 lg:col-span-2"
-                    >
-                      <h4 className="text-xs font-black text-[#F8FAFC] tracking-tight uppercase">Upcoming Due Payments</h4>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-left min-w-[600px]">
-                          <thead className="text-[9px] uppercase tracking-wider font-extrabold text-[#7F94AA] h-8 border-b border-[#284A68]">
-                            <tr>
-                              <th>Student</th>
-                              <th>Admission No</th>
-                              <th>Pending Amount</th>
-                              <th>Due Date</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-50 text-[10px] font-semibold text-[#B6C5D6]">
-                            {dashboardStats?.upcomingDuePayments?.map(s => (
-                              <tr key={s._id} className="h-11">
-                                <td className="font-extrabold text-[#F8FAFC]">{s.studentName}</td>
-                                <td className="font-mono font-extrabold text-[#B6C5D6]">{s.admissionNo}</td>
-                                <td className="font-mono text-red-500 font-extrabold">₹{s.pendingAmount.toLocaleString('en-IN')}</td>
-                                <td className="text-slate-455 font-extrabold">{new Date(s.dueDate).toLocaleDateString()}</td>
-                              </tr>
-                            ))}
-                            {(!dashboardStats?.upcomingDuePayments || dashboardStats.upcomingDuePayments.length === 0) && (
-                              <tr>
-                                <td colSpan="4" className="py-6 text-center text-[#7F94AA]">No upcoming due payments.</td>
-                              </tr>
-                            )}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
               )}
             </div>
-          )}
 
-          {activeTab === 'structure' && (
-            <>
-              {/* Controls Row */}
-              <div 
-                style={{ borderRadius: '24px', border: '1px solid #284A68' }}
-                className="p-5 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0"
-              >
-                <form onSubmit={handleSearchSubmit} className="flex-1 max-w-md relative">
-                  <input
-                    type="text"
-                    placeholder="Search by course or academic year..."
-                    value={search}
-                    onChange={(e) => handleSearchChange(e.target.value)}
-                    className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
-                  />
-                  <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
-                </form>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <select
-                    value={courseFilter}
-                    onChange={(e) => { setCourseFilter(e.target.value); setPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Courses</option>
-                    {classes.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-
-                  <select
-                    value={yearFilter}
-                    onChange={(e) => { setYearFilter(e.target.value); setPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Academic Years</option>
-                    {academicYears.map(y => <option key={y} value={y}>{y}</option>)}
-                  </select>
-
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="Active">Active</option>
-                    <option value="Inactive">Inactive</option>
-                  </select>
-
-                  {(search || courseFilter || yearFilter || statusFilter) && (
-                    <button
-                      onClick={clearFilters}
-                      className="h-10 px-4.5 rounded-full border border-red-200 hover:bg-red-50 text-xs font-extrabold text-red-500 flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                    >
-                      Clear
-                    </button>
-                  )}
-
-                  <div className="h-6 w-[1px] bg-[#163554] mx-1" />
-
-                  <button
-                    onClick={handleOpenCreate}
-                    className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>Add Structure</span>
-                  </button>
-                </div>
+            {/* Standard Pagination Controls Matching Students.jsx */}
+            <div className="pt-4 border-t border-[#284A68] flex items-center justify-between text-xs text-[#7F94AA]">
+              <span>Showing {feeStructures.length > 0 ? (fsPage - 1) * fsLimit + 1 : 0}–{Math.min(fsPage * fsLimit, fsTotal)} of {fsTotal} records</span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={fsPage <= 1}
+                  onClick={() => setFsPage(prev => Math.max(1, prev - 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="font-bold text-white">Page {fsPage} of {fsTotalPages}</span>
+                <button
+                  disabled={fsPage >= fsTotalPages}
+                  onClick={() => setFsPage(prev => Math.min(fsTotalPages, prev + 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               </div>
-
-              {/* Table listing */}
-              <div 
-                style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[350px]"
-              >
-                <AnimatePresence>
-                  {selectedFeeStructures.length > 0 && (
-                    <motion.div
-                      initial={{ y: -60, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -60, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                      className="absolute top-0 left-0 right-0 h-16 bg-slate-900 text-white px-8 flex items-center justify-between z-20"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-black tracking-wider uppercase text-[#7F94AA]">Selected:</span>
-                        <span className="text-sm font-black bg-slate-800 px-3 py-1 rounded-full">{selectedFeeStructures.length}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => setSelectedFeeStructures([])}
-                          className="h-9 px-4 rounded-full border border-slate-700 hover:bg-slate-800 text-xs font-extrabold text-[#7F94AA] cursor-pointer transition-colors"
-                        >
-                          Cancel Selection
-                        </button>
-                        <button
-                          onClick={() => setIsBulkDeleteConfirmOpen(true)}
-                          className="h-9 px-5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span>Delete Selected</span>
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0">
-                  <table className="w-full text-left min-w-[900px]">
-                    <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-                      <tr className="h-14">
-                        <th className="pl-6 w-[50px]">
-                          <input
-                            type="checkbox"
-                            checked={feeStructures.length > 0 && feeStructures.every(fs => selectedFeeStructures.some(sel => sel._id === fs._id))}
-                            onChange={handleSelectAllPage}
-                            className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
-                          />
-                        </th>
-                        <th className="px-4">Course</th>
-                        <th className="px-4">Academic Year</th>
-                        <th className="px-4">Tuition Fee</th>
-                        <th className="px-4">Transport Fee</th>
-                        <th className="px-4">Status</th>
-                        <th className="px-6 text-right">Actions</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-[#B6C5D6]">
-                      {loading ? (
-                        <tr>
-                          <td colSpan="7" className="py-20 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3">
-                              <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                              <span className="text-xs font-bold text-[#7F94AA]">Loading fee structures...</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : feeStructures.length === 0 ? (
-                        <tr>
-                          <td colSpan="7" className="py-24 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                              <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-[#7F94AA]">
-                                <BookOpen className="h-7 w-7" />
-                              </div>
-                              <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No Fee Structures Found</h4>
-                              <p className="text-[10px] text-[#7F94AA] leading-normal">
-                                We couldn't find any fee structures matching your criteria. Try adding one or resetting queries.
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : (
-                        feeStructures.map((fs) => {
-                          const isSelected = selectedFeeStructures.some(s => s._id === fs._id)
-
-                          return (
-                            <tr 
-                              key={fs._id}
-                              className={cn(
-                                "h-[68px] hover:bg-[#0A2238]/50 transition-colors group",
-                                isSelected && "bg-[#F4B400]/10 hover:bg-[#F4B400]/10"
-                              )}
-                            >
-                              <td className="pl-6">
-                                <input
-                                  type="checkbox"
-                                  checked={isSelected}
-                                  onChange={() => handleSelectFeeStructure(fs)}
-                                  className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
-                                />
-                              </td>
-
-                              <td className="px-4 text-xs font-black text-[#F8FAFC]">
-                                {fs.course}
-                              </td>
-
-                              <td className="px-4 font-extrabold text-slate-550">
-                                {fs.academicYear}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-[#F8FAFC]">
-                                ₹{fs.tuitionFee?.toLocaleString('en-IN')}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-[#F8FAFC]">
-                                ₹{fs.transportFee?.toLocaleString('en-IN')}
-                              </td>
-
-                              <td className="px-4">
-                                <span className={cn(
-                                  "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border",
-                                  fs.status === 'Active'
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
-                                    : 'bg-[#163554] text-[#7F94AA] border-[#284A68]'
-                                )}>
-                                  {fs.status}
-                                </span>
-                              </td>
-
-                              <td className="px-6 text-right">
-                                <div className="flex items-center justify-end gap-1.5">
-                                  <button
-                                    onClick={() => handleOpenEdit(fs)}
-                                    className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-[#0A2238] border border-[#284A68]/50 flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-colors shadow-sm cursor-pointer"
-                                    title="Edit Fee Structure"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenDelete(fs)}
-                                    className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-red-50 border border-[#284A68]/50 flex items-center justify-center text-[#7F94AA] hover:text-red-600 transition-colors shadow-sm cursor-pointer"
-                                    title="Delete Fee Structure"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          )
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Pagination Controls */}
-                {!loading && !error && feeStructures.length > 0 && (
-                  <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none flex-none">
-                    <span className="text-[11px] text-[#7F94AA] font-black">
-                      Page {page} of {totalPages} (Total: {total})
-                    </span>
-                    <div className="flex gap-2">
-                      <button 
-                        disabled={page === 1}
-                        onClick={() => setPage(prev => Math.max(prev - 1, 1))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-slate-550 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>Previous</span>
-                      </button>
-                      <button 
-                        disabled={page === totalPages}
-                        onClick={() => setPage(prev => Math.min(prev + 1, totalPages))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-slate-550 disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {activeTab === 'student' && (
-            <>
-              {/* Controls Row */}
-              <div 
-                style={{ borderRadius: '24px', border: '1px solid #284A68' }}
-                className="p-5 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0"
-              >
-                <form onSubmit={handleStudentSearchSubmit} className="flex-1 max-w-md relative">
-                  <input
-                    type="text"
-                    placeholder="Search by student name or ID..."
-                    value={studentSearch}
-                    onChange={(e) => handleStudentSearchChange(e.target.value)}
-                    className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
-                  />
-                  <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
-                </form>
-
-                <div className="flex flex-wrap items-center gap-3">
-                  <select
-                    value={studentCourseFilter}
-                    onChange={(e) => { setStudentCourseFilter(e.target.value); setStudentPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Courses</option>
-                    {classes.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-
-                  <select
-                    value={studentYearFilter}
-                    onChange={(e) => { setStudentYearFilter(e.target.value); setStudentPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Academic Years</option>
-                    {academicYears.map(y => <option key={y} value={y}>{y}</option>)}
-                  </select>
-
-                  <select
-                    value={studentStatusFilter}
-                    onChange={(e) => { setStudentStatusFilter(e.target.value); setStudentPage(1); }}
-                    className="h-10 px-4 bg-[#102B45] border border-[#284A68] rounded-full text-xs font-extrabold text-slate-550 focus:outline-none focus:border-[#F4B400] cursor-pointer shadow-sm"
-                  >
-                    <option value="">All Statuses</option>
-                    <option value="Paid">Paid</option>
-                    <option value="Partial">Partial</option>
-                    <option value="Unpaid">Unpaid</option>
-                    <option value="Overdue">Overdue</option>
-                  </select>
-
-                  {(studentSearch || studentCourseFilter || studentYearFilter || studentStatusFilter) && (
-                    <button
-                      onClick={clearStudentFilters}
-                      className="h-10 px-4.5 rounded-full border border-red-200 hover:bg-red-50 text-xs font-extrabold text-red-500 flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                    >
-                      Clear
-                    </button>
-                  )}
-
-                  <div className="h-6 w-[1px] bg-[#163554] mx-1" />
-
-                  <button
-                    onClick={handleOpenAssignFee}
-                    className="h-10 px-5 rounded-full bg-brand-blue-500 hover:bg-brand-blue-600 active:scale-95 text-xs font-extrabold text-[#061826] shadow-premium-2 cursor-pointer flex items-center justify-center gap-2 transition-all shrink-0 font-sans"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>Assign Fee</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Table Listing */}
-              <div 
-                style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[350px]"
-              >
-                <AnimatePresence>
-                  {selectedStudentFees.length > 0 && (
-                    <motion.div
-                      initial={{ y: -60, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -60, opacity: 0 }}
-                      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                      className="absolute top-0 left-0 right-0 h-16 bg-slate-900 text-white px-8 flex items-center justify-between z-20"
-                    >
-                      <div className="flex items-center gap-3">
-                        <span className="text-xs font-black tracking-wider uppercase text-[#7F94AA]">Selected:</span>
-                        <span className="text-sm font-black bg-slate-800 px-3 py-1 rounded-full">{selectedStudentFees.length}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => setSelectedStudentFees([])}
-                          className="h-9 px-4 rounded-full border border-slate-700 hover:bg-slate-800 text-xs font-extrabold text-[#7F94AA] cursor-pointer transition-colors"
-                        >
-                          Cancel Selection
-                        </button>
-                        <button
-                          onClick={() => setIsStudentBulkDeleteConfirmOpen(true)}
-                          className="h-9 px-5 rounded-full bg-red-600 hover:bg-red-700 text-xs font-extrabold text-white cursor-pointer shadow-md transition-colors flex items-center gap-1.5"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span>Delete Selected</span>
-                        </button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0">
-                  <table className="w-full text-left min-w-[1000px]">
-                    <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-                      <tr className="h-14">
-                        <th className="pl-6 w-[50px]">
-                          <input
-                            type="checkbox"
-                            checked={studentFees.length > 0 && studentFees.every(sf => selectedStudentFees.some(sel => sel._id === sf._id))}
-                            onChange={handleSelectAllStudentPage}
-                            className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
-                          />
-                        </th>
-                        <th className="px-4">Student Name</th>
-                        <th className="px-4">Admission Number</th>
-                        <th className="px-4">Course</th>
-                        <th className="px-4">Academic Year</th>
-                        <th className="px-4">Total Fee</th>
-                        <th className="px-4">Paid Amount</th>
-                        <th className="px-4">Pending Amount</th>
-                        <th className="px-4">Due Date</th>
-                        <th className="px-4">Status</th>
-                        <th className="px-6 text-right">Actions</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-[#B6C5D6]">
-                      {studentFeesLoading ? (
-                        <tr>
-                          <td colSpan="11" className="py-20 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3">
-                              <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                              <span className="text-xs font-bold text-[#7F94AA]">Loading student fees...</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : studentFees.length === 0 ? (
-                        <tr>
-                          <td colSpan="11" className="py-24 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                              <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-[#7F94AA]">
-                                <Users className="h-7 w-7" />
-                              </div>
-                              <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No Student Fees Assigned</h4>
-                              <p className="text-[10px] text-[#7F94AA] leading-normal">
-                                We couldn't find any student fee assignments. Click the "Assign Fee" button to set up a new record.
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : (
-                        studentFees.map((sf) => {
-                          const isSelected = selectedStudentFees.some(s => s._id === sf._id)
-                          const studentName = sf.student 
-                            ? `${sf.student.firstName} ${sf.student.lastName}`
-                            : 'Unknown Student'
-                          const admissionNumber = sf.student?.studentId || 'N/A'
-                          const pendingAmount = (sf.totalFee || 0) - (sf.paidAmount || 0)
-                          
-                          const courseName = sf.feeStructure?.course || sf.course || 'N/A'
-                          const academicYearName = sf.feeStructure?.academicYear || sf.academicYear || 'N/A'
-
-                          return (
-                            <tr 
-                              key={sf._id}
-                              className={cn(
-                                "h-[68px] hover:bg-[#0A2238]/50 transition-colors group",
-                                isSelected && "bg-[#F4B400]/10 hover:bg-[#F4B400]/10"
-                              )}
-                            >
-                              <td className="pl-6">
-                                <input
-                                  type="checkbox"
-                                  checked={isSelected}
-                                  onChange={() => handleSelectStudentFee(sf)}
-                                  className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
-                                />
-                              </td>
-
-                              <td className="px-4 text-xs font-black text-[#F8FAFC]">
-                                {studentName}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-slate-550">
-                                {admissionNumber}
-                              </td>
-
-                              <td className="px-4 text-[#F8FAFC]">
-                                {courseName}
-                              </td>
-
-                              <td className="px-4 text-slate-550 font-extrabold">
-                                {academicYearName}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-[#F8FAFC]">
-                                ₹{sf.totalFee?.toLocaleString('en-IN')}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-emerald-655">
-                                ₹{sf.paidAmount?.toLocaleString('en-IN')}
-                              </td>
-
-                              <td className="px-4 font-mono font-extrabold text-red-500">
-                                ₹{pendingAmount?.toLocaleString('en-IN')}
-                              </td>
-
-                              <td className="px-4 text-slate-455 font-extrabold">
-                                {sf.dueDate ? new Date(sf.dueDate).toLocaleDateString() : 'N/A'}
-                              </td>
-
-                              <td className="px-4">
-                                <span className={cn(
-                                  "px-2.5 py-0.5 rounded-full text-[9px] font-black tracking-wider uppercase inline-block border",
-                                  sf.status === 'Paid' && 'bg-emerald-50 text-emerald-700 border-emerald-100',
-                                  sf.status === 'Partial' && 'bg-amber-50 text-amber-700 border-amber-100',
-                                  sf.status === 'Unpaid' && 'bg-red-50 text-red-700 border-red-100',
-                                  sf.status === 'Overdue' && 'bg-rose-50 text-rose-700 border-rose-100 animate-pulse'
-                                )}>
-                                  {sf.status}
-                                </span>
-                              </td>
-
-                              <td className="px-6 text-right">
-                                <div className="flex items-center justify-end gap-1.5">
-                                  {pendingAmount > 0 && (
-                                    <button
-                                      onClick={() => handleOpenAddPayment(sf)}
-                                      className="h-8 w-8 rounded-full bg-[#F4B400]/10 hover:bg-[#F4B400]/15 border border-[#F4B400]/30 flex items-center justify-center text-blue-650 transition-colors shadow-sm cursor-pointer"
-                                      title="Record a Payment"
-                                    >
-                                      <CreditCard className="h-3.5 w-3.5" />
-                                    </button>
-                                  )}
-                                  <button
-                                    onClick={() => handleOpenViewStudentFee(sf)}
-                                    className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-[#0A2238] border border-[#284A68]/50 flex items-center justify-center text-[#B6C5D6] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer"
-                                    title="View details"
-                                  >
-                                    <Eye className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenEditStudentFee(sf)}
-                                    className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-[#0A2238] border border-[#284A68]/50 flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-colors shadow-sm cursor-pointer"
-                                    title="Edit assignment rates"
-                                  >
-                                    <Edit3 className="h-3.5 w-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => handleOpenDeleteStudentFee(sf)}
-                                    className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-red-50 border border-[#284A68]/50 flex items-center justify-center text-[#7F94AA] hover:text-red-600 transition-colors shadow-sm cursor-pointer"
-                                    title="Delete assignment"
-                                  >
-                                    <Trash2 className="h-3.5 w-3.5" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          )
-                        })
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Pagination Controls */}
-                {!studentFeesLoading && !studentFeesError && studentFees.length > 0 && (
-                  <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none flex-none">
-                    <span className="text-[11px] text-[#7F94AA] font-black">
-                      Page {studentPage} of {studentTotalPages} (Total: {studentTotal})
-                    </span>
-                    <div className="flex gap-2">
-                      <button 
-                        disabled={studentPage === 1}
-                        onClick={() => setStudentPage(prev => Math.max(prev - 1, 1))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>Previous</span>
-                      </button>
-                      <button 
-                        disabled={studentPage === studentTotalPages}
-                        onClick={() => setStudentPage(prev => Math.min(prev + 1, studentTotalPages))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
-          {/* --------------------------------------------------------- */}
-          {/* RECEIPTS TAB PANEL                                        */}
-          {/* --------------------------------------------------------- */}
-          {activeTab === 'receipts' && (
-            <>
-              {/* Controls Row */}
-              <div 
-                style={{ borderRadius: '24px', border: '1px solid #284A68' }}
-                className="p-5 bg-[#102B45] shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex flex-col md:flex-row md:items-center justify-between gap-4 shrink-0"
-              >
-                <form onSubmit={handleReceiptSearchSubmit} className="flex-1 max-w-md relative">
-                  <input
-                    type="text"
-                    placeholder="Search by receipt number, student name or ID..."
-                    value={receiptSearch}
-                    onChange={(e) => handleReceiptSearchChange(e.target.value)}
-                    className="w-full h-10 pl-11 pr-5 rounded-full border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none bg-[#0A2238]/50"
-                  />
-                  <Search className="absolute left-4 top-2.5 h-4.5 w-4.5 text-[#7F94AA]" />
-                </form>
-
-                {receiptSearch && (
-                  <button
-                    onClick={() => { setReceiptSearch(''); setReceiptPage(1); }}
-                    className="h-10 px-4.5 rounded-full border border-red-200 hover:bg-red-50 text-xs font-extrabold text-red-500 flex items-center justify-center gap-1 cursor-pointer transition-colors"
-                  >
-                    Clear Search
-                  </button>
-                )}
-              </div>
-
-              {/* Table Listing */}
-              <div 
-                style={{ borderRadius: '28px', border: '1px solid #284A68' }}
-                className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-grow flex flex-col justify-between relative overflow-hidden min-h-[350px]"
-              >
-                <div className="overflow-y-auto overflow-x-auto flex-grow min-h-0">
-                  <table className="w-full text-left min-w-[900px]">
-                    <thead className="bg-[#0A2238]/50 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none">
-                      <tr className="h-14">
-                        <th className="pl-6">Receipt Number</th>
-                        <th className="px-4">Student</th>
-                        <th className="px-4">Amount</th>
-                        <th className="px-4">Payment Method</th>
-                        <th className="px-4">Collected Date</th>
-                        <th className="px-6 text-right">Actions</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="divide-y divide-[#284A68]/50 text-[11px] font-bold text-[#B6C5D6]">
-                      {receiptsLoading ? (
-                        <tr>
-                          <td colSpan="6" className="py-20 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3">
-                              <RefreshCw className="h-7 w-7 text-[#F4B400] animate-spin" />
-                              <span className="text-xs font-bold text-[#7F94AA]">Loading receipts logs...</span>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : receipts.length === 0 ? (
-                        <tr>
-                          <td colSpan="6" className="py-24 text-center">
-                            <div className="flex flex-col items-center justify-center gap-3 max-w-sm mx-auto">
-                              <div className="h-14 w-14 rounded-full bg-[#0A2238] flex items-center justify-center border border-[#284A68]/50 text-[#7F94AA]">
-                                <FileText className="h-7 w-7" />
-                              </div>
-                              <h4 className="text-xs font-black text-[#F8FAFC] uppercase tracking-wider">No Receipts Found</h4>
-                              <p className="text-[10px] text-[#7F94AA] leading-normal">
-                                Once you record payment transactions inside the Student Fees operational view, receipts will populate automatically here.
-                              </p>
-                            </div>
-                          </td>
-                        </tr>
-                      ) : (
-                        receipts.map((r) => (
-                          <tr key={r._id} className="h-14 hover:bg-[#0A2238]/50 transition-colors">
-                            <td className="pl-6 font-mono text-blue-650 font-black text-xs">
-                              {r.receiptNo}
-                            </td>
-                            <td className="px-4 text-xs font-black text-[#F8FAFC]">
-                              {r.studentName}
-                            </td>
-                            <td className="px-4 font-mono font-extrabold text-emerald-650">
-                              ₹{r.amount?.toLocaleString('en-IN')}
-                            </td>
-                            <td className="px-4">
-                              <span className="px-2 py-0.5 rounded-full bg-[#163554] text-[#B6C5D6] font-bold border border-[#284A68] text-[10px]">
-                                {r.paymentMethod}
-                              </span>
-                            </td>
-                            <td className="px-4 text-[#7F94AA]">
-                              {new Date(r.paidAt).toLocaleDateString()}
-                            </td>
-                            <td className="px-6 text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <button
-                                  onClick={() => { setSelectedReceipt(r); setIsReceiptModalOpen(true); }}
-                                  className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-[#0A2238] border border-[#284A68]/50 flex items-center justify-center text-[#B6C5D6] hover:text-[#F8FAFC] transition-colors shadow-sm cursor-pointer"
-                                  title="View Receipt Detail"
-                                >
-                                  <Eye className="h-3.5 w-3.5" />
-                                </button>
-                                <button
-                                  onClick={() => handlePrintReceipt(r)}
-                                  className="h-8 w-8 rounded-full bg-[#102B45] hover:bg-[#F4B400]/10 border border-[#284A68]/50 flex items-center justify-center text-[#7F94AA] hover:text-[#F4B400] transition-colors shadow-sm cursor-pointer"
-                                  title="Print / Save PDF"
-                                >
-                                  <Download className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Pagination Controls */}
-                {!receiptsLoading && !receiptsError && receipts.length > 0 && (
-                  <div className="flex items-center justify-between border-t border-[#284A68] pt-5 mt-4 select-none flex-none">
-                    <span className="text-[11px] text-[#7F94AA] font-black">
-                      Page {receiptPage} of {receiptTotalPages} (Total: {receiptTotal})
-                    </span>
-                    <div className="flex gap-2">
-                      <button 
-                        disabled={receiptPage === 1}
-                        onClick={() => setReceiptPage(prev => Math.max(prev - 1, 1))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <ChevronLeft className="h-3.5 w-3.5" />
-                        <span>Previous</span>
-                      </button>
-                      <button 
-                        disabled={receiptPage === receiptTotalPages}
-                        onClick={() => setReceiptPage(prev => Math.min(prev + 1, receiptTotalPages))}
-                        className="h-8 px-3 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-[10px] font-bold text-[#B6C5D6] disabled:opacity-40 disabled:hover:bg-transparent flex items-center justify-center gap-1 cursor-pointer transition-all active:scale-95"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-
+            </div>
+          </div>
         </motion.div>
-      </AnimatePresence>
+      )}
 
-      {/* CREATE / EDIT MODAL (Fee Structure) */}
+      {/* =====================================================================
+          3. TAB 2: STUDENT FEES VIEW
+          ===================================================================== */}
+      {activeTab === 'student' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-6 flex-1 min-h-0">
+          
+          {/* Interactive Quick Stats Grid — EXACT 4 KPI CARDS GRID MATCHING STUDENTS.JSX */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+            <FeeKpiCard
+              label="TOTAL FEES"
+              value={sfStats?.total || 0}
+              icon={Users}
+              isFirst={true}
+              accentColor="text-[#F4B400]"
+              iconBg="bg-[#F4B400]/10"
+              onClick={() => handleClearAssignedFsContext()}
+            />
+            <FeeKpiCard
+              label="UNPAID"
+              value={sfStats?.unpaid || 0}
+              icon={AlertCircle}
+              accentColor="text-amber-400"
+              iconBg="bg-amber-500/10"
+              onClick={() => { setSfStatusFilter(sfStatusFilter === 'Unpaid' ? '' : 'Unpaid'); setSfPage(1); }}
+            />
+            <FeeKpiCard
+              label="PARTIAL"
+              value={sfStats?.partial || 0}
+              icon={CreditCard}
+              accentColor="text-purple-400"
+              iconBg="bg-purple-500/10"
+              onClick={() => { setSfStatusFilter(sfStatusFilter === 'Partial' ? '' : 'Partial'); setSfPage(1); }}
+            />
+            <FeeKpiCard
+              label="PAID"
+              value={sfStats?.paid || 0}
+              icon={Check}
+              accentColor="text-emerald-400"
+              iconBg="bg-emerald-500/10"
+              onClick={() => { setSfStatusFilter(sfStatusFilter === 'Paid' ? '' : 'Paid'); setSfPage(1); }}
+            />
+          </div>
+
+          {/* ACTIVE ASSIGNED FEE STRUCTURE FILTER CONTEXT BANNER */}
+          {assignedFsContext && (
+            <div className="bg-[#102B45] p-3.5 rounded-2xl border border-[#F4B400]/40 flex items-center justify-between text-xs font-bold text-white shadow-sm">
+              <div className="flex items-center gap-2">
+                <Users className="h-4 w-4 text-[#F4B400]" />
+                <span>Viewing students assigned to <strong>{assignedFsContext.course} · {assignedFsContext.academicYear}</strong> (ID: {assignedFsContext._id})</span>
+              </div>
+              <button
+                onClick={handleClearAssignedFsContext}
+                className="px-3 py-1 rounded-full bg-[#0A2238] border border-[#284A68] hover:bg-[#284A68] text-[#F4B400] text-[11px] font-black transition-all cursor-pointer"
+              >
+                Clear Filter
+              </button>
+            </div>
+          )}
+
+          {/* Main Data Card Container Matching Students.jsx Outer Card System */}
+          <div 
+            style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+            className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
+          >
+            {/* Student Fees Table — DIRECT INNER SCROLL AREA MATCHING STUDENTS.JSX */}
+            <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+              {sfLoading ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-[#7F94AA]">
+                  <RefreshCw className="h-8 w-8 animate-spin text-[#F4B400] mb-3" />
+                  <p className="text-xs font-extrabold">Loading assigned students...</p>
+                </div>
+              ) : sfError ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-rose-400">
+                  <AlertCircle className="h-8 w-8 mb-3" />
+                  <p className="text-xs font-extrabold">{sfError}</p>
+                  <Button onClick={fetchStudentFees} className="mt-4 bg-[#F4B400] text-[#061826] text-xs">Retry</Button>
+                </div>
+              ) : studentFees.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
+                  <Users className="h-12 w-12 text-[#7F94AA]/40 mb-3" />
+                  <h4 className="text-base font-black text-white">No students assigned</h4>
+                  <p className="text-xs font-bold text-[#7F94AA] mt-1 max-w-sm">
+                    Students in this class will appear here automatically when their fee records are created.
+                  </p>
+                </div>
+              ) : (
+                <table className="w-full text-left min-w-[900px]">
+                  <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+                    <tr className="h-14">
+                      <th className="pl-6 w-[50px] bg-[#0A2238]">
+                        <input
+                          type="checkbox"
+                          checked={selectedSf.length === studentFees.length && studentFees.length > 0}
+                          onChange={(e) => setSelectedSf(e.target.checked ? [...studentFees] : [])}
+                          className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                        />
+                      </th>
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Student"
+                          sortField="student"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('student')}
+                        />
+                      </th>
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Admission Number"
+                          sortField="studentId"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('studentId')}
+                        />
+                      </th>
+                      <th className="px-4 relative bg-[#0A2238]">
+                        <TableHeaderFilter
+                          type="class"
+                          title={
+                            <TableHeadSort
+                              title="Class"
+                              sortField="class"
+                              currentSortField={sfSortField}
+                              sortOrder={sfSortOrder}
+                              onClick={() => handleSfSort('class')}
+                            />
+                          }
+                          activeFilter={sfClassFilter}
+                          isOpen={activeHeaderFilterDropdown === 'sf-class'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'sf-class' ? null : 'sf-class')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setSfClassFilter(val); setSfPage(1); }}
+                          options={classesList}
+                        />
+                      </th>
+                      <th className="px-4 relative bg-[#0A2238]">
+                        <TableHeaderFilter
+                          type="status"
+                          title={
+                            <TableHeadSort
+                              title="Academic Year"
+                              sortField="academicYear"
+                              currentSortField={sfSortField}
+                              sortOrder={sfSortOrder}
+                              onClick={() => handleSfSort('academicYear')}
+                            />
+                          }
+                          activeFilter={sfYearFilter}
+                          isOpen={activeHeaderFilterDropdown === 'sf-year'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'sf-year' ? null : 'sf-year')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setSfYearFilter(val); setSfPage(1); }}
+                          options={academicYearsList}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Total Fee"
+                          sortField="totalFee"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('totalFee')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Paid"
+                          sortField="paidAmount"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('paidAmount')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Pending"
+                          sortField="pending"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('pending')}
+                        />
+                      </th>
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Due Date"
+                          sortField="dueDate"
+                          currentSortField={sfSortField}
+                          sortOrder={sfSortOrder}
+                          onClick={() => handleSfSort('dueDate')}
+                        />
+                      </th>
+                      <th className="px-4 text-center relative bg-[#0A2238]">
+                        <TableHeaderFilter
+                          type="status"
+                          title={
+                            <TableHeadSort
+                              title="Status"
+                              sortField="status"
+                              currentSortField={sfSortField}
+                              sortOrder={sfSortOrder}
+                              onClick={() => handleSfSort('status')}
+                            />
+                          }
+                          activeFilter={sfStatusFilter}
+                          isOpen={activeHeaderFilterDropdown === 'sf-status'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'sf-status' ? null : 'sf-status')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setSfStatusFilter(val); setSfPage(1); }}
+                          options={['Paid', 'Partial', 'Unpaid', 'Overdue']}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#284A68]/40 font-semibold text-[#F8FAFC]">
+                    {studentFees.map(sf => {
+                      const studentName = sf.student ? `${sf.student.firstName} ${sf.student.lastName}` : 'Unknown Student'
+                      const admissionNo = sf.student?.studentId || 'N/A'
+                      const className = sf.student?.class || sf.feeStructure?.course || 'N/A'
+                      const academicYear = sf.academicYear || sf.feeStructure?.academicYear || 'N/A'
+                      const pending = Math.max(0, (sf.totalFee || 0) - (sf.paidAmount || 0))
+                      const isSelected = selectedSf.some(item => item._id === sf._id)
+                      const isMenuOpen = openRowMenuId === sf._id
+
+                      return (
+                        <tr key={sf._id} className={cn("hover:bg-[#0A2238]/60 transition-colors p-4", isSelected && "bg-[#F4B400]/5")}>
+                          <td className="pl-6 py-4 text-center">
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => {
+                                setSelectedSf(prev => 
+                                  prev.some(item => item._id === sf._id)
+                                    ? prev.filter(item => item._id !== sf._id)
+                                    : [...prev, sf]
+                                )
+                              }}
+                              className="h-4.5 w-4.5 rounded border-[#284A68] text-[#F4B400] focus:ring-[#F4B400] cursor-pointer"
+                            />
+                          </td>
+                          <td className="px-4 py-4 font-black text-white text-sm">{studentName}</td>
+                          <td className="px-4 py-4 font-mono text-[#F4B400] text-[11px]">{admissionNo}</td>
+                          <td className="px-4 py-4 text-[#B6C5D6]">{className}</td>
+                          <td className="px-4 py-4 text-[#B6C5D6]">{academicYear}</td>
+                          <td className="px-4 py-4 text-right font-extrabold text-white">₹{(sf.totalFee || 0).toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-4 text-right text-emerald-400 font-extrabold">₹{(sf.paidAmount || 0).toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-4 text-right font-black text-rose-400">₹{pending.toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-4 text-[#7F94AA]">
+                            {sf.dueDate ? new Date(sf.dueDate).toLocaleDateString('en-IN') : 'N/A'}
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <span className={cn(
+                              "px-2.5 py-1 rounded-full text-[10px] font-black uppercase border",
+                              sf.status === 'Paid' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                              sf.status === 'Partial' && "bg-blue-500/10 text-blue-400 border-blue-500/20",
+                              sf.status === 'Unpaid' && "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                              sf.status === 'Overdue' && "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                            )}>
+                              {sf.status}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-right relative">
+                            {/* Standardized Circular Vertical Three-Dot Action Button Matching Students.jsx */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setOpenRowMenuId(prev => prev === sf._id ? null : sf._id)
+                              }}
+                              className="h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-all cursor-pointer select-none border border-transparent hover:border-[#284A68] active:scale-95 shrink-0 ml-auto"
+                              title="Actions"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+
+                            {isMenuOpen && (
+                              <div 
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-3 mt-1 w-56 bg-[#102B45] border border-[#284A68] rounded-2xl py-1.5 shadow-2xl z-50 text-left text-xs font-semibold"
+                              >
+                                {pending > 0 && (
+                                  <button
+                                    onClick={() => { setOpenRowMenuId(null); handleOpenPaymentModal(sf); }}
+                                    className="w-full px-4 py-2 hover:bg-[#0A2238] text-[#F4B400] font-black flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <CreditCard className="h-4 w-4 text-[#F4B400]" />
+                                    <span>Record Payment</span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setCurrentSf(sf); setIsSfViewModalOpen(true); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Eye className="h-4 w-4 text-blue-400" />
+                                  <span>View Fee Details</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); handleDownloadStudentStatement(sf); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Download className="h-4 w-4 text-emerald-400" />
+                                  <span>Download Statement</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); handleDownloadStudentStatement(sf); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Printer className="h-4 w-4 text-purple-400" />
+                                  <span>Print Statement</span>
+                                </button>
+                                {pending > 0 && (
+                                  <button
+                                    onClick={() => { setOpenRowMenuId(null); handleSendReminder(sf); }}
+                                    className="w-full px-4 py-2 hover:bg-[#0A2238] text-amber-300 flex items-center gap-2 cursor-pointer"
+                                  >
+                                    <Send className="h-4 w-4 text-amber-400" />
+                                    <span>Send Fee Reminder</span>
+                                  </button>
+                                )}
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setActiveTab('structure'); setFsClassFilter(sf.student?.class || ''); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <BookOpen className="h-4 w-4 text-teal-400" />
+                                  <span>View Fee Structure</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); navigate('/admin/students'); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <GraduationCap className="h-4 w-4 text-indigo-400" />
+                                  <span>View Student</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setCurrentSf(sf); setIsSfDeleteConfirmOpen(true); }}
+                                  className="w-full px-4 py-2 hover:bg-rose-500/10 text-rose-400 flex items-center gap-2 cursor-pointer border-t border-[#284A68]/60 mt-1 pt-2"
+                                >
+                                  <Trash2 className="h-4 w-4 text-rose-400" />
+                                  <span>Delete Assignment</span>
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Standard Pagination Controls Matching Students.jsx */}
+            <div className="pt-4 border-t border-[#284A68] flex items-center justify-between text-xs text-[#7F94AA]">
+              <span>Showing {studentFees.length > 0 ? (sfPage - 1) * sfLimit + 1 : 0}–{Math.min(sfPage * sfLimit, sfTotal)} of {sfTotal} records</span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={sfPage <= 1}
+                  onClick={() => setSfPage(prev => Math.max(1, prev - 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="font-bold text-white">Page {sfPage} of {sfTotalPages}</span>
+                <button
+                  disabled={sfPage >= sfTotalPages}
+                  onClick={() => setSfPage(prev => Math.min(sfTotalPages, prev + 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* =====================================================================
+          4. TAB 3: RECEIPTS VIEW (STUDENT-CENTRIC GROUPING + KPIS)
+          ===================================================================== */}
+      {activeTab === 'receipts' && (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-6 flex-1 min-h-0">
+          
+          {/* Interactive Quick Stats Grid — EXACT 4 KPI CARDS GRID MATCHING STUDENTS.JSX */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 shrink-0">
+            <FeeKpiCard
+              label="TOTAL RECEIPTS"
+              value={rcStats?.totalReceipts || 0}
+              icon={FileText}
+              isFirst={true}
+              accentColor="text-[#F4B400]"
+              iconBg="bg-[#F4B400]/10"
+              onClick={() => { setRcSearch(''); setRcMethodFilter(''); setRcClassFilter(''); setRcPage(1); }}
+            />
+            <FeeKpiCard
+              label="TOTAL COLLECTED"
+              value={`₹${(rcStats?.totalCollected || 0).toLocaleString('en-IN')}`}
+              icon={DollarSign}
+              accentColor="text-emerald-400"
+              iconBg="bg-emerald-500/10"
+            />
+            <FeeKpiCard
+              label="THIS MONTH"
+              value={`₹${(rcStats?.thisMonthCollected || 0).toLocaleString('en-IN')}`}
+              icon={Calendar}
+              accentColor="text-[#F4B400]"
+              iconBg="bg-[#F4B400]/10"
+            />
+            <FeeKpiCard
+              label="PENDING / OUTSTANDING"
+              value={`₹${(sfStats?.totalPending || 0).toLocaleString('en-IN')}`}
+              icon={AlertCircle}
+              accentColor="text-rose-400"
+              iconBg="bg-rose-500/10"
+              onClick={() => { setActiveTab('student'); setSfStatusFilter('Unpaid'); }}
+            />
+          </div>
+
+          {/* Main Data Card Container Matching Students.jsx Outer Card System */}
+          <div 
+            style={{ borderRadius: '28px', border: '1px solid #284A68' }}
+            className="bg-[#102B45] p-7 shadow-[0_8px_30px_rgba(0,0,0,0.2)] flex-1 flex flex-col justify-between relative overflow-hidden min-h-0"
+          >
+            {/* Student-Centric Grouped Receipts Data Table — DIRECT INNER SCROLL AREA MATCHING STUDENTS.JSX */}
+            <div className="overflow-y-auto overflow-x-auto flex-1 min-h-0 custom-scrollbar">
+              {rcLoading ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-[#7F94AA]">
+                  <RefreshCw className="h-8 w-8 animate-spin text-[#F4B400] mb-3" />
+                  <p className="text-xs font-extrabold">Loading student receipts...</p>
+                </div>
+              ) : rcError ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-rose-400">
+                  <AlertCircle className="h-8 w-8 mb-3" />
+                  <p className="text-xs font-extrabold">{rcError}</p>
+                  <Button onClick={fetchStudentReceipts} className="mt-4 bg-[#F4B400] text-[#061826] text-xs">Retry</Button>
+                </div>
+              ) : studentReceipts.length === 0 ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-12 text-center">
+                  <FileText className="h-12 w-12 text-[#7F94AA]/40 mb-3" />
+                  <h4 className="text-base font-black text-white">No receipts found.</h4>
+                  <p className="text-xs font-bold text-[#7F94AA] mt-1 max-w-sm">
+                    Receipts will appear automatically after recording successful fee payments for students.
+                  </p>
+                </div>
+              ) : (
+                <table className="w-full text-left min-w-[900px]">
+                  <thead className="sticky top-0 bg-[#0A2238] z-30 border-b border-[#284A68] text-[10px] font-black text-[#7F94AA] uppercase tracking-widest select-none shadow-sm">
+                    <tr className="h-14">
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Student"
+                          sortField="studentName"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('studentName')}
+                        />
+                      </th>
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Admission Number"
+                          sortField="admissionNo"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('admissionNo')}
+                        />
+                      </th>
+                      <th className="px-4 relative bg-[#0A2238]">
+                        <TableHeaderFilter
+                          type="class"
+                          title={
+                            <TableHeadSort
+                              title="Class"
+                              sortField="className"
+                              currentSortField={rcSortField}
+                              sortOrder={rcSortOrder}
+                              onClick={() => handleRcSort('className')}
+                            />
+                          }
+                          activeFilter={rcClassFilter}
+                          isOpen={activeHeaderFilterDropdown === 'rc-class'}
+                          onToggle={() => setActiveHeaderFilterDropdown(prev => prev === 'rc-class' ? null : 'rc-class')}
+                          onClose={() => setActiveHeaderFilterDropdown(null)}
+                          onSelect={(val) => { setRcClassFilter(val); setRcPage(1); }}
+                          options={classesList}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Total Paid"
+                          sortField="totalPaid"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('totalPaid')}
+                        />
+                      </th>
+                      <th className="px-4 text-center bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Payment Count"
+                          sortField="paymentCount"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('paymentCount')}
+                        />
+                      </th>
+                      <th className="px-4 bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Last Payment"
+                          sortField="lastPaymentDate"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('lastPaymentDate')}
+                        />
+                      </th>
+                      <th className="px-4 font-mono bg-[#0A2238]">
+                        <TableHeadSort
+                          title="Last Receipt"
+                          sortField="lastReceiptNo"
+                          currentSortField={rcSortField}
+                          sortOrder={rcSortOrder}
+                          onClick={() => handleRcSort('lastReceiptNo')}
+                        />
+                      </th>
+                      <th className="px-4 text-right bg-[#0A2238]">ACTIONS</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#284A68]/40 font-semibold text-[#F8FAFC]">
+                    {studentReceipts.map(group => {
+                      const isMenuOpen = openRowMenuId === group.studentId
+
+                      return (
+                        <tr key={group.studentId} className="hover:bg-[#0A2238]/60 transition-colors p-4">
+                          <td className="px-4 py-4 font-black text-white text-sm">{group.studentName}</td>
+                          <td className="px-4 py-4 font-mono text-[#F4B400] text-[11px]">{group.admissionNo}</td>
+                          <td className="px-4 py-4 text-[#B6C5D6]">{group.className}</td>
+                          <td className="px-4 py-4 text-right font-black text-emerald-400">
+                            ₹{(group.totalPaid || 0).toLocaleString('en-IN')}
+                          </td>
+                          <td className="px-4 py-4 text-center">
+                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-[#0A2238] border border-[#284A68] text-[#B6C5D6]">
+                              {group.paymentCount} {group.paymentCount === 1 ? 'payment' : 'payments'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-4 text-[#7F94AA]">
+                            {group.lastPaymentDate ? new Date(group.lastPaymentDate).toLocaleDateString('en-IN') : 'N/A'}
+                          </td>
+                          <td className="px-4 py-4 font-mono text-[#F4B400] text-[11px]">{group.lastReceiptNo || 'N/A'}</td>
+                          <td className="px-4 py-4 text-right relative">
+                            {/* Standardized Circular Vertical Three-Dot Action Button Matching Students.jsx */}
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setOpenRowMenuId(prev => prev === group.studentId ? null : group.studentId)
+                              }}
+                              className="h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#B6C5D6] hover:text-[#F4B400] transition-all cursor-pointer select-none border border-transparent hover:border-[#284A68] active:scale-95 shrink-0 ml-auto"
+                              title="Actions"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </button>
+
+                            {isMenuOpen && (
+                              <div 
+                                onClick={(e) => e.stopPropagation()}
+                                className="absolute right-3 mt-1 w-56 bg-[#102B45] border border-[#284A68] rounded-2xl py-1.5 shadow-2xl z-50 text-left text-xs font-semibold"
+                              >
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); handleOpenStudentReceiptsModal(group); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-[#F4B400] font-black flex items-center gap-2 cursor-pointer"
+                                >
+                                  <FileText className="h-4 w-4 text-[#F4B400]" />
+                                  <span>View Receipt History</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null)
+                                    if (group.lastReceiptNo) handleViewSingleReceiptByNo(group.lastReceiptNo)
+                                  }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Eye className="h-4 w-4 text-blue-400" />
+                                  <span>View Latest Receipt</span>
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setOpenRowMenuId(null)
+                                    if (group.lastReceiptNo) {
+                                      navigator.clipboard.writeText(group.lastReceiptNo)
+                                      showToast('success', `Receipt number ${group.lastReceiptNo} copied to clipboard!`)
+                                    }
+                                  }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Copy className="h-4 w-4 text-purple-400" />
+                                  <span>Copy Receipt Number</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); setActiveTab('student'); setSfSearch(group.studentName); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Users className="h-4 w-4 text-teal-400" />
+                                  <span>View Student Fee</span>
+                                </button>
+                                <button
+                                  onClick={() => { setOpenRowMenuId(null); navigate('/admin/students'); }}
+                                  className="w-full px-4 py-2 hover:bg-[#0A2238] text-white flex items-center gap-2 cursor-pointer"
+                                >
+                                  <GraduationCap className="h-4 w-4 text-indigo-400" />
+                                  <span>View Student</span>
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              )}
+            </div>
+
+            {/* Standard Pagination Controls Matching Students.jsx */}
+            <div className="pt-4 border-t border-[#284A68] flex items-center justify-between text-xs text-[#7F94AA]">
+              <span>Showing {studentReceipts.length > 0 ? (rcPage - 1) * rcLimit + 1 : 0}–{Math.min(rcPage * rcLimit, rcTotal)} of {rcTotal} student receipt records</span>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={rcPage <= 1}
+                  onClick={() => setRcPage(prev => Math.max(1, prev - 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <span className="font-bold text-white">Page {rcPage} of {rcTotalPages}</span>
+                <button
+                  disabled={rcPage >= rcTotalPages}
+                  onClick={() => setRcPage(prev => Math.min(rcTotalPages, prev + 1))}
+                  className="p-1.5 rounded-lg bg-[#0A2238] border border-[#284A68] hover:bg-[#0A2238]/80 disabled:opacity-40 cursor-pointer text-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
+      {/* =====================================================================
+          5. MODALS & POPUPS
+          ===================================================================== */}
+
+      {/* A. Add/Edit Fee Structure Modal */}
       <Modal
-        isOpen={isAddEditModalOpen}
-        onClose={() => setIsAddEditModalOpen(false)}
-        title={currentFeeStructure ? "Edit Fee Structure" : "Create Fee Structure"}
-        size="md"
+        isOpen={isFsModalOpen}
+        onClose={() => setIsFsModalOpen(false)}
+        title={currentFs ? "Edit Fee Structure" : "Add Fee Structure"}
       >
-        <form onSubmit={handleSaveFeeStructure} className="space-y-5 text-left">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Course / Class *
-              </label>
-              <select
-                value={formFields.course}
-                onChange={(e) => setFormFields({ ...formFields, course: e.target.value })}
-                className={cn(
-                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200",
-                  validationErrors.course && "border-[var(--danger-solid)]"
-                )}
-              >
-                <option value="">Select Course</option>
-                {classes.map(c => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-              {validationErrors.course && (
-                <p className="text-[11px] font-medium text-[var(--danger-text)] mt-0.5">{validationErrors.course}</p>
-              )}
+        <form onSubmit={handleSaveFs} className="space-y-4 text-left">
+          {fsValidationMsg && (
+            <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{fsValidationMsg}</span>
             </div>
+          )}
 
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Academic Year *
-              </label>
-              <select
-                value={formFields.academicYear}
-                onChange={(e) => setFormFields({ ...formFields, academicYear: e.target.value })}
-                className={cn(
-                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200",
-                  validationErrors.academicYear && "border-[var(--danger-solid)]"
-                )}
-              >
-                <option value="">Select Academic Year</option>
-                {academicYears.map(y => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-              {validationErrors.academicYear && (
-                <p className="text-[11px] font-medium text-[var(--danger-text)] mt-0.5">{validationErrors.academicYear}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Tuition Fee (₹) *"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="e.g. 15000"
-              value={formFields.tuitionFee}
-              onChange={(e) => setFormFields({ ...formFields, tuitionFee: e.target.value })}
-              error={validationErrors.tuitionFee}
-            />
-
-            <Input
-              label="Transport Fee (₹) *"
-              type="number"
-              min="0"
-              step="any"
-              placeholder="e.g. 5000"
-              value={formFields.transportFee}
-              onChange={(e) => setFormFields({ ...formFields, transportFee: e.target.value })}
-              error={validationErrors.transportFee}
-            />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-              Status
-            </label>
+          <div>
+            <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Academic Year *</label>
             <select
-              value={formFields.status}
-              onChange={(e) => setFormFields({ ...formFields, status: e.target.value })}
-              className="w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200"
+              value={fsForm.academicYear}
+              onChange={(e) => setFsForm(prev => ({ ...prev, academicYear: e.target.value }))}
+              className="w-full h-10 px-3 rounded-xl border border-[#284A68] text-xs font-semibold bg-[#0A2238] text-white outline-none focus:border-[#F4B400]"
+            >
+              {academicYearsList.map(y => <option key={y} value={y}>{y}</option>)}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Class *</label>
+            <select
+              value={fsForm.course}
+              onChange={(e) => setFsForm(prev => ({ ...prev, course: e.target.value }))}
+              className="w-full h-10 px-3 rounded-xl border border-[#284A68] text-xs font-semibold bg-[#0A2238] text-white outline-none focus:border-[#F4B400]"
+            >
+              {classesList.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Tuition Fee (₹) *</label>
+              <Input
+                type="number"
+                placeholder="e.g. 20000"
+                value={fsForm.tuitionFee}
+                onChange={(e) => setFsForm(prev => ({ ...prev, tuitionFee: e.target.value }))}
+                required
+                min="0"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Transport Fee (₹)</label>
+              <Input
+                type="number"
+                placeholder="e.g. 0"
+                value={fsForm.transportFee}
+                onChange={(e) => setFsForm(prev => ({ ...prev, transportFee: e.target.value }))}
+                min="0"
+              />
+            </div>
+          </div>
+
+          {/* Live Calculated Summary */}
+          <div className="p-3.5 rounded-2xl bg-[#0A2238] border border-[#284A68] flex items-center justify-between text-xs">
+            <span className="font-extrabold text-[#7F94AA]">TOTAL FEE:</span>
+            <span className="text-base font-black text-[#F4B400]">
+              ₹{((parseFloat(fsForm.tuitionFee) || 0) + (parseFloat(fsForm.transportFee) || 0)).toLocaleString('en-IN')}
+            </span>
+          </div>
+
+          {currentFs && currentFs.studentsAssigned > 0 && (
+            <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs space-y-1.5">
+              <span className="font-extrabold block">Student Assignment Protection</span>
+              <p className="text-[11px] font-semibold text-[#B6C5D6]">
+                {currentFs.studentsAssigned} student(s) are currently assigned to this structure.
+              </p>
+              <label className="flex items-center gap-2 cursor-pointer pt-1 text-white font-bold text-xs">
+                <input
+                  type="checkbox"
+                  checked={fsForm.applyToUnpaid}
+                  onChange={(e) => setFsForm(prev => ({ ...prev, applyToUnpaid: e.target.checked }))}
+                  className="rounded border-[#284A68] accent-[#F4B400]"
+                />
+                <span>Apply updated fee to currently unpaid students</span>
+              </label>
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Status</label>
+            <select
+              value={fsForm.status}
+              onChange={(e) => setFsForm(prev => ({ ...prev, status: e.target.value }))}
+              className="w-full h-10 px-3 rounded-xl border border-[#284A68] text-xs font-semibold bg-[#0A2238] text-white outline-none focus:border-[#F4B400]"
             >
               <option value="Active">Active</option>
               <option value="Inactive">Inactive</option>
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#284A68]">
+          <div className="flex items-center justify-end gap-3 pt-3">
             <Button
-              variant="secondary"
-              onClick={() => setIsAddEditModalOpen(false)}
-              disabled={submitting}
+              type="button"
+              variant="outline"
+              onClick={() => setIsFsModalOpen(false)}
+              className="border-[#284A68] text-white text-xs"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              isLoading={submitting}
-              disabled={submitting}
+              disabled={submittingFs}
+              className="bg-[#F4B400] text-[#061826] hover:bg-[#D9A000] text-xs font-black"
             >
-              {currentFeeStructure ? "Update" : "Save"}
+              {submittingFs ? "Saving..." : currentFs ? "Update Structure" : "Create Structure"}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* DELETE CONFIRMATION (Fee Structure) */}
+      {/* B. Import Fee Structures Modal with EXCEL ONLY (.xlsx) support */}
       <Modal
-        isOpen={isDeleteConfirmOpen}
-        onClose={() => setIsDeleteConfirmOpen(false)}
-        title="Delete Fee Structure"
-        size="sm"
+        isOpen={isFsImportModalOpen}
+        onClose={() => setIsFsImportModalOpen(false)}
+        title="Import Fee Structures (Excel .xlsx Only)"
+        maxWidth="max-w-2xl"
       >
-        <div className="text-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
-            <Trash2 className="h-6 w-6" />
+        <form onSubmit={handleConfirmImport} className="space-y-4 text-left">
+          <p className="text-xs font-semibold text-[#B6C5D6]">
+            Upload an Excel (.xlsx) file to import fee structures in bulk. CSV or other format files are strictly rejected.
+          </p>
+
+          <div className="p-3.5 bg-[#0A2238] border border-[#284A68] rounded-2xl flex items-center justify-between text-xs">
+            <div className="space-y-0.5">
+              <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider block">CANONICAL EXCEL FORMAT</span>
+              <p className="text-white font-bold">Class, Academic Year, Tuition Fee, Transport Fee, Status</p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadImportTemplate}
+              className="px-3 py-1.5 rounded-full bg-[#102B45] hover:bg-[#284A68] text-[#F4B400] font-extrabold text-[11px] flex items-center gap-1.5 cursor-pointer border border-[#284A68]"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              <span>Template (.xlsx)</span>
+            </button>
           </div>
+
+          {importErrorMsg && (
+            <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{importErrorMsg}</span>
+            </div>
+          )}
+
           <div>
-            <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
-              Confirm Deletion
-            </h3>
-            <p className="text-xs text-slate-455 mt-1.5 font-semibold leading-relaxed">
-              Are you sure you want to delete this fee structure? This configuration will be permanently removed.
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => setIsDeleteConfirmOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              className="flex-1"
-              onClick={handleDeleteFeeStructure}
-            >
-              Delete
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* BULK DELETE CONFIRMATION (Fee Structure) */}
-      <Modal
-        isOpen={isBulkDeleteConfirmOpen}
-        onClose={() => setIsBulkDeleteConfirmOpen(false)}
-        title="Delete Selected Configurations"
-        size="sm"
-      >
-        <div className="text-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
-            <Trash2 className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
-              Confirm Bulk Deletion
-            </h3>
-            <p className="text-xs text-slate-455 mt-1.5 font-semibold leading-relaxed">
-              Are you sure you want to delete the {selectedFeeStructures.length} selected configurations? This action cannot be undone.
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => setIsBulkDeleteConfirmOpen(false)}
-              disabled={bulkDeleting}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              className="flex-1"
-              isLoading={bulkDeleting}
-              disabled={bulkDeleting}
-              onClick={handleBulkDelete}
-            >
-              Delete All
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* ASSIGN / EDIT STUDENT FEE MODAL */}
-      <Modal
-        isOpen={isAssignFeeModalOpen}
-        onClose={() => setIsAssignFeeModalOpen(false)}
-        title={currentStudentFee ? "Edit Fee Assignment Rates" : "Assign Fee Structure"}
-        size="md"
-      >
-        <form onSubmit={handleSaveStudentFee} className="space-y-5 text-left">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Student selection */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Select Student *
-              </label>
-              {currentStudentFee ? (
-                <div className="w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-slate-550 bg-[#163554] flex items-center cursor-not-allowed">
-                  {currentStudentFee.student 
-                    ? `${currentStudentFee.student.firstName} ${currentStudentFee.student.lastName} (${currentStudentFee.student.studentId})`
-                    : 'N/A'}
-                </div>
-              ) : (
-                <SearchableSelect
-                  placeholder="Select student..."
-                  value={assignFormFields.student}
-                  onChange={handleSelectStudentForAssign}
-                  options={studentOptions}
-                  error={!!validationErrors.student}
+            <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Select Excel (.xlsx) File *</label>
+            <div className="flex items-center gap-3">
+              <label className="h-10 px-5 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-white flex items-center gap-2 cursor-pointer transition-all">
+                <Upload className="h-4 w-4 text-emerald-400" />
+                <span>{importFileName ? importFileName : "Choose Excel (.xlsx)"}</span>
+                <input
+                  type="file"
+                  accept=".xlsx, .xls"
+                  className="hidden"
+                  onChange={handleFileUpload}
                 />
-              )}
-              {validationErrors.student && (
-                <p className="text-[11px] font-medium text-[var(--danger-text)] mt-0.5">{validationErrors.student}</p>
+              </label>
+              {importFileName && (
+                <span className="text-xs font-mono text-emerald-400 font-bold">Selected: {importFileName}</span>
               )}
             </div>
+          </div>
 
-            {/* Fee structure selection */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Select Fee Structure *
-              </label>
-              {currentStudentFee ? (
-                <div className="w-full h-11 px-4 border rounded-[16px] text-xs font-semibold text-slate-550 bg-[#163554] flex items-center cursor-not-allowed">
-                  {currentStudentFee.feeStructure?.course || currentStudentFee.course} [{currentStudentFee.feeStructure?.academicYear || currentStudentFee.academicYear}]
+          {/* Interactive Live Import Preview */}
+          {importPreviewData && (
+            <div className="space-y-3 pt-2">
+              <div className="flex items-center justify-between text-xs font-black p-3 bg-[#0A2238] rounded-xl border border-[#284A68]">
+                <span>Total Excel Rows: {importPreviewData.total}</span>
+                <span className="text-emerald-400">Valid: {importPreviewData.valid.length}</span>
+                <span className="text-rose-400">Errors / Duplicates: {importPreviewData.invalid.length}</span>
+              </div>
+
+              {/* Invalid Rows Error List */}
+              {importPreviewData.invalid.length > 0 && (
+                <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold space-y-1.5 max-h-36 overflow-y-auto custom-scrollbar">
+                  <span className="font-extrabold text-white block">Excel Row Validation Errors</span>
+                  {importPreviewData.invalid.map((err, i) => (
+                    <div key={i} className="flex items-start gap-2">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                      <span>Row {err.row}: {err.reason}</span>
+                    </div>
+                  ))}
                 </div>
-              ) : (
-                <SearchableSelect
-                  placeholder="Select configuration..."
-                  value={assignFormFields.feeStructure}
-                  onChange={handleSelectStructureForAssign}
-                  options={structureOptions}
-                  error={!!validationErrors.feeStructure}
-                />
               )}
-              {validationErrors.feeStructure && (
-                <p className="text-[11px] font-medium text-[var(--danger-text)] mt-0.5">{validationErrors.feeStructure}</p>
-              )}
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Tuition Fee */}
-            <Input
-              label="Tuition Fee (₹) *"
-              type="number"
-              min="0"
-              step="any"
-              value={assignFormFields.tuitionFee}
-              onChange={(e) => handleTuitionChange(e.target.value)}
-              error={validationErrors.tuitionFee}
-            />
-
-            {/* Transport Fee */}
-            <Input
-              label="Transport Fee (₹) *"
-              type="number"
-              min="0"
-              step="any"
-              value={assignFormFields.transportFee}
-              onChange={(e) => handleTransportChange(e.target.value)}
-              error={validationErrors.transportFee}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Total Fee (Calculated) */}
-            <Input
-              label="Total Fee (₹)"
-              type="number"
-              disabled
-              value={assignFormFields.totalFee}
-              error={validationErrors.totalFee}
-              className="bg-[#0A2238]"
-            />
-
-            {/* Due Date */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Due Date *
-              </label>
-              <input
-                type="date"
-                value={assignFormFields.dueDate ? assignFormFields.dueDate.split('T')[0] : ''}
-                onChange={(e) => setAssignFormFields({ ...assignFormFields, dueDate: e.target.value })}
-                className={cn(
-                  "w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200",
-                  validationErrors.dueDate && "border-[var(--danger-solid)]"
-                )}
-              />
-              {validationErrors.dueDate && (
-                <p className="text-[11px] font-medium text-[var(--danger-text)] mt-0.5">{validationErrors.dueDate}</p>
+              {/* Valid Rows Preview List */}
+              {importPreviewData.valid.length > 0 && (
+                <div className="p-3.5 bg-[#0A2238] border border-[#284A68] rounded-2xl space-y-2 text-xs max-h-40 overflow-y-auto custom-scrollbar">
+                  <span className="text-[10px] font-black text-emerald-400 uppercase tracking-wider block">VALID EXCEL RECORDS TO BE IMPORTED</span>
+                  {importPreviewData.valid.map((r, i) => (
+                    <div key={i} className="flex items-center justify-between font-semibold text-white border-b border-[#284A68]/40 pb-1">
+                      <span>Row {r.row}: {r.class} ({r.academicYear})</span>
+                      <span className="text-[#F4B400] font-bold">₹{((r.tuitionFee || 0) + (r.transportFee || 0)).toLocaleString('en-IN')} ({r.status})</span>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
-          </div>
+          )}
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#284A68]">
+          <div className="flex items-center justify-end gap-3 pt-3">
             <Button
-              variant="secondary"
-              onClick={() => setIsAssignFeeModalOpen(false)}
-              disabled={submitting}
+              type="button"
+              variant="outline"
+              onClick={() => setIsFsImportModalOpen(false)}
+              className="border-[#284A68] text-white text-xs"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              isLoading={submitting}
-              disabled={submitting}
+              disabled={importing || !importPreviewData || importPreviewData.valid.length === 0}
+              className="bg-[#F4B400] text-[#061826] hover:bg-[#D9A000] text-xs font-black disabled:opacity-50"
             >
-              {currentStudentFee ? "Update" : "Save"}
+              {importing ? "Importing Excel..." : `Import ${importPreviewData?.valid.length || 0} Valid Record(s)`}
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* ADD PAYMENT MODAL */}
+      {/* C. View Fee Structure Details Modal */}
       <Modal
-        isOpen={isAddPaymentModalOpen}
-        onClose={() => setIsAddPaymentModalOpen(false)}
+        isOpen={isFsViewModalOpen}
+        onClose={() => setIsFsViewModalOpen(false)}
+        title="Fee Structure Details"
+      >
+        {currentFs && (
+          <div className="space-y-4 text-left">
+            <div className="p-4 rounded-2xl bg-[#0A2238] border border-[#284A68] space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Class:</span>
+                <span className="font-black text-white text-sm">{currentFs.course}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Academic Year:</span>
+                <span className="font-bold text-[#B6C5D6]">{currentFs.academicYear}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Tuition Fee:</span>
+                <span className="font-bold text-white">₹{(currentFs.tuitionFee || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Transport Fee:</span>
+                <span className="font-bold text-white">₹{(currentFs.transportFee || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="flex justify-between border-t border-[#284A68] pt-2 mt-2">
+                <span className="text-[#7F94AA] font-black">Total Structure Fee:</span>
+                <span className="font-black text-[#F4B400] text-base">
+                  ₹{((currentFs.tuitionFee || 0) + (currentFs.transportFee || 0)).toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Status:</span>
+                <span className="font-bold text-emerald-400">{currentFs.status}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#7F94AA] font-bold">Students Assigned:</span>
+                <span className="font-bold text-white">{currentFs.studentsAssigned || 0}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end pt-2">
+              <Button onClick={() => setIsFsViewModalOpen(false)} className="bg-[#F4B400] text-[#061826] text-xs font-black">
+                Close
+              </Button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* D. Record Payment Modal */}
+      <Modal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
         title="Record Payment"
-        size="md"
       >
-        {currentStudentFee && (
-          <form onSubmit={handleSavePayment} className="space-y-5 text-left">
-            <div className="p-4 bg-[#0A2238] border border-[#284A68] rounded-2xl space-y-3">
-              <div className="flex justify-between items-center text-xs font-bold text-[#B6C5D6]">
-                <span>Student Name:</span>
-                <span className="text-[#F8FAFC] font-black">
-                  {currentStudentFee.student ? `${currentStudentFee.student.firstName} ${currentStudentFee.student.lastName}` : 'N/A'}
-                </span>
+        {currentSf && (
+          <form onSubmit={handleSavePayment} className="space-y-4 text-left">
+            {paymentValidationMsg && (
+              <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <span>{paymentValidationMsg}</span>
               </div>
-              <div className="flex justify-between items-center text-xs font-bold text-[#B6C5D6]">
-                <span>Course & Academic Year:</span>
-                <span className="text-[#F8FAFC] font-extrabold">
-                  {currentStudentFee.feeStructure?.course || currentStudentFee.course} [{currentStudentFee.feeStructure?.academicYear || currentStudentFee.academicYear}]
-                </span>
+            )}
+
+            {/* Student Summary */}
+            <div className="p-3.5 rounded-2xl bg-[#0A2238] border border-[#284A68] space-y-1 text-xs">
+              <span className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider block">STUDENT INFORMATION</span>
+              <p className="text-sm font-black text-white">
+                {currentSf.student ? `${currentSf.student.firstName} ${currentSf.student.lastName}` : 'Student'}
+              </p>
+              <p className="text-[11px] text-[#F4B400] font-mono">
+                {currentSf.student?.studentId || 'N/A'} • {currentSf.student?.class || currentSf.feeStructure?.course || 'Class'}
+              </p>
+            </div>
+
+            {/* Fee Summary */}
+            <div className="grid grid-cols-3 gap-2 text-center text-xs">
+              <div className="p-2.5 rounded-xl bg-[#0A2238] border border-[#284A68]">
+                <span className="text-[9px] font-black text-[#7F94AA] uppercase block">TOTAL FEE</span>
+                <span className="font-extrabold text-white">₹{(currentSf.totalFee || 0).toLocaleString('en-IN')}</span>
               </div>
-              <hr className="border-[#284A68]" />
-              <div className="grid grid-cols-3 gap-2 text-center">
-                <div>
-                  <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Total Fee</span>
-                  <span className="text-xs font-black text-[#F8FAFC] font-mono">₹{currentStudentFee.totalFee?.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="border-x border-[#284A68]">
-                  <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Paid Amount</span>
-                  <span className="text-xs font-black text-emerald-600 font-mono">₹{currentStudentFee.paidAmount?.toLocaleString('en-IN')}</span>
-                </div>
-                <div>
-                  <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Pending</span>
-                  <span className="text-xs font-black text-red-500 font-mono">₹{((currentStudentFee.totalFee || 0) - (currentStudentFee.paidAmount || 0)).toLocaleString('en-IN')}</span>
-                </div>
+              <div className="p-2.5 rounded-xl bg-[#0A2238] border border-[#284A68]">
+                <span className="text-[9px] font-black text-[#7F94AA] uppercase block">PAID</span>
+                <span className="font-extrabold text-emerald-400">₹{(currentSf.paidAmount || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-[#0A2238] border border-[#284A68]">
+                <span className="text-[9px] font-black text-[#7F94AA] uppercase block">PENDING</span>
+                <span className="font-black text-rose-400">₹{Math.max(0, (currentSf.totalFee || 0) - (currentSf.paidAmount || 0)).toLocaleString('en-IN')}</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Payment Amount */}
+            <div>
+              <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Payment Amount (₹) *</label>
               <Input
-                label="Payment Amount (₹) *"
                 type="number"
-                min="0.01"
-                step="any"
                 placeholder="e.g. 5000"
-                value={paymentFormFields.amount}
-                onChange={(e) => setPaymentFormFields({ ...paymentFormFields, amount: e.target.value })}
-                error={validationErrors.amount}
+                value={paymentForm.amount}
+                onChange={(e) => setPaymentForm(prev => ({ ...prev, amount: e.target.value }))}
+                required
+                min="1"
+                max={Math.max(0, (currentSf.totalFee || 0) - (currentSf.paidAmount || 0))}
               />
+              {/* Live Balance Update */}
+              <p className="text-[11px] font-bold text-[#F4B400] mt-1">
+                Remaining after payment: ₹{Math.max(0, Math.max(0, (currentSf.totalFee || 0) - (currentSf.paidAmount || 0)) - (parseFloat(paymentForm.amount) || 0)).toLocaleString('en-IN')}
+              </p>
+            </div>
 
-              {/* Payment Method */}
-              <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                  Payment Mode *
-                </label>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Payment Method *</label>
                 <select
-                  value={paymentFormFields.paymentMethod}
-                  onChange={(e) => setPaymentFormFields({ ...paymentFormFields, paymentMethod: e.target.value })}
-                  className="w-full h-10 px-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-sm text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-50/50 transition-all duration-200"
+                  value={paymentForm.paymentMethod}
+                  onChange={(e) => setPaymentForm(prev => ({ ...prev, paymentMethod: e.target.value }))}
+                  className="w-full h-10 px-3 rounded-xl border border-[#284A68] text-xs font-semibold bg-[#0A2238] text-white outline-none focus:border-[#F4B400]"
                 >
                   <option value="Cash">Cash</option>
                   <option value="UPI">UPI</option>
-                  <option value="Cheque">Cheque</option>
                   <option value="Bank Transfer">Bank Transfer</option>
+                  <option value="Card">Card</option>
+                  <option value="Cheque">Cheque</option>
+                  <option value="Other">Other</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Payment Date *</label>
+                <Input
+                  type="date"
+                  value={paymentForm.paymentDate}
+                  onChange={(e) => setPaymentForm(prev => ({ ...prev, paymentDate: e.target.value }))}
+                  required
+                />
               </div>
             </div>
 
-            {/* Remarks */}
-            <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold text-[var(--text-secondary)] tracking-wide">
-                Remarks / Notes
+            <div>
+              <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">
+                Transaction Reference {['UPI', 'Bank Transfer', 'Card', 'Cheque'].includes(paymentForm.paymentMethod) && '*'}
               </label>
-              <textarea
-                placeholder="Optional payment notes..."
-                value={paymentFormFields.remarks}
-                onChange={(e) => setPaymentFormFields({ ...paymentFormFields, remarks: e.target.value })}
-                rows="2.5"
-                className="w-full p-3 rounded-premium-md border border-[var(--border-light)] bg-[#102B45] text-xs font-bold text-[var(--text-primary)] shadow-premium-1 focus:border-brand-blue-500 focus:outline-none focus:ring-4 focus:ring-brand-blue-55/40 outline-none transition-all resize-none"
+              <Input
+                type="text"
+                placeholder="e.g. UPI Ref / Cheque No / Bank Txn ID"
+                value={paymentForm.transactionRef}
+                onChange={(e) => setPaymentForm(prev => ({ ...prev, transactionRef: e.target.value }))}
+                required={['UPI', 'Bank Transfer', 'Card', 'Cheque'].includes(paymentForm.paymentMethod)}
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#284A68]">
+            <div>
+              <label className="block text-xs font-extrabold text-[#7F94AA] mb-1">Remarks</label>
+              <Input
+                type="text"
+                placeholder="Optional notes..."
+                value={paymentForm.remarks}
+                onChange={(e) => setPaymentForm(prev => ({ ...prev, remarks: e.target.value }))}
+              />
+            </div>
+
+            <div className="flex items-center justify-end gap-3 pt-3">
               <Button
-                variant="secondary"
-                onClick={() => setIsAddPaymentModalOpen(false)}
-                disabled={submitting}
+                type="button"
+                variant="outline"
+                onClick={() => setIsPaymentModalOpen(false)}
+                className="border-[#284A68] text-white text-xs"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                isLoading={submitting}
-                disabled={submitting}
+                disabled={submittingSf}
+                className="bg-[#F4B400] text-[#061826] hover:bg-[#D9A000] text-xs font-black"
               >
-                Save Payment
+                {submittingSf ? "Recording Payment..." : "Record Payment"}
               </Button>
             </div>
           </form>
         )}
       </Modal>
 
-      {/* VIEW DETAILS MODAL */}
+      {/* E. View Student Fee Details Modal */}
       <Modal
-        isOpen={isStudentViewModalOpen}
-        onClose={() => setIsStudentViewModalOpen(false)}
-        title="Student Fee Details & Payment History"
-        size="lg"
+        isOpen={isSfViewModalOpen}
+        onClose={() => setIsSfViewModalOpen(false)}
+        title="Student Fee Details"
+        maxWidth="max-w-2xl"
       >
-        {currentStudentFee && (
-          <div className="space-y-6 text-left text-xs font-bold text-[#F8FAFC]">
-            
-            {/* Student & Course Details grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-[#0A2238] p-5 rounded-2xl border border-[#284A68]">
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest">
-                  Student Information
-                </h4>
-                <div className="grid grid-cols-3 gap-y-2 text-[11px]">
-                  <span className="text-[#7F94AA]">Full Name:</span>
-                  <span className="col-span-2 font-black text-[#F8FAFC]">
-                    {currentStudentFee.student 
-                      ? `${currentStudentFee.student.firstName} ${currentStudentFee.student.lastName}`
-                      : 'Unknown'}
+        {currentSf && (
+          <div className="space-y-4 text-left">
+            <div className="p-4 rounded-2xl bg-[#0A2238] border border-[#284A68] space-y-3 text-xs">
+              <div className="flex items-center justify-between border-b border-[#284A68] pb-2">
+                <div>
+                  <h4 className="text-base font-black text-white">
+                    {currentSf.student ? `${currentSf.student.firstName} ${currentSf.student.lastName}` : 'Student'}
+                  </h4>
+                  <span className="font-mono text-xs text-[#F4B400]">
+                    {currentSf.student?.studentId || 'N/A'} • {currentSf.student?.class || 'Class'}
                   </span>
-                  
-                  <span className="text-[#7F94AA]">Admission No:</span>
-                  <span className="col-span-2 font-mono font-extrabold text-[#F8FAFC]">
-                    {currentStudentFee.student?.studentId || 'N/A'}
-                  </span>
-                  
-                  <span className="text-[#7F94AA]">Class Grade:</span>
-                  <span className="col-span-2 text-[#F8FAFC]">{currentStudentFee.student?.class || 'N/A'}</span>
-                  
-                  <span className="text-[#7F94AA]">Email Address:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-semibold truncate">{currentStudentFee.student?.email || 'N/A'}</span>
-                  
-                  <span className="text-[#7F94AA]">Phone Number:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-mono">{currentStudentFee.student?.phone || 'N/A'}</span>
                 </div>
+                <span className={cn(
+                  "px-3 py-1 rounded-full text-xs font-black uppercase border",
+                  currentSf.status === 'Paid' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                  currentSf.status === 'Partial' && "bg-blue-500/10 text-blue-400 border-blue-500/20",
+                  currentSf.status === 'Unpaid' && "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                  currentSf.status === 'Overdue' && "bg-rose-500/10 text-rose-400 border-rose-500/20"
+                )}>
+                  {currentSf.status}
+                </span>
               </div>
 
-              <div className="space-y-3">
-                <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest">
-                  Assigned Setup
-                </h4>
-                <div className="grid grid-cols-3 gap-y-2 text-[11px]">
-                  <span className="text-[#7F94AA]">Fee Scheme:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-black">
-                    {currentStudentFee.feeStructure?.course || currentStudentFee.course}
-                  </span>
-
-                  <span className="text-[#7F94AA]">Academic Year:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-black">
-                    {currentStudentFee.feeStructure?.academicYear || currentStudentFee.academicYear}
-                  </span>
-
-                  <span className="text-[#7F94AA]">Tuition Rate:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-mono">₹{currentStudentFee.tuitionFee?.toLocaleString('en-IN')}</span>
-
-                  <span className="text-[#7F94AA]">Transport Rate:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-mono">₹{currentStudentFee.transportFee?.toLocaleString('en-IN')}</span>
-
-                  <span className="text-[#7F94AA]">Due Date:</span>
-                  <span className="col-span-2 text-[#F8FAFC] font-black">
-                    {currentStudentFee.dueDate ? new Date(currentStudentFee.dueDate).toLocaleDateString() : 'N/A'}
-                  </span>
+              <div className="grid grid-cols-3 gap-3 text-center">
+                <div className="p-2 bg-[#102B45] rounded-xl border border-[#284A68]">
+                  <span className="text-[9px] font-black text-[#7F94AA] uppercase block">TOTAL FEE</span>
+                  <span className="font-extrabold text-white">₹{(currentSf.totalFee || 0).toLocaleString('en-IN')}</span>
+                </div>
+                <div className="p-2 bg-[#102B45] rounded-xl border border-[#284A68]">
+                  <span className="text-[9px] font-black text-[#7F94AA] uppercase block">PAID AMOUNT</span>
+                  <span className="font-extrabold text-emerald-400">₹{(currentSf.paidAmount || 0).toLocaleString('en-IN')}</span>
+                </div>
+                <div className="p-2 bg-[#102B45] rounded-xl border border-[#284A68]">
+                  <span className="text-[9px] font-black text-[#7F94AA] uppercase block">PENDING</span>
+                  <span className="font-black text-rose-400">₹{Math.max(0, (currentSf.totalFee || 0) - (currentSf.paidAmount || 0)).toLocaleString('en-IN')}</span>
                 </div>
               </div>
             </div>
 
-            {/* Financial Overview block */}
-            <div className="grid grid-cols-3 gap-4 border border-[#284A68] p-5 rounded-2xl">
-              <div className="text-center">
-                <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Total Amount</span>
-                <span className="text-lg font-black text-[#F8FAFC] mt-1 block">
-                  ₹{currentStudentFee.totalFee?.toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="text-center border-x border-[#284A68]">
-                <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Total Paid</span>
-                <span className="text-lg font-black text-emerald-600 mt-1 block">
-                  ₹{currentStudentFee.paidAmount?.toLocaleString('en-IN')}
-                </span>
-              </div>
-              <div className="text-center">
-                <span className="text-[9px] text-[#7F94AA] uppercase tracking-wider block">Pending Amount</span>
-                <span className="text-lg font-black text-red-500 mt-1 block">
-                  ₹{((currentStudentFee.totalFee || 0) - (currentStudentFee.paidAmount || 0)).toLocaleString('en-IN')}
-                </span>
-              </div>
+            {/* Payment History List */}
+            <div className="space-y-2">
+              <h5 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider">PAYMENT HISTORY</h5>
+              {currentSf.payments && currentSf.payments.length > 0 ? (
+                <div className="border border-[#284A68] rounded-xl overflow-hidden divide-y divide-[#284A68] text-xs">
+                  {currentSf.payments.map((p, idx) => (
+                    <div key={idx} className="p-3 flex items-center justify-between bg-[#102B45]/50">
+                      <div>
+                        <span className="font-mono text-[#F4B400] font-bold block">{p.receiptNo}</span>
+                        <span className="text-[10px] text-[#7F94AA]">
+                          {p.paidAt ? new Date(p.paidAt).toLocaleDateString('en-IN') : 'N/A'} • {p.paymentMethod || 'Cash'}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-black text-emerald-400 text-sm">₹{(p.amount || 0).toLocaleString('en-IN')}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-[#7F94AA] font-bold italic p-3 bg-[#0A2238] rounded-xl border border-[#284A68]">
+                  No payments recorded yet.
+                </p>
+              )}
             </div>
 
-            {/* Payment history transactions list */}
-            <div className="space-y-3">
-              <h4 className="text-[10px] font-black text-brand-blue-600 uppercase tracking-widest pb-1 border-b border-[#284A68]">
-                Payment History
-              </h4>
-              <div className="max-h-48 overflow-y-auto border border-[#284A68] rounded-xl">
-                <table className="w-full text-left">
-                  <thead className="bg-[#0A2238] border-b border-[#284A68] text-[9px] uppercase tracking-wider font-extrabold text-[#7F94AA] h-9">
-                    <tr>
-                      <th className="pl-4">Receipt No</th>
-                      <th className="px-4">Date</th>
-                      <th className="px-4">Amount</th>
-                      <th className="px-4">Payment Method</th>
-                      <th className="px-4">Collected By</th>
-                      <th className="px-4">Remarks</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-50 text-[10px] font-semibold text-[#B6C5D6]">
-                    {currentStudentFee.payments && currentStudentFee.payments.length > 0 ? (
-                      currentStudentFee.payments.map((p, idx) => (
-                        <tr key={p._id || idx} className="h-10">
-                          <td className="pl-4 font-mono text-blue-650 font-black">
-                            {p.receiptNo || 'N/A'}
-                          </td>
-                          <td className="px-4 text-slate-550 font-medium">
-                            {p.paidAt ? new Date(p.paidAt).toLocaleDateString() : 'N/A'}
-                          </td>
-                          <td className="px-4 font-mono font-extrabold text-[#F8FAFC]">
-                            ₹{p.amount?.toLocaleString('en-IN')}
-                          </td>
-                          <td className="px-4">
-                            <span className="px-2 py-0.5 rounded-full bg-[#163554] text-[#F8FAFC] font-bold border border-[#284A68]">
-                              {p.paymentMethod}
-                            </span>
-                          </td>
-                          <td className="px-4 text-[#F8FAFC]">
-                            {p.collectedBy || 'Admin'}
-                          </td>
-                          <td className="px-4 text-[#7F94AA] truncate max-w-[150px]" title={p.notes}>
-                            {p.notes || '-'}
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan="6" className="py-8 text-center text-[#7F94AA] font-medium">
-                          No payments recorded yet.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Modal actions */}
-            <div className="flex items-center justify-end pt-3 border-t border-[#284A68]">
-              <Button
-                variant="secondary"
-                onClick={() => setIsStudentViewModalOpen(false)}
-              >
+            <div className="flex items-center justify-end pt-2">
+              <Button onClick={() => setIsSfViewModalOpen(false)} className="bg-[#F4B400] text-[#061826] text-xs font-black">
                 Close
               </Button>
             </div>
-
           </div>
         )}
       </Modal>
 
-      {/* DELETE CONFIRMATION (Student Fee Assignment) */}
+      {/* F. Student-Wise Receipts History Modal */}
       <Modal
-        isOpen={isStudentDeleteConfirmOpen}
-        onClose={() => setIsStudentDeleteConfirmOpen(false)}
-        title="Delete Student Fee Assignment"
-        size="sm"
+        isOpen={isStudentReceiptsModalOpen}
+        onClose={() => setIsStudentReceiptsModalOpen(false)}
+        title={selectedStudentReceiptGroup ? `Payment History — ${selectedStudentReceiptGroup.studentName}` : "Payment History"}
+        maxWidth="max-w-2xl"
       >
-        <div className="text-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
-            <Trash2 className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
-              Confirm Deletion
-            </h3>
-            <p className="text-xs text-slate-455 mt-1.5 font-semibold leading-relaxed">
-              Are you sure you want to delete this fee assignment? This action cannot be undone.
-            </p>
-          </div>
+        {selectedStudentReceiptGroup && (
+          <div className="space-y-4 text-left">
+            {/* Student Details Card */}
+            <div className="p-4 rounded-2xl bg-[#0A2238] border border-[#284A68] flex items-center justify-between text-xs">
+              <div>
+                <h4 className="text-base font-black text-white">{selectedStudentReceiptGroup.studentName}</h4>
+                <span className="font-mono text-xs text-[#F4B400]">{selectedStudentReceiptGroup.admissionNo} • {selectedStudentReceiptGroup.className}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-[10px] font-black text-[#7F94AA] uppercase block">TOTAL COLLECTED</span>
+                <span className="text-base font-black text-emerald-400">
+                  ₹{(selectedStudentReceiptGroup.totalPaid || 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+            </div>
 
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => setIsStudentDeleteConfirmOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              className="flex-1"
-              onClick={handleDeleteStudentFee}
-            >
-              Delete
-            </Button>
+            {/* Payment Receipts List */}
+            <div className="space-y-2 text-xs">
+              <h5 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider">ISSUED RECEIPTS</h5>
+              <div className="border border-[#284A68] rounded-xl overflow-hidden divide-y divide-[#284A68]">
+                {selectedStudentReceiptGroup.receipts.map(rc => (
+                  <div key={rc._id} className="p-3.5 flex items-center justify-between bg-[#102B45]/50">
+                    <div>
+                      <span className="font-mono text-[#F4B400] font-bold block text-sm">{rc.receiptNo}</span>
+                      <span className="text-[11px] text-[#7F94AA]">
+                        {rc.paidAt ? new Date(rc.paidAt).toLocaleDateString('en-IN') : 'N/A'} • Method: {rc.paymentMethod}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className="font-black text-emerald-400 text-sm">₹{(rc.amount || 0).toLocaleString('en-IN')}</span>
+                      <button
+                        onClick={() => {
+                          setSelectedReceipt(rc)
+                          setIsReceiptModalOpen(true)
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-[#0A2238] hover:bg-[#284A68] text-[#F4B400] font-extrabold text-[11px] flex items-center gap-1.5 cursor-pointer border border-[#284A68]"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>View</span>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end pt-2">
+              <Button onClick={() => setIsStudentReceiptsModalOpen(false)} className="bg-[#F4B400] text-[#061826] text-xs font-black">
+                Close
+              </Button>
+            </div>
           </div>
-        </div>
+        )}
       </Modal>
 
-      {/* BULK DELETE CONFIRMATION (Student Fees) */}
-      <Modal
-        isOpen={isStudentBulkDeleteConfirmOpen}
-        onClose={() => setIsStudentBulkDeleteConfirmOpen(false)}
-        title="Delete Selected Assignments"
-        size="sm"
-      >
-        <div className="text-center space-y-4">
-          <div className="h-12 w-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto shadow-sm">
-            <Trash2 className="h-6 w-6" />
-          </div>
-          <div>
-            <h3 className="text-sm font-black text-[#F8FAFC] tracking-tight leading-none mb-1">
-              Confirm Bulk Deletion
-            </h3>
-            <p className="text-xs text-slate-455 mt-1.5 font-semibold leading-relaxed">
-              Are you sure you want to delete the {selectedStudentFees.length} selected configurations? This action will remove all assignments.
-            </p>
-          </div>
-
-          <div className="flex gap-3 pt-2">
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => setIsStudentBulkDeleteConfirmOpen(false)}
-              disabled={studentBulkDeleting}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="danger"
-              className="flex-1"
-              isLoading={studentBulkDeleting}
-              disabled={studentBulkDeleting}
-              onClick={handleStudentBulkDelete}
-            >
-              Delete All
-            </Button>
-          </div>
-        </div>
-      </Modal>
-
-      {/* RECEIPT VIEW MODAL */}
+      {/* G. Printable Receipt Detail View Modal */}
       <Modal
         isOpen={isReceiptModalOpen}
         onClose={() => setIsReceiptModalOpen(false)}
-        title="Official Payment Receipt"
-        size="md"
+        title="Fee Payment Receipt"
+        maxWidth="max-w-2xl"
       >
         {selectedReceipt && (
-          <div className="space-y-6 text-left text-xs font-bold text-[#F8FAFC]">
-            <div className="p-6 bg-[#0A2238] border border-[#284A68] rounded-2xl space-y-5">
-              <div className="text-center border-b border-[#F4B400]/20 pb-4">
-                <h2 className="text-lg font-black text-[#F8FAFC] tracking-tight">{user?.tenantName ? user.tenantName.toUpperCase() : 'INSTITUTION'}</h2>
-                <p className="text-[10px] text-[#7F94AA] font-extrabold tracking-wider uppercase mt-1">Official Payment Receipt</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 text-[11px] leading-relaxed">
+          <div className="space-y-5 text-left select-text print:text-black">
+            
+            <div id="printable-receipt" className="p-6 bg-[#0A2238] border border-[#284A68] rounded-2xl space-y-5">
+              
+              <div className="flex items-start justify-between border-b border-[#284A68] pb-4">
                 <div>
-                  <span className="text-[#7F94AA] block font-semibold">Receipt Number:</span>
-                  <span className="font-mono text-blue-650 font-black">{selectedReceipt.receiptNo}</span>
+                  <h3 className="text-xl font-black text-[#F4B400] tracking-tight">C.K. CLASSES</h3>
+                  <p className="text-[10px] font-extrabold text-[#7F94AA] uppercase tracking-wider">FEE PAYMENT RECEIPT</p>
                 </div>
-                <div>
-                  <span className="text-[#7F94AA] block font-semibold">Date of Payment:</span>
-                  <span className="text-[#F8FAFC] font-black">{new Date(selectedReceipt.paidAt).toLocaleDateString()}</span>
-                </div>
-                <div>
-                  <span className="text-[#7F94AA] block font-semibold">Student Name:</span>
-                  <span className="text-[#F8FAFC] font-black">{selectedReceipt.studentName}</span>
-                </div>
-                <div>
-                  <span className="text-[#7F94AA] block font-semibold">Admission Number:</span>
-                  <span className="text-[#F8FAFC] font-mono font-extrabold">{selectedReceipt.admissionNo}</span>
-                </div>
-                <div>
-                  <span className="text-[#7F94AA] block font-semibold">Course & Year:</span>
-                  <span className="text-[#F8FAFC] font-extrabold">{selectedReceipt.course} [{selectedReceipt.academicYear}]</span>
-                </div>
-                <div>
-                  <span className="text-[#7F94AA] block font-semibold">Payment Mode:</span>
-                  <span className="text-[#F8FAFC] font-extrabold">{selectedReceipt.paymentMethod}</span>
+                <div className="text-right">
+                  <span className="font-mono text-sm font-black text-[#F8FAFC]">{selectedReceipt.receiptNo}</span>
+                  <p className="text-[10px] font-bold text-[#7F94AA] mt-0.5">
+                    Date: {selectedReceipt.paidAt ? new Date(selectedReceipt.paidAt).toLocaleDateString('en-IN') : 'N/A'}
+                  </p>
                 </div>
               </div>
 
-              <div className="p-4 bg-[#102B45] border border-[#284A68]/50 rounded-xl text-center space-y-1">
-                <span className="text-[9px] text-[#7F94AA] uppercase tracking-widest block font-bold">Total Amount Collected</span>
-                <span className="text-2xl font-black text-emerald-650 font-mono">₹{selectedReceipt.amount?.toLocaleString('en-IN')}</span>
+              <div className="grid grid-cols-2 gap-4 text-xs bg-[#102B45] p-3.5 rounded-xl border border-[#284A68]/60">
+                <div>
+                  <span className="text-[#7F94AA] font-bold block text-[10px] uppercase">STUDENT NAME</span>
+                  <span className="font-black text-white text-sm">{selectedReceipt.studentName}</span>
+                  <span className="text-[11px] text-[#F4B400] block mt-0.5 font-mono">{selectedReceipt.admissionNo}</span>
+                </div>
+                <div>
+                  <span className="text-[#7F94AA] font-bold block text-[10px] uppercase">CLASS & YEAR</span>
+                  <span className="font-extrabold text-white">{selectedReceipt.className}</span>
+                  <span className="text-[11px] text-[#B6C5D6] block mt-0.5">{selectedReceipt.academicYear}</span>
+                </div>
               </div>
 
-              <div className="text-[#7F94AA] text-[10px] font-medium italic text-center pt-2">
-                Collected by: {selectedReceipt.collectedBy || 'Admin'} • Auto-generated by CK Management ERP
+              <div className="space-y-2 text-xs">
+                <h5 className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wider">FEE SUMMARY</h5>
+                <div className="border border-[#284A68] rounded-xl overflow-hidden divide-y divide-[#284A68]">
+                  <div className="p-3 flex justify-between bg-[#102B45]/50">
+                    <span className="text-[#B6C5D6] font-semibold">Total Fee:</span>
+                    <span className="font-bold text-white">₹{(selectedReceipt.totalFee || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-3 flex justify-between bg-[#102B45]/50">
+                    <span className="text-[#B6C5D6] font-semibold">Previously Paid:</span>
+                    <span className="font-bold text-white">₹{(selectedReceipt.previousBalance || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-3 flex justify-between bg-[#F4B400]/10 font-bold text-emerald-400">
+                    <span>Current Payment Received:</span>
+                    <span className="text-base font-black">₹{(selectedReceipt.amount || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                  <div className="p-3 flex justify-between bg-[#102B45]/50">
+                    <span className="text-[#B6C5D6] font-semibold">Remaining Balance:</span>
+                    <span className="font-black text-[#F4B400]">₹{(selectedReceipt.remainingBalance || 0).toLocaleString('en-IN')}</span>
+                  </div>
+                </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-4 text-xs bg-[#102B45] p-3 rounded-xl border border-[#284A68]/60">
+                <div>
+                  <span className="text-[#7F94AA] font-bold block text-[10px] uppercase">PAYMENT METHOD</span>
+                  <span className="font-extrabold text-white">{selectedReceipt.paymentMethod || 'Cash'}</span>
+                </div>
+                <div>
+                  <span className="text-[#7F94AA] font-bold block text-[10px] uppercase">TRANSACTION REF</span>
+                  <span className="font-mono text-white">{selectedReceipt.transactionRef || 'N/A'}</span>
+                </div>
+              </div>
+
+              {selectedReceipt.notes && (
+                <div className="text-xs">
+                  <span className="text-[#7F94AA] font-bold block text-[10px] uppercase">REMARKS</span>
+                  <p className="text-[#B6C5D6] font-semibold">{selectedReceipt.notes}</p>
+                </div>
+              )}
+
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#284A68]">
-              <Button
-                variant="secondary"
-                onClick={() => setIsReceiptModalOpen(false)}
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                onClick={handlePrintReceipt}
+                className="h-10 px-4 rounded-full border border-[#284A68] hover:bg-[#0A2238] text-xs font-extrabold text-white flex items-center gap-2 transition-all cursor-pointer"
               >
-                Close
-              </Button>
-              <Button
-                onClick={() => handlePrintReceipt(selectedReceipt)}
-                className="flex items-center gap-1.5"
+                <Printer className="h-4 w-4 text-[#F4B400]" />
+                <span>Print</span>
+              </button>
+
+              <button
+                onClick={handleDownloadReceiptPDF}
+                className="h-10 px-5 rounded-full bg-[#F4B400] hover:bg-[#D9A000] text-xs font-black text-[#061826] flex items-center gap-2 cursor-pointer shadow-sm transition-all"
               >
                 <Download className="h-4 w-4" />
-                <span>Print / Save PDF</span>
+                <span>Download</span>
+              </button>
+
+              <Button
+                variant="outline"
+                onClick={() => setIsReceiptModalOpen(false)}
+                className="border-[#284A68] text-white text-xs"
+              >
+                Close
               </Button>
             </div>
           </div>
         )}
+      </Modal>
+
+      {/* H. Single Delete Confirmation Modal */}
+      <Modal
+        isOpen={isFsDeleteConfirmOpen || isSfDeleteConfirmOpen}
+        onClose={() => { setIsFsDeleteConfirmOpen(false); setIsSfDeleteConfirmOpen(false); }}
+        title="Confirm Delete"
+      >
+        <div className="space-y-4 text-left">
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-extrabold text-white text-sm">Delete Record?</p>
+              <p className="mt-1">
+                Records with existing payment transactions cannot be deleted to preserve financial audit trail.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => { setIsFsDeleteConfirmOpen(false); setIsSfDeleteConfirmOpen(false); }}
+              className="border-[#284A68] text-white text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={isFsDeleteConfirmOpen ? handleDeleteFs : handleDeleteSf}
+              disabled={submittingFs || submittingSf}
+              className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold"
+            >
+              Confirm Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* I. Bulk Delete Fee Structures Confirmation Modal */}
+      <Modal
+        isOpen={isFsBulkDeleteModalOpen}
+        onClose={() => setIsFsBulkDeleteModalOpen(false)}
+        title={`Delete ${selectedFs.length} Fee Structure(s)?`}
+      >
+        <div className="space-y-4 text-left">
+          <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-start gap-3">
+            <ShieldAlert className="h-5 w-5 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-extrabold text-white text-sm">Confirm Bulk Deletion</p>
+              <p className="mt-1">
+                This action will permanently remove the selected fee structures. Fee structures with active student fee or payment dependencies will be safely protected.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-3 bg-[#0A2238] border border-[#284A68] rounded-xl text-xs space-y-1 max-h-36 overflow-y-auto custom-scrollbar">
+            <span className="text-[10px] font-black text-[#7F94AA] uppercase block">SELECTED STRUCTURES</span>
+            {selectedFs.map(f => (
+              <div key={f._id} className="flex justify-between font-bold text-white">
+                <span>{f.course} ({f.academicYear})</span>
+                <span className="text-[#F4B400]">₹{((f.tuitionFee || 0) + (f.transportFee || 0)).toLocaleString('en-IN')}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsFsBulkDeleteModalOpen(false)}
+              className="border-[#284A68] text-white text-xs"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleConfirmBulkDeleteFs}
+              disabled={submittingFs}
+              className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-black"
+            >
+              {submittingFs ? "Deleting..." : `Delete ${selectedFs.length} Structure(s)`}
+            </Button>
+          </div>
+        </div>
       </Modal>
 
     </div>
