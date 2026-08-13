@@ -59,7 +59,7 @@ app.get('/', (req, res) => {
     version: '1.0.0',
     status: 'active',
     healthEndpoint: '/health',
-    frontend: 'https://ck-classes-erp-team.vercel.app',
+    frontend: process.env.CLIENT_URL || 'No frontend configured',
     timestamp: new Date()
   })
 })
