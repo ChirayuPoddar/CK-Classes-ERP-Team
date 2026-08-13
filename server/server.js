@@ -65,4 +65,17 @@ server.listen(PORT, '0.0.0.0', () => {
 })
 // Env reloaded with strict admin credential auto-sync
 
-
+// --- Render Free Tier Keep-Alive Script ---
+if (process.env.RENDER_EXTERNAL_URL) {
+  const https = require('https')
+  const PING_INTERVAL = 14 * 60 * 1000 // 14 minutes
+  
+  setInterval(() => {
+    const url = `${process.env.RENDER_EXTERNAL_URL}/health`
+    https.get(url, (res) => {
+      console.log(`[Keep-Alive] Self-ping successful: ${url} (Status: ${res.statusCode})`)
+    }).on('error', (err) => {
+      console.error(`[Keep-Alive] Self-ping failed:`, err.message)
+    })
+  }, PING_INTERVAL)
+}
