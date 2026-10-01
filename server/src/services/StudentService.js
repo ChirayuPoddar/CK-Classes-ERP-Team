@@ -28,7 +28,17 @@ class StudentService {
    * @returns {Promise<Object>}
    */
   async createStudent(studentData) {
-    // 1. Check for duplicate email
+    // Clean up email field if empty string so it is not stored as "" in MongoDB
+    if (studentData.email && typeof studentData.email === 'string') {
+      studentData.email = studentData.email.trim()
+      if (!studentData.email) {
+        delete studentData.email
+      }
+    } else {
+      delete studentData.email
+    }
+
+    // 1. Check for duplicate email (only if email is provided)
     if (studentData.email) {
       const emailExists = await Student.findOne({ email: studentData.email, tenantId: studentData.tenantId })
       if (emailExists) {
@@ -267,6 +277,17 @@ class StudentService {
     const student = await Student.findOne({ _id: id, tenantId })
     if (!student) {
       throw new Error('Student not found')
+    }
+
+    if (updateData.email !== undefined) {
+      if (updateData.email && typeof updateData.email === 'string') {
+        updateData.email = updateData.email.trim()
+        if (!updateData.email) {
+          updateData.email = undefined
+        }
+      } else {
+        updateData.email = undefined
+      }
     }
 
     // 1. Check for duplicate email

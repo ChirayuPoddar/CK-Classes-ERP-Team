@@ -480,9 +480,20 @@ export default function Students() {
       setSubmitting(false)
       return showToast('error', 'Last Name is required')
     }
-    if (!formFields.email.trim()) {
+    if (formFields.email && formFields.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+      if (!emailRegex.test(formFields.email.trim())) {
+        setSubmitting(false)
+        return showToast('error', 'Email address must be a valid format')
+      }
+    }
+    if (!formFields.address || !formFields.address.trim()) {
       setSubmitting(false)
-      return showToast('error', 'Email is required')
+      return showToast('error', 'Full Address is required')
+    }
+    if (!formFields.city || !formFields.city.trim()) {
+      setSubmitting(false)
+      return showToast('error', 'City is required')
     }
     if (!formFields.phone.trim() || !/^[0-9]{10}$/.test(formFields.phone)) {
       setSubmitting(false)
@@ -2564,10 +2575,9 @@ export default function Students() {
 
                     {/* Email */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Email Address *</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Email Address</label>
                       <input
                         type="email"
-                        required
                         value={formFields.email}
                         onChange={(e) => setFormFields({ ...formFields, email: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
@@ -2636,9 +2646,10 @@ export default function Students() {
 
                     {/* Address */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Full Address</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">Full Address *</label>
                       <input
                         type="text"
+                        required
                         value={formFields.address}
                         onChange={(e) => setFormFields({ ...formFields, address: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"
@@ -2650,9 +2661,10 @@ export default function Students() {
 
                     {/* City */}
                     <div className="space-y-1.5">
-                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">City</label>
+                      <label className="text-[10px] font-black text-[#7F94AA] uppercase tracking-wide">City *</label>
                       <input
                         type="text"
+                        required
                         value={formFields.city}
                         onChange={(e) => setFormFields({ ...formFields, city: e.target.value })}
                         className="w-full h-10 px-4 rounded-xl border border-[#284A68] text-xs font-semibold focus:border-[#F4B400] outline-none"

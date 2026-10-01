@@ -43,9 +43,8 @@ const validateCreateStudent = [
     }),
 
   body('email')
+    .optional({ checkFalsy: true })
     .trim()
-    .notEmpty()
-    .withMessage('Email address is required')
     .isEmail()
     .withMessage('Email address must be a valid format')
     .normalizeEmail(),
@@ -74,14 +73,16 @@ const validateCreateStudent = [
     .withMessage('Each additional parent phone must be exactly 10 digits'),
 
   body('address')
-    .optional({ checkFalsy: true })
     .trim()
+    .notEmpty()
+    .withMessage('Full address is required')
     .isString()
     .withMessage('Address must be a string'),
 
   body('city')
-    .optional({ checkFalsy: true })
     .trim()
+    .notEmpty()
+    .withMessage('City is required')
     .isString()
     .withMessage('City must be a string'),
 
@@ -220,10 +221,8 @@ const validateUpdateStudent = [
     }),
 
   body('email')
-    .optional()
+    .optional({ checkFalsy: true })
     .trim()
-    .notEmpty()
-    .withMessage('Email address cannot be empty')
     .isEmail()
     .withMessage('Email address must be a valid format')
     .normalizeEmail(),
@@ -239,12 +238,16 @@ const validateUpdateStudent = [
   body('address')
     .optional()
     .trim()
+    .notEmpty()
+    .withMessage('Address cannot be empty')
     .isString()
     .withMessage('Address must be a string'),
 
   body('city')
     .optional()
     .trim()
+    .notEmpty()
+    .withMessage('City cannot be empty')
     .isString()
     .withMessage('City must be a string'),
 

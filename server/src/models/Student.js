@@ -36,7 +36,6 @@ const studentSchema = new mongoose.Schema({
   },
   email: {
     type: String,
-    required: true,
     index: true,
     lowercase: true,
     trim: true
@@ -59,10 +58,12 @@ const studentSchema = new mongoose.Schema({
   },
   address: {
     type: String,
+    required: true,
     trim: true
   },
   city: {
     type: String,
+    required: true,
     trim: true
   },
   state: {
@@ -264,7 +265,7 @@ studentSchema.pre('save', async function(next) {
 })
 
 studentSchema.index({ tenantId: 1, studentId: 1 }, { unique: true })
-studentSchema.index({ tenantId: 1, email: 1 }, { unique: true })
+studentSchema.index({ tenantId: 1, email: 1 }, { unique: true, partialFilterExpression: { email: { $type: 'string' } } })
 
 const Student = mongoose.model('Student', studentSchema)
 module.exports = Student

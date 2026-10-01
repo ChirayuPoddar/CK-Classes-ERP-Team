@@ -23,6 +23,7 @@ const tenantRoutes = require('./routes/tenantRoutes')
 const roomRoutes = require('./routes/roomRoutes')
 const holidayRoutes = require('./routes/holidayRoutes')
 const dashboardRoutes = require('./routes/dashboardRoutes')
+const publicGoogleFormRoutes = require('./routes/publicGoogleFormRoutes')
 const { getAllowedOrigins } = require('./config/corsOrigins')
 
 const app = express()
@@ -90,6 +91,7 @@ app.use('/api/v1/activation', activationRoutes)
 app.use('/api/v1/ai', aiRoutes)
 app.use('/api/v1/tenants', tenantRoutes)
 app.use('/api/v1/dashboard', dashboardRoutes)
+app.use('/api/v1/public/google-forms', publicGoogleFormRoutes)
 
 // Universal fallback
 app.use((req, res, next) => {
