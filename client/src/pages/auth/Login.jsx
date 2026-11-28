@@ -69,7 +69,7 @@ export default function Login() {
           <div className="relative">
             <input
               type="text"
-              placeholder="e.g. ck-classes-main"
+              placeholder="ck-classes-main"
               {...register('slug')}
               className="h-[54px] w-full pl-11 pr-4 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
             />
@@ -88,7 +88,7 @@ export default function Login() {
           <div className="relative">
             <input
               type="text"
-              placeholder="keerthi@ckclasses.com or keerthi"
+              placeholder="admin@gmail.com"
               {...register('email')}
               className="h-[54px] w-full pl-11 pr-4 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
             />
@@ -107,7 +107,7 @@ export default function Login() {
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
-              placeholder="••••••••"
+              placeholder="Admin123!"
               {...register('password')}
               className="h-[54px] w-full pl-11 pr-11 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
             />
