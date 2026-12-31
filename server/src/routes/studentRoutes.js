@@ -1,11 +1,15 @@
 const express = require('express')
 const router = express.Router()
 const StudentController = require('../controllers/StudentController')
-const { verifyToken, requirePermission } = require('../middlewares/authMiddleware')
+const { verifyToken, requirePermission, roleGuard } = require('../middlewares/authMiddleware')
 const { enforceStudentScope } = require('../middlewares/scopeMiddleware')
 const { PERMISSIONS } = require('../config/permissions')
 const { validateCreateStudent, validateUpdateStudent } = require('../validators/studentValidator')
 const { uploadPhoto, uploadDocument } = require('../middlewares/uploadMiddleware')
+
+// Route: Logged-in student self-service profile (fetch & update own details)
+router.get('/me', verifyToken, roleGuard(['student', 'parent']), StudentController.getMyProfile)
+router.put('/me', verifyToken, roleGuard(['student', 'parent']), StudentController.updateMyProfile)
 
 // Route: Search students
 router.get('/search', verifyToken, requirePermission(PERMISSIONS.STUDENTS_VIEW), StudentController.searchStudents)

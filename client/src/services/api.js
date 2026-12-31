@@ -24,11 +24,30 @@ const processQueue = (error, token = null) => {
   failedQueue = []
 }
 
-// Request Interceptor: Attach Bearer token from localStorage or let browser attach HttpOnly cookies
+const getStoredToken = (key) => {
+  try {
+    return localStorage.getItem(key) || sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+const clearAllAuthTokens = () => {
+  try {
+    localStorage.removeItem('ck_token')
+    localStorage.removeItem('ck_access_token')
+    localStorage.removeItem('ck_refresh_token')
+    sessionStorage.removeItem('ck_token')
+    sessionStorage.removeItem('ck_access_token')
+    sessionStorage.removeItem('ck_refresh_token')
+  } catch {}
+}
+
+// Request Interceptor: Attach Bearer token from storage or let browser attach HttpOnly cookies
 api.interceptors.request.use(
   (config) => {
     try {
-      const token = localStorage.getItem('ck_access_token') || localStorage.getItem('ck_token')
+      const token = getStoredToken('ck_access_token') || getStoredToken('ck_token')
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
       }
@@ -81,7 +100,7 @@ api.interceptors.response.use(
 
     // If request failed with 401 and hasn't been retried yet
     if (error.response?.status === 401 && !originalRequest._retry) {
-      const storedRefreshToken = typeof localStorage !== 'undefined' ? localStorage.getItem('ck_refresh_token') : null
+      const storedRefreshToken = getStoredToken('ck_refresh_token')
       if (originalRequest.url.includes('/auth/refresh') || originalRequest.url.includes('/auth/login') || (originalRequest.url.includes('/auth/me') && !storedRefreshToken)) {
         return Promise.reject(formatApiError(error))
       }
@@ -92,7 +111,7 @@ api.interceptors.response.use(
           failedQueue.push({ resolve, reject })
         })
           .then(() => {
-            const currentToken = localStorage.getItem('ck_access_token') || localStorage.getItem('ck_token')
+            const currentToken = getStoredToken('ck_access_token') || getStoredToken('ck_token')
             if (currentToken && originalRequest.headers) {
               originalRequest.headers.Authorization = `Bearer ${currentToken}`
             }
@@ -107,7 +126,9 @@ api.interceptors.response.use(
       isRefreshing = true
 
       try {
-        const storedRefreshToken = typeof localStorage !== 'undefined' ? localStorage.getItem('ck_refresh_token') : null
+        const storedRefreshToken = getStoredToken('ck_refresh_token')
+        const useLocal = Boolean(typeof localStorage !== 'undefined' && localStorage.getItem('ck_refresh_token'))
+        const targetStorage = useLocal ? localStorage : sessionStorage
         const refreshData = await axios.post(
           `${API_URL}/auth/refresh`,
           storedRefreshToken ? { refreshToken: storedRefreshToken } : {},
@@ -119,10 +140,10 @@ api.interceptors.response.use(
 
         const resBody = refreshData?.data || {}
         const newAccessToken = resBody.accessToken || resBody.data?.accessToken
-        if (newAccessToken && typeof localStorage !== 'undefined') {
+        if (newAccessToken && typeof targetStorage !== 'undefined') {
           try {
-            localStorage.setItem('ck_access_token', newAccessToken)
-            if (resBody.refreshToken) localStorage.setItem('ck_refresh_token', resBody.refreshToken)
+            targetStorage.setItem('ck_access_token', newAccessToken)
+            if (resBody.refreshToken) targetStorage.setItem('ck_refresh_token', resBody.refreshToken)
           } catch {}
           if (originalRequest.headers) {
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
@@ -142,13 +163,7 @@ api.interceptors.response.use(
 
         // Only redirect to login if refresh token request explicitly returned 401/403 or auth expired
         if (status === 401 || status === 403 || code === 'AUTH_EXPIRED' || code === 'TOKEN_EXPIRED' || code === 'SESSION_EXPIRED') {
-          try {
-            if (typeof localStorage !== 'undefined') {
-              localStorage.removeItem('ck_token')
-              localStorage.removeItem('ck_access_token')
-              localStorage.removeItem('ck_refresh_token')
-            }
-          } catch {}
+          clearAllAuthTokens()
 
           if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/auth') && !originalRequest?.url?.includes('/auth/me')) {
             window.location.href = '/auth/login?session_expired=true'

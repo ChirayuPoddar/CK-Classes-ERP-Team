@@ -120,28 +120,6 @@ export default function Students() {
   const [selectedStream, setSelectedStream] = useState('Class 11 Science')
   const [promoting, setPromoting] = useState(false)
 
-  // Activation Info Modal State
-  const [isActivationInfoOpen, setIsActivationInfoOpen] = useState(false)
-  const [activationData, setActivationData] = useState(null)
-  const [loadingActivation, setLoadingActivation] = useState(false)
-
-  const handleOpenActivationInfo = async (student) => {
-    setCurrentStudent(student)
-    setIsActivationInfoOpen(true)
-    setLoadingActivation(true)
-    setActivationData(null)
-    try {
-      const res = await api.get(`/activation/status/${student._id}`)
-      if (res && res.data) {
-        setActivationData(res.data)
-      }
-    } catch (err) {
-      console.error('Failed to fetch activation status:', err)
-    } finally {
-      setLoadingActivation(false)
-    }
-  }
-
   // Toast notifications state
   const [toast, setToast] = useState(null)
   const [isSecondaryMenuOpen, setIsSecondaryMenuOpen] = useState(false)
@@ -2219,16 +2197,6 @@ export default function Students() {
                                 <button
                                   onClick={() => {
                                     setOpenRowMenuId(null);
-                                    handleOpenActivationInfo(student);
-                                  }}
-                                  className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
-                                >
-                                  <KeyRound className="h-4 w-4" />
-                                  <span>Activation Info</span>
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    setOpenRowMenuId(null);
                                     handlePrintProfile(student);
                                   }}
                                   className="w-full px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:bg-[#0A2238] flex items-center gap-2 cursor-pointer"
@@ -3547,84 +3515,6 @@ export default function Students() {
                 >
                   {promoting && <RefreshCw className="h-4.5 w-4.5 animate-spin" />}
                   <span>Promote Students</span>
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-
-        {/* VIEW ACTIVATION INFO MODAL */}
-        {isActivationInfoOpen && currentStudent && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-            <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              style={{ borderRadius: '24px' }}
-              className="bg-[#102B45] p-6 w-full max-w-md shadow-premium-3 relative text-left"
-            >
-              <button 
-                onClick={() => setIsActivationInfoOpen(false)}
-                className="absolute right-5 top-5 h-8 w-8 rounded-full hover:bg-[#163554] flex items-center justify-center text-[#7F94AA] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-
-              <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-2xl bg-brand-blue-50 text-brand-blue-600 flex items-center justify-center">
-                  <KeyRound className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#F8FAFC]">Account Activation Info</h3>
-                  <p className="text-xs font-semibold text-[#7F94AA]">Institutional student onboarding status</p>
-                </div>
-              </div>
-
-              {loadingActivation ? (
-                <div className="py-10 text-center">
-                  <RefreshCw className="h-6 w-6 text-brand-blue-500 animate-spin mx-auto mb-2" />
-                  <span className="text-xs font-semibold text-[#7F94AA]">Fetching activation details...</span>
-                </div>
-              ) : (
-                <div className="space-y-4 py-2">
-                  <div className="p-3.5 bg-[#0A2238] border border-[#284A68] rounded-xl space-y-2.5 text-xs font-bold text-[#F8FAFC]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Student ID</span>
-                      <span className="font-mono text-[#F8FAFC]">{currentStudent.studentId}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Registered Email</span>
-                      <span className="text-[#F8FAFC]">{activationData?.email || activationData?.maskedEmail || 'N/A'}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#7F94AA] font-semibold uppercase text-[10px] tracking-wider">Account Status</span>
-                      <span className={cn(
-                        "inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-black border",
-                        activationData?.status === 'Activated' ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"
-                      )}>
-                        {activationData?.status || 'Not Activated'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="p-3 bg-[#F4B400]/10/60 border border-[#F4B400]/20 rounded-xl text-[11px] font-semibold text-blue-800 leading-relaxed">
-                    {activationData?.status === 'Activated' ? (
-                      <span>This student account is active. The student can log in using their email and password.</span>
-                    ) : (
-                      <span>To activate, the student should visit <strong>/auth/activate</strong>, select Student, and enter Student ID <strong>{currentStudent.studentId}</strong>. Verification code will be sent to their registered email.</span>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-4 flex justify-end">
-                <button
-                  onClick={() => setIsActivationInfoOpen(false)}
-                  className="h-9 px-5 rounded-full bg-[#163554] hover:bg-[#163554] text-xs font-bold text-[#F8FAFC] transition-colors"
-                >
-                  Close
                 </button>
               </div>
             </motion.div>

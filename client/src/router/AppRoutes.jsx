@@ -8,10 +8,15 @@ import { RoleRoute } from '@/router/RoleRoute'
 
 // Pages imports
 import Home from '@/pages/public/Home'
+import Courses from '@/pages/public/Courses'
+import Results from '@/pages/public/Results'
+import Faculty from '@/pages/public/Faculty'
+import WhyUs from '@/pages/public/WhyUs'
+import Contact from '@/pages/public/Contact'
 import Login from '@/pages/auth/Login'
+import Signup from '@/pages/auth/Signup'
 import ForgotPassword from '@/pages/auth/ForgotPassword'
 import ResetPassword from '@/pages/auth/ResetPassword'
-import Activate from '@/pages/auth/Activate'
 import Unauthorized from '@/pages/public/Unauthorized'
 import Forbidden from '@/pages/public/Forbidden'
 import DashboardRedirect from '@/pages/DashboardRedirect'
@@ -39,14 +44,19 @@ export const AppRoutes = () => {
       {/* Public Pages */}
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/courses" element={<Courses />} />
+        <Route path="/results" element={<Results />} />
+        <Route path="/faculty" element={<Faculty />} />
+        <Route path="/why-us" element={<WhyUs />} />
+        <Route path="/contact" element={<Contact />} />
       </Route>
  
       {/* Auth Pages */}
       <Route element={<AuthLayout />}>
         <Route path="/auth/login" element={<Login />} />
+        <Route path="/auth/signup" element={<Signup />} />
         <Route path="/auth/forgot-password" element={<ForgotPassword />} />
         <Route path="/auth/reset-password/:token" element={<ResetPassword />} />
-        <Route path="/auth/activate" element={<Activate />} />
       </Route>
  
       {/* Access Error fallbacks */}

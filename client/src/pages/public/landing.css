@@ -1,0 +1,147 @@
+/* Scoped styles for the multi-page public landing website.
+ * Overrides global index.css !important rules ONLY inside .landing-root
+ * so the rest of the ERP application remains completely untouched.
+ */
+
+.landing-root {
+  --l-bg: #ffffff;
+  --l-bg-alt: #f4f7fb;
+  --l-surface: #ffffff;
+  --l-surface-muted: #f8fafc;
+  --l-hero-from: #143666;
+  --l-hero-via: #1c4a87;
+  --l-hero-to: #102a50;
+  --l-portal-from: #143666;
+  --l-portal-to: #0d2547;
+  --l-footer-bg: #0b1e38;
+  --l-footer-border: rgba(255, 255, 255, 0.08);
+  --l-header-bg: rgba(255, 255, 255, 0.96);
+  --l-header-border: #e2e8f0;
+  --l-text: #0f172a;
+  --l-text-secondary: #475569;
+  --l-text-muted: #64748b;
+  --l-border: #e2e8f0;
+  --l-border-strong: #cbd5e1;
+  --l-accent: #f4b400;
+  --l-accent-hover: #ffd54f;
+  --l-accent-soft: #fef6d8;
+  --l-accent-text: #061826;
+  --l-accent-ink: #b88400;
+  --l-pill-active-bg: #143666;
+  --l-pill-active-text: #ffffff;
+  --l-pill-bg: #ffffff;
+  --l-pill-text: #334155;
+  --l-input-bg: #ffffff;
+  --l-input-border: #cbd5e1;
+  --l-input-text: #0f172a;
+  --l-input-placeholder: #94a3b8;
+  --l-shadow-card: 0 4px 20px -4px rgba(15, 23, 42, 0.07);
+  --l-shadow-float: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+  --l-mockup-bg: #ffffff;
+  --l-mockup-sidebar: #143666;
+  --l-mockup-surface: #f1f5f9;
+  --l-mockup-border: #e2e8f0;
+  --l-mockup-text: #0f172a;
+
+  background-color: var(--l-bg) !important;
+  color: var(--l-text) !important;
+  min-height: 100vh;
+}
+
+.landing-root[data-landing-theme="dark"] {
+  --l-bg: #061826;
+  --l-bg-alt: #0a2238;
+  --l-surface: #102b45;
+  --l-surface-muted: #163554;
+  --l-hero-from: #061826;
+  --l-hero-via: #0a2238;
+  --l-hero-to: #102b45;
+  --l-portal-from: #0a2238;
+  --l-portal-to: #061826;
+  --l-footer-bg: #04111c;
+  --l-footer-border: #1d3a55;
+  --l-header-bg: rgba(10, 34, 56, 0.94);
+  --l-header-border: #284a68;
+  --l-text: #f8fafc;
+  --l-text-secondary: #b6c5d6;
+  --l-text-muted: #7f94aa;
+  --l-border: #284a68;
+  --l-border-strong: #365f82;
+  --l-accent: #f4b400;
+  --l-accent-hover: #ffd54f;
+  --l-accent-soft: rgba(244, 180, 0, 0.14);
+  --l-accent-text: #061826;
+  --l-accent-ink: #ffd54f;
+  --l-pill-active-bg: #f4b400;
+  --l-pill-active-text: #061826;
+  --l-pill-bg: #102b45;
+  --l-pill-text: #b6c5d6;
+  --l-input-bg: #0a2238;
+  --l-input-border: #284a68;
+  --l-input-text: #f8fafc;
+  --l-input-placeholder: #7f94aa;
+  --l-shadow-card: 0 4px 20px -4px rgba(0, 0, 0, 0.35);
+  --l-shadow-float: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  --l-mockup-bg: #0a2238;
+  --l-mockup-sidebar: #061826;
+  --l-mockup-surface: #102b45;
+  --l-mockup-border: #284a68;
+  --l-mockup-text: #f8fafc;
+}
+
+/* Override global index.css !important rules strictly inside .landing-root */
+.landing-root input,
+.landing-root select,
+.landing-root textarea {
+  background-color: var(--l-input-bg) !important;
+  border-color: var(--l-input-border) !important;
+  color: var(--l-input-text) !important;
+}
+
+.landing-root input::placeholder,
+.landing-root textarea::placeholder {
+  color: var(--l-input-placeholder) !important;
+}
+
+.landing-root input:focus,
+.landing-root select:focus,
+.landing-root textarea:focus {
+  border-color: var(--l-accent) !important;
+  outline: none !important;
+}
+
+.landing-root .l-card {
+  background-color: var(--l-surface);
+  border: 1px solid var(--l-border);
+  box-shadow: var(--l-shadow-card);
+}
+
+.landing-root .l-float-card {
+  background-color: var(--l-surface);
+  border: 1px solid var(--l-border);
+  box-shadow: var(--l-shadow-float);
+}
+
+.landing-root .l-hero-band {
+  background: linear-gradient(135deg, var(--l-hero-from) 0%, var(--l-hero-via) 55%, var(--l-hero-to) 100%);
+}
+
+.landing-root .l-portal-band {
+  background: linear-gradient(135deg, var(--l-portal-from) 0%, var(--l-portal-to) 100%);
+}
+
+.landing-root .l-btn-accent {
+  background-color: var(--l-accent) !important;
+  color: var(--l-accent-text) !important;
+  font-weight: 700 !important;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.landing-root .l-btn-accent:hover {
+  background-color: var(--l-accent-hover) !important;
+  transform: translateY(-1px);
+}
+
+.landing-root .l-btn-accent svg {
+  color: var(--l-accent-text) !important;
+}

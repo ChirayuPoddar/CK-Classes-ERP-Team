@@ -9,10 +9,19 @@ export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true)
 
   const checkSession = async () => {
-    const token = typeof localStorage !== 'undefined' ? (localStorage.getItem('ck_access_token') || localStorage.getItem('ck_token')) : null
-    const refreshToken = typeof localStorage !== 'undefined' ? localStorage.getItem('ck_refresh_token') : null
+    const token =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('ck_access_token') ||
+          localStorage.getItem('ck_token') ||
+          sessionStorage.getItem('ck_access_token') ||
+          sessionStorage.getItem('ck_token')
+        : null
+    const refreshToken =
+      typeof window !== 'undefined'
+        ? localStorage.getItem('ck_refresh_token') || sessionStorage.getItem('ck_refresh_token')
+        : null
 
-    // STEP 2: If no token exists, DO NOT call /auth/me
+    // If no token exists, DO NOT call /auth/me
     if (!token && !refreshToken) {
       setUser(null)
       setIsAuthenticated(false)
@@ -31,11 +40,13 @@ export const AuthProvider = ({ children }) => {
         setIsAuthenticated(false)
       }
     } catch (error) {
-      // STEP 8: Treat 401 as unauthenticated user state, clear invalid token, do not throw
       try {
         localStorage.removeItem('ck_access_token')
         localStorage.removeItem('ck_refresh_token')
         localStorage.removeItem('ck_token')
+        sessionStorage.removeItem('ck_access_token')
+        sessionStorage.removeItem('ck_refresh_token')
+        sessionStorage.removeItem('ck_token')
       } catch {}
       setUser(null)
       setIsAuthenticated(false)
@@ -48,17 +59,25 @@ export const AuthProvider = ({ children }) => {
     checkSession()
   }, [])
 
-  const login = async (email, password, slug) => {
+  const login = async (email, password, rememberMe = false) => {
     setIsLoading(true)
     try {
-      const data = await api.post('/auth/login', { email, password, slug })
+      const data = await api.post('/auth/login', { email, password, rememberMe: Boolean(rememberMe) })
       if (data && data.user) {
         setUser(data.user)
         setIsAuthenticated(true)
         try {
-          if (data.accessToken) localStorage.setItem('ck_access_token', data.accessToken)
-          if (data.refreshToken) localStorage.setItem('ck_refresh_token', data.refreshToken)
+          // Clear previous storage first
+          localStorage.removeItem('ck_access_token')
+          localStorage.removeItem('ck_refresh_token')
           localStorage.removeItem('ck_token')
+          sessionStorage.removeItem('ck_access_token')
+          sessionStorage.removeItem('ck_refresh_token')
+          sessionStorage.removeItem('ck_token')
+
+          const storage = rememberMe ? localStorage : sessionStorage
+          if (data.accessToken) storage.setItem('ck_access_token', data.accessToken)
+          if (data.refreshToken) storage.setItem('ck_refresh_token', data.refreshToken)
         } catch {}
         return { user: data.user, replacedSession: Boolean(data.replacedSession) }
       } else {
@@ -73,6 +92,11 @@ export const AuthProvider = ({ children }) => {
     }
   }
 
+  const signup = async (payload) => {
+    const data = await api.post('/auth/signup', payload)
+    return data
+  }
+
   const logout = async () => {
     setIsLoading(true)
     try {
@@ -84,6 +108,9 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('ck_token')
         localStorage.removeItem('ck_access_token')
         localStorage.removeItem('ck_refresh_token')
+        sessionStorage.removeItem('ck_token')
+        sessionStorage.removeItem('ck_access_token')
+        sessionStorage.removeItem('ck_refresh_token')
       } catch {}
       setUser(null)
       setIsAuthenticated(false)
@@ -135,6 +162,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated,
         isLoading,
         login,
+        signup,
         logout,
         forgotPassword,
         verifyResetOtp,

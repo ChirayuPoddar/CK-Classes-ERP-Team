@@ -120,7 +120,7 @@ class OtpService {
         await emailService.sendOtpEmail({ to: cleanIdentifier, otp: rawOtp, purpose, expiresMinutes: 5, tenantName })
       }
     } else if (channel === 'sms') {
-      await smsService.sendOtpSms({ phone: cleanIdentifier, otp: rawOtp, purpose })
+      await smsService.sendOtpSms({ phone: cleanIdentifier, otp: rawOtp, purpose, expiresMinutes: 5, tenantName })
     }
 
     // Generic enumeration-safe response
