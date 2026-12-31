@@ -123,6 +123,35 @@ class UserService {
   }
 
   /**
+   * Fetch pending self-registered users awaiting admin verification
+   */
+  async getPendingUsers(tenantId) {
+    return User.find({ tenantId, isActive: false })
+      .select('-passwordHash -sessions')
+      .sort({ createdAt: -1 })
+      .lean()
+  }
+
+  /**
+   * Approve a pending user account so they can sign in
+   */
+  async approveUser(userId, tenantId) {
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      throw new ApiError('Invalid user ID.', 400, 'INVALID_ID')
+    }
+    const user = await User.findOne({ _id: userId, tenantId }).select('-passwordHash')
+    if (!user) {
+      throw new ApiError('User not found.', 404, 'USER_NOT_FOUND')
+    }
+    if (user.isActive) {
+      return user
+    }
+    user.isActive = true
+    await user.save()
+    return user
+  }
+
+  /**
    * Get dashboard user statistics
    */
   async getUserStats(tenantId) {

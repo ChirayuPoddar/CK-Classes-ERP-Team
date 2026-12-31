@@ -8,6 +8,7 @@ const { validateCreateUser, validateUpdateUser } = require('../validators/userVa
 router.use(verifyToken)
 
 router.get('/', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next) => userController.getUsers(req, res, next))
+router.get('/pending', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next) => userController.getPendingUsers(req, res, next))
 router.get('/stats', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next) => userController.getUserStats(req, res, next))
 router.get('/unlinked-profiles', requirePermission(PERMISSIONS.USERS_CREATE), (req, res, next) => userController.getUnlinkedProfiles(req, res, next))
 router.get('/:id', requirePermission(PERMISSIONS.USERS_VIEW), (req, res, next) => userController.getUserById(req, res, next))
@@ -17,6 +18,7 @@ router.post('/', requirePermission(PERMISSIONS.USERS_CREATE), validateCreateUser
 router.patch('/:id', requirePermission(PERMISSIONS.USERS_UPDATE), validateUpdateUser, (req, res, next) => userController.updateUser(req, res, next))
 router.patch('/:id/block', requirePermission(PERMISSIONS.USERS_BLOCK), (req, res, next) => userController.blockUser(req, res, next))
 router.patch('/:id/unblock', requirePermission(PERMISSIONS.USERS_BLOCK), (req, res, next) => userController.unblockUser(req, res, next))
+router.patch('/:id/approve', requirePermission(PERMISSIONS.USERS_BLOCK), (req, res, next) => userController.approveUser(req, res, next))
 router.post('/:id/reset-password', requirePermission(PERMISSIONS.USERS_UPDATE), (req, res, next) => userController.resetPassword(req, res, next))
 
 router.delete('/:id/sessions/:sessionId', requirePermission(PERMISSIONS.USERS_SESSIONS), (req, res, next) => userController.revokeSession(req, res, next))
