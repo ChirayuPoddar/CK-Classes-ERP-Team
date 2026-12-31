@@ -114,11 +114,13 @@ router.post('/signup', async (req, res, next) => {
     const allowedRoles = ['student', 'teacher', 'admin']
     const normalizedRole = allowedRoles.includes(role) ? role : 'student'
 
-    const passwordError = validatePasswordFormat(password)
-    if (passwordError) {
+    if (!validatePasswordFormat(password)) {
       return res.status(400).json({
         success: false,
-        error: { message: passwordError }
+        error: {
+          message:
+            'Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.'
+        }
       })
     }
 
