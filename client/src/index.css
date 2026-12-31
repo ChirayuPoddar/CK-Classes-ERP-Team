@@ -125,7 +125,7 @@ html, body, #root {
 }
 
 /* Secondary surfaces */
-.bg-slate-50, .bg-gray-50, .bg-[#F8F9FB] {
+.bg-slate-50, .bg-gray-50, .bg-\[\#F8F9FB\] {
   background-color: #0a2238 !important;
 }
 
@@ -178,7 +178,7 @@ table {
   background-color: #102b45 !important;
 }
 
-thead, thead tr, th.bg-slate-50, th.bg-[#0A2238] {
+thead, thead tr, th.bg-slate-50, th.bg-\[\#0A2238\] {
   background-color: #0a2238 !important;
   color: #b6c5d6 !important;
   border-color: #284a68 !important;
