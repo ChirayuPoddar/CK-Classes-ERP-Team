@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import * as z from 'zod'
@@ -10,8 +10,14 @@ import { motion } from 'framer-motion'
 import { CheckCircle2, ArrowRight } from 'lucide-react'
 
 const resetPasswordSchema = z.object({
-  password: z.string().min(6, { message: "Password must be at least 6 characters long" }),
-  confirmPassword: z.string().min(6, { message: "Confirm password is required" })
+  password: z
+    .string()
+    .min(8, { message: "Password must be at least 8 characters long" })
+    .regex(/[A-Z]/, { message: "Include at least 1 uppercase letter" })
+    .regex(/[a-z]/, { message: "Include at least 1 lowercase letter" })
+    .regex(/[0-9]/, { message: "Include at least 1 number" })
+    .regex(/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/, { message: "Include at least 1 special character" }),
+  confirmPassword: z.string().min(8, { message: "Confirm password is required" })
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords do not match",
   path: ["confirmPassword"]
@@ -19,7 +25,6 @@ const resetPasswordSchema = z.object({
 
 export default function ResetPassword() {
   const { token } = useParams()
-  const navigate = useNavigate()
   const { resetPassword } = useAuth()
   const [errorMsg, setErrorMsg] = useState(null)
   const [success, setSuccess] = useState(false)
