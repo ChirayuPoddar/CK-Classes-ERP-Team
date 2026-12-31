@@ -13,7 +13,13 @@ const signupSchema = z.object({
   email: z.string().email('Enter a valid email address'),
   phone: z.string().optional(),
   role: z.enum(['student', 'teacher', 'admin']),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .regex(/[A-Z]/, 'Include at least 1 uppercase letter')
+    .regex(/[a-z]/, 'Include at least 1 lowercase letter')
+    .regex(/[0-9]/, 'Include at least 1 number')
+    .regex(/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/, 'Include at least 1 special character'),
 })
 
 export default function Signup() {
