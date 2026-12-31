@@ -5,10 +5,9 @@ import * as z from 'zod'
 import { useAuth } from '@/contexts/AuthContext'
 import { useNavigate, Link, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Eye, EyeOff, Lock, Mail, Building2, RefreshCw } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, RefreshCw } from 'lucide-react'
 
 const loginSchema = z.object({
-  slug: z.string().min(1, { message: "Institution slug is required" }),
   email: z.string().min(1, { message: "Email or username is required" }),
   password: z.string().min(1, { message: "Password is required" }),
   rememberMe: z.boolean().optional()
@@ -34,7 +33,7 @@ export default function Login() {
   const onSubmit = async (data) => {
     try {
       setErrorMsg(null)
-      const res = await login(data.email, data.password, data.slug)
+      const res = await login(data.email, data.password, Boolean(data.rememberMe))
       if (res?.replacedSession) {
         sessionStorage.setItem('ck_toast_msg', 'Previous device was signed out automatically.')
       }
@@ -61,25 +60,6 @@ export default function Login() {
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Institution Slug */}
-        <div>
-          <label className="text-[10px] font-black text-[#7F94AA] tracking-widest uppercase mb-1.5 block">
-            Institution Slug
-          </label>
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="ck-classes-main"
-              {...register('slug')}
-              className="h-[54px] w-full pl-11 pr-4 rounded-[14px] bg-[#0A2238] border border-[#284A68] text-[#F8FAFC] text-sm font-semibold placeholder:text-[#7F94AA] focus:border-[#F4B400] focus:ring-1 focus:ring-[#F4B400] outline-none transition-colors"
-            />
-            <Building2 className="absolute left-4 top-[18px] h-4 w-4 text-[#7F94AA]" />
-          </div>
-          {errors.slug && (
-            <span className="text-[11px] text-red-400 font-bold mt-1 block">{errors.slug.message}</span>
-          )}
-        </div>
-
         {/* Email or Username input with icon wrapper */}
         <div>
           <label className="text-[10px] font-black text-[#7F94AA] tracking-widest uppercase mb-1.5 block">
@@ -162,11 +142,11 @@ export default function Login() {
           )}
         </motion.button>
 
-        {/* Footer Activation Link */}
+        {/* Footer Sign Up Link */}
         <div className="pt-4 border-t border-[#284A68] text-center text-xs font-bold text-[#B6C5D6]">
-          Received an activation code?{' '}
-          <Link to="/auth/activate" className="font-extrabold text-[#F4B400] hover:underline transition-colors">
-            Activate your account
+          Don&apos;t have an account?{' '}
+          <Link to="/auth/signup" className="font-extrabold text-[#F4B400] hover:underline transition-colors">
+            Sign up
           </Link>
         </div>
       </form>

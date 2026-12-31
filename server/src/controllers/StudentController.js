@@ -4,6 +4,110 @@ const { notifyStudentCreated, notifyStudentUpdated, notifyStudentDeleted } = req
 
 class StudentController {
   /**
+   * GET /students/me
+   * Fetch the logged-in student's own profile (or first linked child for parent)
+   */
+  async getMyProfile(req, res, next) {
+    try {
+      const targetStudentId =
+        req.user?.linkedStudent ||
+        (Array.isArray(req.user?.linkedChildren) && req.user.linkedChildren.length > 0
+          ? req.user.linkedChildren[0]
+          : null)
+
+      if (!targetStudentId) {
+        return res.status(404).json({
+          success: false,
+          code: 'STUDENT_NOT_LINKED',
+          error: { message: 'No student profile is linked to this account yet. Please contact administration.' }
+        })
+      }
+
+      const student = await StudentService.getStudentById(targetStudentId, req.tenantId)
+      return res.status(200).json({
+        success: true,
+        message: 'Student profile retrieved successfully',
+        data: student
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
+   * PUT /students/me
+   * Allow a logged-in student to fill in or update their own permitted profile fields
+   */
+  async updateMyProfile(req, res, next) {
+    try {
+      const targetStudentId =
+        req.user?.linkedStudent ||
+        (Array.isArray(req.user?.linkedChildren) && req.user.linkedChildren.length > 0
+          ? req.user.linkedChildren[0]
+          : null)
+
+      if (!targetStudentId) {
+        return res.status(404).json({
+          success: false,
+          code: 'STUDENT_NOT_LINKED',
+          error: { message: 'No student profile is linked to this account yet. Please contact administration.' }
+        })
+      }
+
+      const allowedFields = [
+        'firstName',
+        'middleName',
+        'lastName',
+        'gender',
+        'dateOfBirth',
+        'email',
+        'phone',
+        'parentPhone',
+        'parentEmail',
+        'additionalParentPhones',
+        'address',
+        'city',
+        'state',
+        'country',
+        'pincode',
+        'bloodGroup',
+        'category',
+        'religion',
+        'aadhaarNumber',
+        'emergencyContact'
+      ]
+
+      const sanitizedUpdate = {}
+      for (const field of allowedFields) {
+        if (Object.prototype.hasOwnProperty.call(req.body, field) && req.body[field] !== undefined) {
+          sanitizedUpdate[field] = req.body[field]
+        }
+      }
+
+      // Normalize empty optional enum/date fields to avoid validation errors
+      if (sanitizedUpdate.bloodGroup === '') delete sanitizedUpdate.bloodGroup
+      if (sanitizedUpdate.gender === '') delete sanitizedUpdate.gender
+      if (sanitizedUpdate.dateOfBirth === '') delete sanitizedUpdate.dateOfBirth
+
+      const performedByStr = req.user?.email || 'Student Self-Service'
+      const student = await StudentService.updateStudent(
+        targetStudentId,
+        { ...sanitizedUpdate, performedBy: performedByStr },
+        req.tenantId
+      )
+      notifyStudentUpdated({ id: targetStudentId })
+
+      return res.status(200).json({
+        success: true,
+        message: 'Your details have been updated successfully',
+        data: student
+      })
+    } catch (error) {
+      next(error)
+    }
+  }
+
+  /**
    * POST /students
    * Create a new student profile
    */

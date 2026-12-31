@@ -13,7 +13,7 @@ const { validatePasswordFormat } = require('../validators/userValidator')
 const ApiError = require('../utils/ApiError')
 
 // Helper: Generate Access and Refresh Tokens with Session ID & Type & Tenant ID
-const generateTokens = (user, sessionId, explicitTenantId) => {
+const generateTokens = (user, sessionId, explicitTenantId, rememberMe = false) => {
   const accessSecret = process.env.JWT_ACCESS_SECRET
   const refreshSecret = process.env.JWT_REFRESH_SECRET
 
@@ -41,10 +41,11 @@ const generateTokens = (user, sessionId, explicitTenantId) => {
       id: user._id,
       sessionId,
       tenantId: tenantIdStr,
+      rememberMe: Boolean(rememberMe),
       type: 'refresh'
     },
     refreshSecret,
-    { expiresIn: process.env.JWT_REFRESH_EXPIRES_IN || '7d' }
+    { expiresIn: rememberMe ? '30d' : (process.env.JWT_REFRESH_EXPIRES_IN || '1d') }
   )
 
   return { accessToken, refreshToken }
@@ -75,7 +76,7 @@ const getBaseCookieOptions = () => {
 }
 
 // Helper: Configure Cookies
-const setCookies = (res, accessToken, refreshToken) => {
+const setCookies = (res, accessToken, refreshToken, rememberMe = false) => {
   const accessCookieName = process.env.JWT_ACCESS_COOKIE_NAME || 'ck_access_token'
   const refreshCookieName = process.env.JWT_REFRESH_COOKIE_NAME || 'ck_refresh_token'
 
@@ -89,17 +90,80 @@ const setCookies = (res, accessToken, refreshToken) => {
   }
 
   if (refreshToken) {
-    res.cookie(refreshCookieName, refreshToken, {
-      ...baseCookieOptions,
-      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 Days
-    })
+    const refreshOpts = { ...baseCookieOptions }
+    if (rememberMe) {
+      refreshOpts.maxAge = 30 * 24 * 60 * 60 * 1000 // 30 Days
+    }
+    // When rememberMe is false, omit maxAge so it is a browser session cookie
+    res.cookie(refreshCookieName, refreshToken, refreshOpts)
   }
 }
 
-// POST: Login Route (With Institution Slug Resolution & Tenant-Scoped Lookup)
+// POST: Self-Registration Route (Pending Admin Verification)
+router.post('/signup', async (req, res, next) => {
+  try {
+    const { firstName, lastName, email, phone, password, role } = req.body
+
+    if (!firstName || !lastName || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'First name, last name, email, and password are required.' }
+      })
+    }
+
+    const allowedRoles = ['student', 'teacher', 'admin']
+    const normalizedRole = allowedRoles.includes(role) ? role : 'student'
+
+    const passwordError = validatePasswordFormat(password)
+    if (passwordError) {
+      return res.status(400).json({
+        success: false,
+        error: { message: passwordError }
+      })
+    }
+
+    const tenant = await Tenant.findOne({ isActive: true }).sort({ createdAt: 1 })
+    if (!tenant) {
+      return res.status(500).json({
+        success: false,
+        error: { message: 'No active institution configured. Please contact administration.' }
+      })
+    }
+
+    const cleanEmail = email.toLowerCase().trim()
+    const existing = await User.findOne({ tenantId: tenant._id, email: cleanEmail })
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        error: { message: 'An account with this email already exists.' }
+      })
+    }
+
+    await User.create({
+      tenantId: tenant._id,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: cleanEmail,
+      phone: phone ? phone.trim() : undefined,
+      password,
+      role: normalizedRole,
+      isActive: false // Requires admin verification before login
+    })
+
+    return res.status(201).json({
+      success: true,
+      message: 'Account created successfully! Please wait for an admin to verify and approve your account before logging in.'
+    })
+  } catch (error) {
+    next(error)
+  }
+})
+
+// POST: Login Route (Slug optional — resolves user & tenant automatically)
 router.post('/login', async (req, res, next) => {
-  const { email, password, institutionSlug, tenantSlug, slug } = req.body
+  const { email, password, rememberMe = false, institutionSlug, tenantSlug, slug } = req.body
   const targetSlug = institutionSlug || tenantSlug || slug
+  const isRemembered = Boolean(rememberMe)
 
   try {
     if (!email || !password) {
@@ -109,33 +173,31 @@ router.post('/login', async (req, res, next) => {
       })
     }
 
-    if (!targetSlug || typeof targetSlug !== 'string') {
-      return res.status(401).json({
-        success: false,
-        error: { message: 'Invalid email or password' }
-      })
-    }
-
-    const cleanSlug = targetSlug.toLowerCase().trim()
-    const tenant = await Tenant.findOne({ slug: cleanSlug, isActive: true })
-
-    if (!tenant) {
-      return res.status(401).json({
-        success: false,
-        error: { message: 'Invalid email or password' }
-      })
+    let tenant = null
+    if (targetSlug && typeof targetSlug === 'string' && targetSlug.trim()) {
+      tenant = await Tenant.findOne({ slug: targetSlug.toLowerCase().trim(), isActive: true })
+      if (!tenant) {
+        return res.status(401).json({
+          success: false,
+          error: { message: 'Invalid email or password' }
+        })
+      }
     }
 
     const cleanInput = email.trim()
     const escapedInput = cleanInput.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     const emailRegex = new RegExp('^' + escapedInput + '$', 'i')
-    const user = await User.findOne({
-      tenantId: tenant._id,
+    const query = {
       $or: [
         { email: emailRegex },
         { email: `${cleanInput.toLowerCase()}@example.com` }
       ]
-    })
+    }
+    if (tenant) {
+      query.tenantId = tenant._id
+    }
+
+    const user = await User.findOne(query)
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -143,11 +205,23 @@ router.post('/login', async (req, res, next) => {
       })
     }
 
+    if (!tenant) {
+      tenant = user.tenantId
+        ? await Tenant.findOne({ _id: user.tenantId, isActive: true })
+        : await Tenant.findOne({ isActive: true }).sort({ createdAt: 1 })
+      if (!tenant) {
+        return res.status(401).json({
+          success: false,
+          error: { message: 'Your institution account is inactive. Please contact administration.' }
+        })
+      }
+    }
+
     if (!user.isActive) {
       return res.status(401).json({
         success: false,
-        code: 'ACCOUNT_BLOCKED',
-        error: { message: 'Your account has been blocked. Please contact administration.' }
+        code: 'ACCOUNT_PENDING_OR_BLOCKED',
+        error: { message: 'Your account is pending admin verification or has been disabled. Please contact administration.' }
       })
     }
 
@@ -199,8 +273,9 @@ router.post('/login', async (req, res, next) => {
     }
 
     const sessionId = crypto.randomUUID()
-    const { accessToken, refreshToken } = generateTokens(user, sessionId, tenant._id)
+    const { accessToken, refreshToken } = generateTokens(user, sessionId, tenant._id, isRemembered)
     const refreshTokenHash = hashToken(refreshToken)
+    const sessionDurationMs = isRemembered ? 30 * 24 * 60 * 60 * 1000 : 24 * 60 * 60 * 1000
 
     const ua = req.headers['user-agent'] || ''
     const isMobile = /mobile|iphone|ipad|android/i.test(ua)
@@ -223,7 +298,7 @@ router.post('/login', async (req, res, next) => {
       createdAt: now,
       lastActiveAt: now,
       lastActivity: now,
-      expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
+      expiresAt: new Date(now.getTime() + sessionDurationMs)
     }
 
     user.sessions.push(newSession)
@@ -236,11 +311,12 @@ router.post('/login', async (req, res, next) => {
       notifySessionCreated({ userId: user._id.toString(), sessionId })
     }
 
-    setCookies(res, accessToken, refreshToken)
+    setCookies(res, accessToken, refreshToken, isRemembered)
 
     res.status(200).json({
       success: true,
       replacedSession,
+      rememberMe: isRemembered,
       accessToken,
       refreshToken,
       user: {
