@@ -14,6 +14,18 @@ class UserController {
     }
   }
 
+  async getPendingUsers(req, res, next) {
+    try {
+      const users = await userService.getPendingUsers(req.tenantId)
+      res.status(200).json({
+        success: true,
+        data: users
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
   async getUserStats(req, res, next) {
     try {
       const stats = await userService.getUserStats(req.tenantId)
@@ -123,6 +135,21 @@ class UserController {
       res.status(200).json({
         success: true,
         message: 'User account unblocked successfully.',
+        data: user
+      })
+    } catch (err) {
+      next(err)
+    }
+  }
+
+  async approveUser(req, res, next) {
+    try {
+      const user = await userService.approveUser(req.params.id, req.tenantId)
+      notifyUserUpdated({ id: req.params.id })
+      notifyUsersUpdated()
+      res.status(200).json({
+        success: true,
+        message: 'User account verified and approved successfully.',
         data: user
       })
     } catch (err) {
