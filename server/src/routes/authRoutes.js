@@ -412,13 +412,14 @@ router.post('/refresh', async (req, res, next) => {
       })
     }
 
-    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user, session.sessionId, decoded.tenantId || user.tenantId)
+    const isRemembered = Boolean(decoded.rememberMe)
+    const { accessToken: newAccessToken, refreshToken: newRefreshToken } = generateTokens(user, session.sessionId, decoded.tenantId || user.tenantId, isRemembered)
 
     session.refreshTokenHash = hashToken(newRefreshToken)
     session.lastActiveAt = now
     await User.updateOne({ _id: user._id }, { $set: { sessions: user.sessions } })
 
-    setCookies(res, newAccessToken, newRefreshToken)
+    setCookies(res, newAccessToken, newRefreshToken, isRemembered)
 
     res.status(200).json({
       success: true,
