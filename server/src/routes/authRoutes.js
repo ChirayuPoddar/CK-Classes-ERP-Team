@@ -111,6 +111,25 @@ router.post('/signup', async (req, res, next) => {
       })
     }
 
+    const emailFormatRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailFormatRegex.test(String(email).trim())) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Please provide a valid email address.' }
+      })
+    }
+
+    if (phone && String(phone).trim()) {
+      const digits = String(phone).replace(/\D/g, '')
+      const clean10 = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits
+      if (!/^[6-9]\d{9}$/.test(clean10)) {
+        return res.status(400).json({
+          success: false,
+          error: { message: 'Please provide a valid 10-digit Indian mobile number.' }
+        })
+      }
+    }
+
     const allowedRoles = ['student', 'teacher', 'admin']
     const normalizedRole = allowedRoles.includes(role) ? role : 'student'
 
