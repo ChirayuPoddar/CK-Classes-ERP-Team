@@ -39,4 +39,8 @@ jobs:
         working-directory: server
         run: node -e "require('./src/app.js'); console.log('server app module loads cleanly')"
 
+      - name: Run server unit tests
+        working-directory: server
+        run: npm test
+
 
