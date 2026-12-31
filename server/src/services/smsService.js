@@ -100,4 +100,7 @@ class SmsService {
   }
 }
 
-module.exports = new SmsService()
+const smsService = new SmsService()
+smsService.formatE164 = formatE164
+
+module.exports = smsService
